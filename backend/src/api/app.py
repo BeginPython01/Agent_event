@@ -50,9 +50,15 @@ def default_calendar() -> calendar.CalendarClient:
     return GoogleCalendarClient(creds)
 
 
+def as_utc(moment: datetime) -> datetime:
+    """SQLite forgets the timezone. Our times are always UTC, so say so, or the
+    browser would read them as Thai time and show them 7 hours off."""
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
 def action_out(action: AgentAction) -> AgentActionOut:
     return AgentActionOut(
-        id=action.id, created_at=action.created_at, kind=action.kind, summary=action.summary,
+        id=action.id, created_at=as_utc(action.created_at), kind=action.kind, summary=action.summary,
         reason=action.reason, source_ref=action.source_ref, autonomy=action.autonomy,
         undoable=bool(action.undo_payload) and action.autonomy != "undone",
     )
@@ -292,8 +298,7 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
         filtered = sum(len((a.reason or "").splitlines()) for a in recent if a.kind == "filter_out")
         emails = db.scalar(select(func.count()).select_from(ProcessedEmail).where(
             ProcessedEmail.user_id == user.id, ProcessedEmail.processed_at >= since))
-        new_events = sum(1 for row in user_event_rows(db, user)
-                         if row.created_at and row.created_at.replace(tzinfo=row.created_at.tzinfo or timezone.utc) >= since)
+        new_events = sum(1 for row in user_event_rows(db, user) if as_utc(row.created_at) >= since)
         pending = db.scalar(select(func.count()).select_from(AgentAction).where(
             AgentAction.user_id == user.id, AgentAction.autonomy == "asked"))
         return ReportOut(pages_read=count("read_source", "extract", "skip_unchanged"), emails_read=emails,

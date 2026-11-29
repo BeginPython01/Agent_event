@@ -129,3 +129,12 @@ def test_cors_allows_the_frontend(api):
     client, *_ = api
     r = client.options("/health", headers={"Origin": "http://localhost:3000", "Access-Control-Request-Method": "GET"})
     assert r.headers.get("access-control-allow-origin") == "http://localhost:3000"
+
+
+def test_times_are_sent_with_utc_timezone(api):
+    client, Session, _, me, uid = api
+    with Session() as db:
+        log_action(db, [uid], "extract", "x")
+        db.commit()
+    created = client.get("/me/actions", headers=me).json()[0]["created_at"]
+    assert created.endswith("Z") or created.endswith("+00:00")
