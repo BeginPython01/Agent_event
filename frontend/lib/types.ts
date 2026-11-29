@@ -71,3 +71,16 @@ export interface WatchedUrl {
   max_items: number;
   created_at: string;
 }
+
+export type StudyLevel = "high_school" | "vocational" | "undergraduate" | "postgraduate" | "working" | "other";
+
+export interface UserProfile {
+  birth_year: number | null;
+  university: string | null;
+  level: StudyLevel | null;
+  year_of_study: number | null;
+  major: string | null;
+  nationality: string | null;
+  max_fee: number | null;
+  interests: string[];
+}

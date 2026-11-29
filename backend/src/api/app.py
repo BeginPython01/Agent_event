@@ -24,11 +24,11 @@ from sqlalchemy.orm import Session
 from src import calendar
 from src.agent.actions import UndoError, log_action, undo_action
 from src.api.schemas import (
-    AgentActionOut, ApplicationIn, ApplicationOut, CalendarItemOut, CreatedUser, DecisionIn, EventOut, ReportOut,
+    AgentActionOut, ApplicationIn, ApplicationOut, CalendarItemOut, ConsentIn, ConsentOut, CreatedUser, DecisionIn, EventOut, ReportOut,
     RunSummaryOut, WatchedUrlIn, WatchedUrlOut,
 )
 from src.db import (
-    AgentAction, Application, CalendarLink, EventRow, ProcessedEmail, SourceDocument, User, WatchedUrl,
+    AgentAction, Application, CalendarLink, Consent, EventRow, ProcessedEmail, SourceDocument, User, WatchedUrl,
     make_session_factory, user_profile,
 )
 from src.eligibility import check_eligibility
@@ -122,6 +122,19 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
             setattr(user, key, value)
         db.commit()
         return user_profile(user)
+
+    @app.post("/me/consent", response_model=ConsentOut, status_code=201, tags=["users"])
+    def give_consent(body: ConsentIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+        """PDPA: record that the user agreed to the privacy notice (the checkbox on the login page)."""
+        consent = Consent(user_id=user.id, version=body.version)
+        db.add(consent)
+        db.commit()
+        return ConsentOut(version=consent.version, agreed_at=as_utc(consent.agreed_at))
+
+    @app.get("/me/consent", response_model=ConsentOut | None, tags=["users"])
+    def get_consent(user: User = Depends(current_user), db: Session = Depends(get_db)):
+        consent = db.scalar(select(Consent).where(Consent.user_id == user.id).order_by(Consent.id.desc()))
+        return ConsentOut(version=consent.version, agreed_at=as_utc(consent.agreed_at)) if consent else None
 
     @app.delete("/me", status_code=204, tags=["users"])
     def delete_me(user: User = Depends(current_user), db: Session = Depends(get_db)):

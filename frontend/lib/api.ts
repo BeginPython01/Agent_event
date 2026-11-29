@@ -8,7 +8,7 @@
 // sent as the X-User-Id header. Dev only, like the backend says.
 
 import type {
-  AgentAction, Application, CalendarItem, EventOut, Lane, Report, WatchedUrl,
+  AgentAction, Application, CalendarItem, EventOut, Lane, Report, UserProfile, WatchedUrl,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
@@ -68,6 +68,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const api = {
   createUser: () => request<{ id: number }>("/users", { method: "POST" }),
   deleteMe: () => request<void>("/me", { method: "DELETE" }),
+  consent: () => request<{ version: string }>("/me/consent", { method: "POST", body: "{}" }),
+  profile: () => request<UserProfile>("/me/profile"),
+  saveProfile: (p: UserProfile) => request<UserProfile>("/me/profile", { method: "PUT", body: JSON.stringify(p) }),
 
   report: () => request<Report>("/me/report"),
   decisions: () => request<AgentAction[]>("/me/decisions"),
