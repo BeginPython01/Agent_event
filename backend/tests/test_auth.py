@@ -67,6 +67,7 @@ def test_bad_tokens_are_refused(client, token):
 def test_dev_login_is_off_when_supabase_is_on(client):
     assert client.get("/me/profile", headers={"X-User-Id": "1"}).status_code == 401
     assert client.post("/users").status_code == 403
+    assert client.post("/runs").status_code == 403  # nobody can spend our Claude credit
     assert client.get("/me/profile").status_code == 401
 
 

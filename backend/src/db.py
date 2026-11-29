@@ -210,9 +210,14 @@ def user_profile(user: User) -> UserProfile:
 def make_session_factory(database_url: str | None = None) -> sessionmaker[Session]:
     """Connect to the database and make sure all tables exist."""
     url = database_url or os.getenv("DATABASE_URL") or "sqlite:///./scout.db"
+    # Supabase gives "postgresql://..."; SQLAlchemy needs to be told to use the psycopg (v3) driver.
+    if url.startswith("postgres://") or url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url.split("://", 1)[1]
     # SQLite + FastAPI: requests may run on different threads.
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    engine = create_engine(url, connect_args=connect_args)
+    # pool_pre_ping: check a pooled connection still works before using it (cloud databases
+    # close idle connections, and Render's free server sleeps).
+    engine = create_engine(url, connect_args=connect_args, pool_pre_ping=True)
     if url.startswith("sqlite"):
         # SQLite ignores foreign keys unless asked. We need them so that
         # deleting a user really deletes their data (PDPA "delete me").

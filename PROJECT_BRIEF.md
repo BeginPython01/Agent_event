@@ -295,4 +295,5 @@ Agent_event/
 - 29 Nov: ใช้แผนเดิมตาม brief นี้ (ไม่เปลี่ยนเป็น Telegram-first) และให้ Claude เขียน `eligibility.py` (คืนโค้ดเดิม) กับ `agent/decide.py` แทน (เปลี่ยนจากกฎเดิมที่จะเขียนเอง) ต้อง disclose ใน process log
 - 29 Nov (Phase 4): สร้างหน้าเว็บเองตาม mockup v3 (ไม่ใช้โค้ด glassy-dashboard ของ 21st.dev) ใช้ Tailwind ล้วน ยังไม่ใช้ shadcn เพราะหน้าเว็บยังเล็ก
 - 29 Nov (Phase 4d): Google login ผ่าน Supabase Auth แต่ backend ยังใช้ SQLite/DB เดิม เช็ค token ด้วย public key (JWKS) จึงไม่มี secret ของ Supabase อยู่ใน backend, เก็บแค่ Supabase user id (ไม่เก็บอีเมล) ในตาราง `auth_identities`, header `X-User-Id` ใช้ได้เฉพาะตอนไม่มี SUPABASE_URL หรือ ALLOW_DEV_LOGIN=true
+- 29 Nov (Phase 4e): deploy ใช้ Supabase Postgres (Session pooler เพราะ Render free ไม่มี IPv6) แทน SQLite เพราะดิสก์ของ Render free หายทุกครั้งที่ restart, `POST /runs` ปิดบน server (กันคนนอกมาเผาเครดิต Claude), Gmail/Calendar run ยังรันในเครื่องตัวเองจนถึง Phase 5
 - Mockup: https://claude.ai/artifact/NRamo6D86E7uwpbgL3171Q (หน้า v3 · Agent)
