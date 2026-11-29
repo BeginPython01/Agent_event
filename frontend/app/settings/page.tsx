@@ -1,13 +1,16 @@
 "use client";
-// ตั้งค่า: dev login, watched websites, delete account (PDPA).
+// ตั้งค่า: account (Google or test login), profile, watched websites, delete account (PDPA).
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, Card, ErrorBox } from "@/components/ui";
+import { useRouter } from "next/navigation";
 import { api, getUserId, setUserId } from "@/lib/api";
+import { supabase } from "@/lib/supabase";
 import type { WatchedUrl } from "@/lib/types";
 
 export default function Settings() {
+  const router = useRouter();
   const [userId, setUser] = useState<string | null>(null);
   const [typedId, setTypedId] = useState("");
   const [watched, setWatched] = useState<WatchedUrl[]>([]);
@@ -25,10 +28,23 @@ export default function Settings() {
   };
 
   useEffect(() => {
+    if (supabase) {
+      // Google login: ask the backend which Scout user this login is.
+      api.me()
+        .then(({ id }) => { setUser(String(id)); refresh(); })
+        .catch(() => router.replace("/login"));
+      return;
+    }
     const id = getUserId();
     setUser(id);
     if (id) refresh();
-  }, []);
+  }, [router]);
+
+  const signOut = async () => {
+    await supabase?.auth.signOut();
+    setUserId(null);
+    router.replace("/login");
+  };
 
   const login = (id: string) => {
     setUserId(id);
@@ -60,9 +76,7 @@ export default function Settings() {
   const deleteMe = async () => {
     if (!window.confirm("ลบบัญชีและข้อมูลทั้งหมดจริงไหม? ย้อนกลับไม่ได้")) return;
     await api.deleteMe();
-    setUserId(null);
-    setUser(null);
-    setWatched([]);
+    await signOut();
   };
 
   const input = "min-h-[44px] w-full rounded-xl border border-line bg-inner px-3 text-sm";
@@ -72,6 +86,15 @@ export default function Settings() {
       <h1 className="px-1 text-2xl font-bold">ตั้งค่า</h1>
       {error && <ErrorBox message={error} />}
 
+      {supabase ? (
+        <Card className="flex flex-col gap-3">
+          <h2 className="text-base font-bold">บัญชี</h2>
+          <p className="text-sm">
+            เข้าสู่ระบบด้วย Google แล้ว {userId && <span className="text-muted">(Scout user #{userId} ใช้กับคำสั่ง email_run)</span>}
+          </p>
+          <div><Button variant="ghost" onClick={signOut}>ออกจากระบบ</Button></div>
+        </Card>
+      ) : (
       <Card className="flex flex-col gap-3">
         <h2 className="text-base font-bold">บัญชี (โหมดทดลอง)</h2>
         {userId ? (
@@ -88,6 +111,7 @@ export default function Settings() {
           <Button variant="ghost" disabled={!typedId} onClick={() => login(typedId)}>ใช้ id นี้</Button>
         </div>
       </Card>
+      )}
 
       {userId && (
         <>

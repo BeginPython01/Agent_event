@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CheckIcon } from "@/components/Icons";
 import { Card, ErrorBox } from "@/components/ui";
-import { api, getUserId } from "@/lib/api";
+import { api, isSignedIn } from "@/lib/api";
 import type { StudyLevel, UserProfile } from "@/lib/types";
 
 const LEVELS: { id: StudyLevel; label: string }[] = [
@@ -34,13 +34,15 @@ export default function Onboarding() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!getUserId()) {
-      router.replace("/login");
-      return;
-    }
-    // Editing later from Settings: start from what's saved.
-    api.profile().then((saved) => setP({ ...EMPTY, ...Object.fromEntries(Object.entries(saved).filter(([, v]) => v !== null)) }))
-      .catch(() => { /* new user: keep defaults */ });
+    isSignedIn().then((ok) => {
+      if (!ok) {
+        router.replace("/login");
+        return;
+      }
+      // Editing later from Settings: start from what's saved.
+      api.profile().then((saved) => setP({ ...EMPTY, ...Object.fromEntries(Object.entries(saved).filter(([, v]) => v !== null)) }))
+        .catch(() => { /* new user: keep defaults */ });
+    });
   }, [router]);
 
   // One small helper so every field updates the same object.

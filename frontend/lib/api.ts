@@ -4,12 +4,14 @@
 // - the API address and the login header are added in ONE place
 // - errors become a readable Thai message instead of a silent failure
 //
-// Login: until Google login (Phase 4d), the user id is kept in localStorage and
-// sent as the X-User-Id header. Dev only, like the backend says.
+// Login: with Supabase set up, every call carries the Google login token
+// (Authorization: Bearer ...). Without it, a test user id from localStorage is sent
+// as X-User-Id instead (dev only, the backend refuses it once Supabase is on).
 
 import type {
   AgentAction, Application, CalendarItem, EventOut, Lane, Report, UserProfile, WatchedUrl,
 } from "./types";
+import { accessToken, supabase } from "./supabase";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 const USER_KEY = "scout-user-id";
@@ -37,15 +39,29 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+/** Is someone signed in? (Google session, or a test user id when Supabase isn't set up.) */
+export async function isSignedIn(): Promise<boolean> {
+  return supabase ? (await accessToken()) !== null : getUserId() !== null;
+}
+
+async function authHeaders(): Promise<Record<string, string>> {
+  if (supabase) {
+    const token = await accessToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
   const userId = getUserId();
+  return userId ? { "X-User-Id": userId } : {};
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const auth = await authHeaders();
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
       ...init,
       headers: {
         "Content-Type": "application/json",
-        ...(userId ? { "X-User-Id": userId } : {}),
+        ...auth,
         ...init.headers,
       },
     });
@@ -67,7 +83,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const api = {
   createUser: () => request<{ id: number }>("/users", { method: "POST" }),
+  me: () => request<{ id: number }>("/me"),
   deleteMe: () => request<void>("/me", { method: "DELETE" }),
+  getConsent: () => request<{ version: string } | null>("/me/consent"),
   consent: () => request<{ version: string }>("/me/consent", { method: "POST", body: "{}" }),
   profile: () => request<UserProfile>("/me/profile"),
   saveProfile: (p: UserProfile) => request<UserProfile>("/me/profile", { method: "PUT", body: JSON.stringify(p) }),

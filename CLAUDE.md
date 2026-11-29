@@ -44,6 +44,7 @@ npx tsc --noEmit && npm run lint && npm run build    # checks before a PR
 - `src/db.py`: SQLAlchemy tables; `DATABASE_URL` in `.env` (SQLite now, Postgres later)
 - `src/pipeline.py`: one Scout run (hash check → extract → save → log)
 - `src/agent/actions.py`: Scout's timeline (`AgentAction` log)
+- `src/auth.py`: checks Supabase login tokens (Google login) with public keys
 - `src/api/`: FastAPI app + request/response schemas
 - `src/main.py`: CLI for trying extraction on one URL
 - `tests/`, `data/` (sample pages for tests)

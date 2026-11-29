@@ -1,14 +1,38 @@
 "use client";
 // Login page (mockup "1 · Login"): what Scout does + PDPA consent + sign in.
 //
-// For now "เข้าสู่ระบบด้วย Google" creates a test account. When Supabase is set up
-// (Phase 4d) only signIn() below changes; the page stays the same.
+// With Supabase set up, the button goes to Google and comes back to this page.
+// Without it (no env values), the button creates a test account instead.
+//
+// Why remember the checkbox in localStorage: going to Google leaves our page, so
+// React state is lost. We note "agreed" before leaving and send it to the server
+// when Google sends the user back here.
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckIcon, SparkIcon } from "@/components/Icons";
 import { ErrorBox } from "@/components/ui";
 import { api, setUserId } from "@/lib/api";
+import { supabase } from "@/lib/supabase";
+
+const CONSENT_KEY = "scout-consent-pending";
+
+function remember(key: string, value: string | null) {
+  try {
+    if (value) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+  } catch {
+    /* storage blocked: the server check below still asks for consent */
+  }
+}
+
+function recall(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
 
 const FEATURES = [
   { title: "AI อ่านเว็บและอีเมลให้", text: "แกะ deadline วันจัด ค่าสมัคร และเงื่อนไข จากเว็บที่คุณเลือก", tone: "bg-reason-bg text-link", Icon: SparkIcon },
@@ -22,19 +46,72 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // true when Google already signed the user in, but we have no consent on record yet
+  const [needsConsentOnly, setNeedsConsentOnly] = useState(false);
+
+  /** After login: record consent (if new), then go to profile setup or home. */
+  const finish = async () => {
+    const onServer = await api.getConsent();
+    if (!onServer) {
+      if (recall(CONSENT_KEY) !== "yes") {
+        setNeedsConsentOnly(true); // signed in, but never ticked the box (e.g. another browser)
+        setBusy(false);
+        return;
+      }
+      await api.consent(); // record the PDPA consent on the server, not only in the browser
+    }
+    remember(CONSENT_KEY, null);
+    const profile = await api.profile();
+    router.replace(profile.level === null && profile.birth_year === null ? "/onboarding" : "/");
+  };
+
+  // Coming back from Google: Supabase reads the login from the URL, then we finish.
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        setBusy(true);
+        finish().catch((e) => { setError(e instanceof Error ? e.message : String(e)); setBusy(false); });
+      }
+    });
+    // finish only uses stable things (router, setters); run once on page load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const signIn = async () => {
     setBusy(true);
     setError(null);
     try {
-      const { id } = await api.createUser(); // TODO(4d): replace with Supabase Google sign-in
-      setUserId(String(id));
-      await api.consent(); // record the PDPA consent on the server, not only in the browser
-      router.push("/onboarding");
+      if (needsConsentOnly) {
+        remember(CONSENT_KEY, "yes");
+        await finish();
+      } else if (supabase) {
+        remember(CONSENT_KEY, "yes");
+        const { error: oauthError } = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: `${window.location.origin}/login` },
+        });
+        if (oauthError) throw oauthError;
+        // the browser now leaves for Google; nothing more to do here
+      } else {
+        const { id } = await api.createUser(); // test account (Supabase not set up)
+        setUserId(String(id));
+        await api.consent();
+        router.push("/onboarding");
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setBusy(false);
     }
   };
+
+  const label = !consent
+    ? "กรุณายอมรับนโยบายก่อน"
+    : busy
+      ? "กำลังเข้าสู่ระบบ…"
+      : needsConsentOnly
+        ? "ยอมรับและไปต่อ"
+        : "เข้าสู่ระบบด้วย Google";
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-2rem)] max-w-md flex-col gap-6 py-4">
@@ -75,9 +152,11 @@ export default function Login() {
         <button type="button" onClick={signIn} disabled={!consent || busy}
           className="flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-primary text-[15px] font-bold text-primary-ink disabled:bg-inner disabled:text-muted">
           <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[13px] font-extrabold text-[#14161f]">G</span>
-          {consent ? (busy ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบด้วย Google") : "กรุณายอมรับนโยบายก่อน"}
+          {label}
         </button>
-        <p className="text-center text-[11px] text-muted">โหมดทดลอง: ปุ่มนี้สร้างบัญชีทดสอบ ยังไม่เชื่อม Google จริง</p>
+        {!supabase && (
+          <p className="text-center text-[11px] text-muted">โหมดทดลอง: ปุ่มนี้สร้างบัญชีทดสอบ ยังไม่เชื่อม Google จริง</p>
+        )}
       </div>
     </div>
   );
