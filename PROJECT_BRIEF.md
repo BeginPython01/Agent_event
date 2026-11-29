@@ -219,7 +219,7 @@ Agent_event/
 - ✅ เสร็จเมื่อ: อีเมลยืนยันการสมัคร → นัดร่างในปฏิทิน, อีเมลแจ้งเลื่อน → นัดย้ายเอง และกด undo ได้
 
 ### Phase 4: Frontend + Login + PWA → MVP (14–18 Dec)
-- ⏳ 29 Nov: หน้าเว็บ (Scout / ค้นพบ / สมัครไว้ / ตั้งค่า) + API + PWA manifest เสร็จ ใช้ login ทดลอง (user id) ไปก่อน เหลือ Google login + deploy
+- ⏳ 29 Nov: หน้าเว็บ (Scout / ปฏิทิน / ค้นพบ / สมัครไว้ / ตั้งค่า / login / โปรไฟล์) + API + PWA manifest เสร็จ, Google login ผ่าน Supabase เสร็จ (4d) เหลือ deploy (4e)
 - หน้า Scout (รายงานตัว, รอคุณตัดสินใจ, ปฏิทินสัปดาห์, ไทม์ไลน์), ค้นพบ, สมัครไว้
 - Google login + consent (แทน `X-User-Id`), PWA, deploy ขึ้น Vercel + Render
 - ✅ เสร็จเมื่อ (**18 ธ.ค. = MVP**): ใช้ครบ flow บนมือถือได้ (login → profile → เห็นรายงานตัว → กดอนุมัติ/undo)
@@ -294,4 +294,5 @@ Agent_event/
 - 28 Nov: ไม่ต้องถามผู้จัดเรื่อง "ออกแบบก่อน 19 ต.ค." เพราะไอเดียเกิดหลังวันนั้น → สมัครได้เลย และจะเทียบวันที่ทั้งหมดกับกติกาจริงอีกครั้ง
 - 29 Nov: ใช้แผนเดิมตาม brief นี้ (ไม่เปลี่ยนเป็น Telegram-first) และให้ Claude เขียน `eligibility.py` (คืนโค้ดเดิม) กับ `agent/decide.py` แทน (เปลี่ยนจากกฎเดิมที่จะเขียนเอง) ต้อง disclose ใน process log
 - 29 Nov (Phase 4): สร้างหน้าเว็บเองตาม mockup v3 (ไม่ใช้โค้ด glassy-dashboard ของ 21st.dev) ใช้ Tailwind ล้วน ยังไม่ใช้ shadcn เพราะหน้าเว็บยังเล็ก
+- 29 Nov (Phase 4d): Google login ผ่าน Supabase Auth แต่ backend ยังใช้ SQLite/DB เดิม เช็ค token ด้วย public key (JWKS) จึงไม่มี secret ของ Supabase อยู่ใน backend, เก็บแค่ Supabase user id (ไม่เก็บอีเมล) ในตาราง `auth_identities`, header `X-User-Id` ใช้ได้เฉพาะตอนไม่มี SUPABASE_URL หรือ ALLOW_DEV_LOGIN=true
 - Mockup: https://claude.ai/artifact/NRamo6D86E7uwpbgL3171Q (หน้า v3 · Agent)

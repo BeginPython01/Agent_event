@@ -182,6 +182,22 @@ class Consent(Base):
     version: Mapped[str] = mapped_column(String(20))
     agreed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
+
+class AuthIdentity(Base):
+    """Links a Google login (through Supabase) to our own user row.
+
+    `subject` is Supabase's user id (the "sub" in the login token), not the email,
+    so we never need to store the user's email address. A new table again, so the
+    existing scout.db gets it from create_all() without a migration.
+    """
+
+    __tablename__ = "auth_identities"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    subject: Mapped[str] = mapped_column(String(100), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
 def user_profile(user: User) -> UserProfile:
     """Turn a database row into the Pydantic profile that eligibility.py expects."""
     return UserProfile(

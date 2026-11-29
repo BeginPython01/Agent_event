@@ -4,9 +4,10 @@ Run locally (from the backend/ folder):
     uvicorn src.api.app:app --reload
 then open http://127.0.0.1:8000/docs to try every endpoint in the browser.
 
-Who is "me"? Until Google login arrives in Phase 4, the caller says which
-user they are with an `X-User-Id` header. That is fine for development and
-NOT safe for real users, so it will be replaced, not kept.
+Who is "me"? The web app signs in with Google through Supabase and sends the
+login token as `Authorization: Bearer <token>` (checked in src/auth.py).
+The old `X-User-Id` header still works for local development and tests, but
+only when Supabase isn't set up or ALLOW_DEV_LOGIN=true. Never on the real server.
 """
 
 import os
@@ -22,13 +23,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from src import calendar
+from src.auth import InvalidToken, dev_login_from_env, verifier_from_env
 from src.agent.actions import UndoError, log_action, undo_action
 from src.api.schemas import (
     AgentActionOut, ApplicationIn, ApplicationOut, CalendarItemOut, ConsentIn, ConsentOut, CreatedUser, DecisionIn, EventOut, ReportOut,
     RunSummaryOut, WatchedUrlIn, WatchedUrlOut,
 )
 from src.db import (
-    AgentAction, Application, CalendarLink, Consent, EventRow, ProcessedEmail, SourceDocument, User, WatchedUrl,
+    AgentAction, Application, AuthIdentity, CalendarLink, Consent, EventRow, ProcessedEmail, SourceDocument, User, WatchedUrl,
     make_session_factory, user_profile,
 )
 from src.eligibility import check_eligibility
@@ -64,9 +66,13 @@ def action_out(action: AgentAction) -> AgentActionOut:
     )
 
 
-def create_app(database_url: str | None = None, calendar_factory=default_calendar) -> FastAPI:
-    """Build the app. Tests pass a temporary database and a fake calendar."""
+def create_app(database_url: str | None = None, calendar_factory=default_calendar,
+               verifier=None, allow_dev_login: bool | None = None) -> FastAPI:
+    """Build the app. Tests pass a temporary database, a fake calendar and a fake login verifier."""
     load_dotenv()
+    verifier = verifier or verifier_from_env()
+    if allow_dev_login is None:
+        allow_dev_login = dev_login_from_env(has_verifier=verifier is not None)
     app = FastAPI(title="Scout API", description="Campus event agent: backend for the web app.")
     app.state.session_factory = make_session_factory(database_url)
 
@@ -81,12 +87,38 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
         with request.app.state.session_factory() as session:
             yield session
 
-    def current_user(x_user_id: int = Header(description="Dev-only login. Replaced by Google login in Phase 4."),
+    def current_user(authorization: str | None = Header(None, description="Bearer <Supabase login token>"),
+                     x_user_id: int | None = Header(None, description="Dev-only login (local computer only)."),
                      db: Session = Depends(get_db)) -> User:
-        user = db.get(User, x_user_id)
-        if user is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found. Create one with POST /users")
-        return user
+        # 1) Real login: a Supabase token.
+        if authorization and authorization.lower().startswith("bearer ") and verifier is not None:
+            try:
+                subject = verifier.verify(authorization[7:].strip())
+            except InvalidToken:
+                raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Login expired or invalid. Please sign in again.")
+            identity = db.scalar(select(AuthIdentity).where(AuthIdentity.subject == subject))
+            if identity is not None:
+                return db.get(User, identity.user_id)
+            # First time this Google account signs in: make a Scout user for it.
+            user = User(interests=[])
+            db.add(user)
+            db.flush()  # gives user.id before we link it
+            db.add(AuthIdentity(user_id=user.id, subject=subject))
+            try:
+                db.commit()
+            except IntegrityError:
+                # Two requests signed in at the same moment and the other one won. Use its user.
+                db.rollback()
+                identity = db.scalar(select(AuthIdentity).where(AuthIdentity.subject == subject))
+                return db.get(User, identity.user_id)
+            return user
+        # 2) Dev login: only if allowed (never on the deployed server).
+        if x_user_id is not None and allow_dev_login:
+            user = db.get(User, x_user_id)
+            if user is None:
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found. Create one with POST /users")
+            return user
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Please sign in.")
 
     def get_calendar() -> calendar.CalendarClient:
         return calendar_factory()
@@ -107,6 +139,9 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
 
     @app.post("/users", response_model=CreatedUser, status_code=201, tags=["users"])
     def create_user(profile: UserProfile | None = None, db: Session = Depends(get_db)):
+        """Dev only: make a test user. With Google login, users are created on first sign-in."""
+        if not allow_dev_login:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Test accounts are off. Sign in with Google.")
         user = User(**(profile or UserProfile()).model_dump())
         db.add(user)
         db.commit()
@@ -135,6 +170,11 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
     def get_consent(user: User = Depends(current_user), db: Session = Depends(get_db)):
         consent = db.scalar(select(Consent).where(Consent.user_id == user.id).order_by(Consent.id.desc()))
         return ConsentOut(version=consent.version, agreed_at=as_utc(consent.agreed_at)) if consent else None
+
+    @app.get("/me", response_model=CreatedUser, tags=["users"])
+    def who_am_i(user: User = Depends(current_user)):
+        """Your Scout user id (needed for `python -m src.email_run --user-id N`)."""
+        return CreatedUser(id=user.id)
 
     @app.delete("/me", status_code=204, tags=["users"])
     def delete_me(user: User = Depends(current_user), db: Session = Depends(get_db)):
