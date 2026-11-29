@@ -290,4 +290,5 @@ Agent_event/
 - 28 Nov: ปรับแผนให้ตรงกับตารางปิดเทอม (Scout วันละ 2 ชม.): MVP 18 ธ.ค., คลิป 28–30 ธ.ค., **ส่งงาน 3 ม.ค.** (เดิม 9 ม.ค.), รวม Phase 5–7 เดิมเป็น Phase 5 ใหม่, personalization ย้ายไปอยู่ในรายการตัด, สไลด์ย้ายไปหลังประกาศ finalist
 - 28 Nov: เริ่ม `docs/process-log.md` สำหรับ process log ที่ผู้จัดกำหนด
 - 28 Nov: ไม่ต้องถามผู้จัดเรื่อง "ออกแบบก่อน 19 ต.ค." เพราะไอเดียเกิดหลังวันนั้น → สมัครได้เลย และจะเทียบวันที่ทั้งหมดกับกติกาจริงอีกครั้ง
+- 29 Nov: ใช้แผนเดิมตาม brief นี้ (ไม่เปลี่ยนเป็น Telegram-first) และลบโค้ด `eligibility.py` ที่ AI เขียน เหลือแค่ signature + tests ให้เขียนเอง (ตามกฎ: `eligibility.py` / `policy.py` เขียนเอง)
 - Mockup: https://claude.ai/artifact/NRamo6D86E7uwpbgL3171Q (หน้า v3 · Agent)

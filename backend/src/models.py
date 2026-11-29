@@ -128,3 +128,43 @@ class UserProfile(BaseModel):
 class EligibilityResult(BaseModel):
     status: Literal["eligible", "not_eligible", "unsure"]
     reasons: list[str] = []
+
+
+# ---------------------------------------------------------------------------
+# EmailInsight: what Claude reads out of ONE email about an event the user
+# applied to (Phase 3). We never store the raw email, only this + message_id
+# (PDPA: keep only what we need).
+# ---------------------------------------------------------------------------
+EmailCategory = Literal[
+    "registration_confirmed",  # "you're registered / your seat is confirmed"
+    "schedule_changed",  # date, time or place moved
+    "result_announced",  # accepted / rejected / winners
+    "organizer_reminder",  # "see you tomorrow, bring your laptop"
+    "new_opportunity",  # an email announcing a NEW event (goes to extract.py)
+    "unrelated",  # newsletters, receipts, anything else
+]
+
+
+class ScheduleChange(BaseModel):
+    """One thing that moved, e.g. event_start 2026-12-10 -> 2026-12-12."""
+
+    field: Literal["event_start", "event_end", "registration_deadline", "location", "other"]
+    old_value: str | None = Field(None, description="Value before the change, as written. null if not stated")
+    new_value: str | None = Field(None, description="Value after the change, as written. null if not stated")
+
+
+class EmailInsight(BaseModel):
+    category: EmailCategory
+    event_name: str | None = Field(None, description="Name of the event this email is about, as written")
+    organizer: str | None = Field(None, description="Who sent it / runs the event, if stated")
+    event_start: date | None = Field(None, description="Event date stated in the email (after any change)")
+    event_end: date | None = None
+    changes: list[ScheduleChange] = Field(
+        default_factory=list, description="Only for schedule_changed: what moved. Empty otherwise"
+    )
+    things_to_bring: list[str] = Field(
+        default_factory=list, description="Items the organiser asks to bring/prepare, copied briefly"
+    )
+    summary_th: str | None = Field(None, description="One short Thai sentence: what this email means for the user")
+    confidence: float = Field(description="0.0-1.0: how sure you are about category and dates")
+    message_id: str | None = Field(None, description="Leave null; filled in by the program")
