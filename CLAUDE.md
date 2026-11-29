@@ -49,3 +49,6 @@ npx tsc --noEmit && npm run lint && npm run build    # checks before a PR
 - `src/main.py`: CLI for trying extraction on one URL
 - `tests/`, `data/` (sample pages for tests)
 - Repo root: `PROJECT_BRIEF.md`, `docs/prompts/` (frontend prompt), `frontend/` (Next.js app: `app/` pages, `components/`, `lib/api.ts` talks to the backend), `scripts/make_icons.py`
+
+## Deploy
+Steps in `docs/deploy.md` (Supabase Postgres + Render backend + Vercel frontend). Ask before changing anything on those accounts.

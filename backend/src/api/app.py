@@ -361,7 +361,12 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
     # ---- run Scout now (development) ----------------------------------------
     @app.post("/runs", response_model=RunSummaryOut, tags=["agent"])
     def run_now(db: Session = Depends(get_db)):
-        """Run the pipeline for every user. In production this is the twice-a-day cron job."""
+        """Dev only: run the pipeline for every user. In production this is the twice-a-day cron job.
+
+        Off on the deployed server: anyone on the internet could call it and spend our Claude credit.
+        """
+        if not allow_dev_login:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Runs are scheduled on the server, not started from the web.")
         return RunSummaryOut(**asdict(run_pipeline(db)))
 
     return app
