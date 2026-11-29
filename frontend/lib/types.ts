@@ -1,0 +1,73 @@
+// Types that match the backend's Pydantic models (backend/src/models.py, src/api/schemas.py).
+// Keeping them in one file means if the backend changes, we fix the types in one place.
+
+export type EligibilityStatus = "eligible" | "not_eligible" | "unsure";
+export type Lane = "interested" | "drafting" | "applied" | "awaiting_result" | "done";
+
+export interface ScoutEvent {
+  name: string;
+  category: "hackathon" | "workshop" | "camp" | "competition" | "talk" | "other";
+  event_start: string | null; // ISO date "2026-12-10"
+  event_end: string | null;
+  registration_deadline: string | null;
+  location: string | null;
+  is_online: boolean | null;
+  fee_amount: number | null;
+  fee_currency: string | null;
+  register_url: string | null;
+  organizer: string | null;
+  activity_hours: number | null;
+  source_ref: string | null;
+  confidence: { registration_deadline: number; event_dates: number; eligibility: number };
+}
+
+export interface EventOut {
+  id: number;
+  event: ScoutEvent;
+  eligibility: { status: EligibilityStatus; reasons: string[] };
+  lane: Lane | null;
+}
+
+export interface AgentAction {
+  id: number;
+  created_at: string;
+  kind: string;
+  summary: string;
+  reason: string | null;
+  source_ref: string | null;
+  autonomy: "auto" | "asked" | "approved" | "rejected" | "undone";
+  undoable: boolean;
+}
+
+export interface Report {
+  pages_read: number;
+  emails_read: number;
+  calendar_changes: number;
+  new_events: number;
+  filtered_out: number;
+  pending_decisions: number;
+}
+
+export interface CalendarItem {
+  date: string;
+  kind: "event" | "deadline";
+  event_id: number;
+  name: string;
+  lane: Lane | null;
+}
+
+export interface Application {
+  id: number;
+  event_id: number;
+  lane: Lane;
+  event_name: string;
+  updated_at: string;
+}
+
+export interface WatchedUrl {
+  id: number;
+  url: string;
+  follow_pattern: string | null;
+  max_items: number;
+  created_at: string;
+}

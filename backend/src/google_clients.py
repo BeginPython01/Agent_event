@@ -47,6 +47,21 @@ def load_credentials() -> Credentials:
     return creds
 
 
+
+def saved_credentials() -> Credentials | None:
+    """Credentials from token.json only, never opening a browser.
+
+    The API server uses this: a server must not pop up a login window. If there
+    is no token yet, run `python -m src.email_run` once on your computer.
+    """
+    if not TOKEN_FILE.exists():
+        return None
+    creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+    if creds.expired and creds.refresh_token:
+        creds.refresh(Request())
+        TOKEN_FILE.write_text(creds.to_json())
+    return creds if creds.valid else None
+
 class GmailApiClient:
     """Implements sources.gmail.GmailClient with the real Gmail API."""
 
@@ -125,7 +140,7 @@ class GoogleCalendarClient:
         return from_google_event(event)
 
     def update_event(self, event_id: str, **fields) -> None:
-        body = to_google_body(start=fields.get("start"), end=fields.get("end"),
+        body = to_google_body(summary=fields.get("summary"), start=fields.get("start"), end=fields.get("end"),
                               reminder_minutes=fields.get("reminder_minutes"),
                               set_reminder="reminder_minutes" in fields)
         # patch = change only these fields, keep everything else the user may have edited

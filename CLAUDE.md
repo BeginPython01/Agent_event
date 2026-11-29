@@ -20,6 +20,13 @@ python -m src.email_run --user-id 1                  # Gmail -> Calendar run (ne
 python -m src.main --url https://mfu.ac.th/news/news-seminar.html --follow news-detail --max 3
 ```
 
+## Frontend (run from `frontend/`, needs the API running)
+```bash
+npm install
+npm run dev                                          # http://localhost:3000
+npx tsc --noEmit && npm run lint && npm run build    # checks before a PR
+```
+
 ## Rules
 - Never commit `.env` or any key. Config goes in `.env` (see `.env.example`).
 - LLM model comes from `CLAUDE_MODEL` in `.env` (default `claude-haiku-5-5`).
@@ -40,4 +47,4 @@ python -m src.main --url https://mfu.ac.th/news/news-seminar.html --follow news-
 - `src/api/`: FastAPI app + request/response schemas
 - `src/main.py`: CLI for trying extraction on one URL
 - `tests/`, `data/` (sample pages for tests)
-- Repo root: `PROJECT_BRIEF.md`, `docs/prompts/` (frontend prompt), `frontend/` from Phase 4
+- Repo root: `PROJECT_BRIEF.md`, `docs/prompts/` (frontend prompt), `frontend/` (Next.js app: `app/` pages, `components/`, `lib/api.ts` talks to the backend), `scripts/make_icons.py`
