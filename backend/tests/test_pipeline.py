@@ -163,3 +163,15 @@ def test_short_title_drops_site_name():
     assert short_title("28-29 ม.ค. | Aquatic Exercise | MFU") == "28-29 ม.ค. | Aquatic Exercise"
     assert short_title("No site name") == "No site name"
     assert short_title(None) == "(ไม่มีชื่อ)"
+
+
+def test_same_event_on_two_pages_is_saved_once(setup):
+    Session, web, claude = setup
+    # Page 2 now announces the same workshop as page 1 (same name + same deadline).
+    web.pages["https://uni.example/detail/2"] = ("Workshop Git", [])
+
+    summary = run(Session, web, claude)
+
+    assert summary.events_saved == 1
+    assert summary.duplicates_skipped == 1
+    assert "dedupe" in kinds(Session)

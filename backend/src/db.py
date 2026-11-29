@@ -128,6 +128,44 @@ class NotificationChannel(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+
+class ProcessedEmail(Base):
+    """One email Scout already read for one user (Phase 3).
+
+    Like content_hash for web pages: if the message_id is here, we skip it and
+    don't pay Claude again. We keep only the EmailInsight, never the email
+    text (PDPA: store only what we need).
+    """
+
+    __tablename__ = "processed_emails"
+    __table_args__ = (UniqueConstraint("user_id", "message_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    message_id: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(40))
+    insight: Mapped[dict] = mapped_column(JSON)
+    application_id: Mapped[int | None] = mapped_column(ForeignKey("applications.id", ondelete="SET NULL"))
+    processed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class CalendarLink(Base):
+    """Which Google Calendar event belongs to which application.
+
+    created_by_scout matters for the autonomy table (brief 4.1): Scout may move
+    events it created itself, but must NEVER edit an event the user made.
+    """
+
+    __tablename__ = "calendar_links"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    application_id: Mapped[int | None] = mapped_column(ForeignKey("applications.id", ondelete="CASCADE"))
+    calendar_event_id: Mapped[str] = mapped_column(String(200))
+    created_by_scout: Mapped[bool] = mapped_column(default=True)
+    is_draft: Mapped[bool] = mapped_column(default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
 def user_profile(user: User) -> UserProfile:
     """Turn a database row into the Pydantic profile that eligibility.py expects."""
     return UserProfile(
