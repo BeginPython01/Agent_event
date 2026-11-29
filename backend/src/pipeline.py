@@ -26,6 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.agent.actions import log_action
+from src.dedupe import find_duplicate
 from src.db import EventRow, SourceDocument, User, WatchedUrl, make_session_factory, user_profile, utcnow
 from src.eligibility import check_eligibility
 from src.extract import ExtractError, ExtractOutput, extract_events
@@ -42,6 +43,7 @@ class RunSummary:
     pages_skipped: int = 0  # unchanged since last run -> no LLM call
     llm_calls: int = 0
     events_saved: int = 0
+    duplicates_skipped: int = 0  # same event already saved from another page
     input_tokens: int = 0
     output_tokens: int = 0
     errors: list[str] = field(default_factory=list)
@@ -166,7 +168,25 @@ class _Run:
         saved.last_checked_at = utcnow()
         self.session.flush()  # gives `saved` an id so events can point to it
 
+        # Events already saved from OTHER pages, to catch the same event posted twice.
+        others = {
+            row.id: Event.model_validate(row.data)
+            for row in self.session.scalars(select(EventRow).where(EventRow.document_id != saved.id))
+        }
+        duplicates: list[str] = []
+        kept: list[Event] = []
         for event in result.events:
+            if find_duplicate(event, others) is not None:
+                duplicates.append(event.name)
+                continue
+            kept.append(event)
+        if duplicates:
+            self.summary.duplicates_skipped += len(duplicates)
+            log_action(self.session, watchers, "dedupe",
+                       f"ข้าม {len(duplicates)} กิจกรรมที่มีอยู่แล้วจากหน้าอื่น", reason="\n".join(duplicates),
+                       source_ref=doc.source_ref)
+
+        for event in kept:
             row = EventRow(
                 document_id=saved.id, name=event.name, category=event.category,
                 event_start=event.event_start, registration_deadline=event.registration_deadline,
@@ -174,7 +194,7 @@ class _Run:
             )
             self.session.add(row)
             new_events.append(row)
-        self.summary.events_saved += len(result.events)
+        self.summary.events_saved += len(kept)
 
         note = f" (ข้าม {result.skipped_past} งานที่จบไปแล้ว)" if result.skipped_past else ""
         log_action(self.session, watchers, "extract",

@@ -16,6 +16,7 @@ pip install -r requirements.txt
 python -m pytest -q                                  # fake Claude + temp database: no key, no cost
 uvicorn src.api.app:app --reload                     # API, try it at http://127.0.0.1:8000/docs
 python -m src.pipeline                               # one Scout run over every watched URL
+python -m src.email_run --user-id 1                  # Gmail -> Calendar run (needs credentials.json; browser login on first run)
 python -m src.main --url https://mfu.ac.th/news/news-seminar.html --follow news-detail --max 3
 ```
 
