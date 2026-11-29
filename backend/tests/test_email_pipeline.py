@@ -113,3 +113,21 @@ def test_triage_error_is_logged_and_retried_next_run(db):
     db.commit()
     assert s.errors == ["cut off"]
     assert db.query(ProcessedEmail).count() == 0
+
+
+def test_account_error_stops_the_run_with_one_error(db):
+    import anthropic
+    import httpx
+
+    calls = []
+
+    def no_credit(doc):
+        calls.append(doc.source_ref)
+        response = httpx.Response(400, request=httpx.Request("POST", "https://api.anthropic.com/v1/messages"))
+        raise anthropic.BadRequestError("credit balance is too low", response=response, body=None)
+
+    s = process_emails(db, 1, gmail("confirm", "moved"), no_credit, FakeCalendarClient())
+    db.commit()
+    assert calls == ["confirm"]  # stopped after the first email
+    assert len(s.errors) == 1 and "Claude API" in s.errors[0]
+    assert db.query(ProcessedEmail).count() == 0  # nothing marked done -> retried next run

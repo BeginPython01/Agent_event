@@ -15,6 +15,7 @@ parameters, so tests use fakes and can check exactly what happened.
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+import anthropic
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -89,7 +90,14 @@ def process_emails(session: Session, user_id: int, gmail: GmailClient,
         try:
             insight = triage(doc).insight
             summary.llm_calls += 1
-        except TriageError as e:
+        except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.BadRequestError) as e:
+            # Account problems (bad key, no credit): every other email would fail the
+            # same way, so stop now with one clear message instead of 20 errors.
+            summary.errors.append(f"Claude API: {e}")
+            log_action(session, [user_id], "error", "เรียก Claude ไม่ได้ (เช็ค API key / เครดิต)",
+                       reason=str(e), source_ref=doc.source_ref)
+            break
+        except (TriageError, anthropic.APIError) as e:
             summary.errors.append(str(e))
             log_action(session, [user_id], "error", "อ่านอีเมลไม่สำเร็จ", reason=str(e), source_ref=doc.source_ref)
             continue  # not marked as processed, so the next run tries again
