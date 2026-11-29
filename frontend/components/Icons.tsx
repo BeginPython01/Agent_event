@@ -31,3 +31,12 @@ export const CheckIcon = ({ size = 14 }: P) => (
 export const QuestionIcon = ({ size = 14 }: P) => (
   <svg {...base(size)}><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01" /></svg>
 );
+export const CalendarIcon = ({ size = 18 }: P) => (
+  <svg {...base(size)}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
+);
+export const ArrowIcon = ({ size = 17 }: P) => (
+  <svg {...base(size)}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+);
+export const LinkIcon = ({ size = 13 }: P) => (
+  <svg {...base(size)}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+);

@@ -138,3 +138,15 @@ def test_times_are_sent_with_utc_timezone(api):
         db.commit()
     created = client.get("/me/actions", headers=me).json()[0]["created_at"]
     assert created.endswith("Z") or created.endswith("+00:00")
+
+
+def test_consent_is_recorded_and_deleted_with_the_user(api):
+    client, Session, _, me, uid = api
+    assert client.get("/me/consent", headers=me).json() is None
+    assert client.post("/me/consent", json={}, headers=me).status_code == 201
+    assert client.get("/me/consent", headers=me).json()["version"] == "2026-11"
+
+    assert client.delete("/me", headers=me).status_code == 204
+    from src.db import Consent
+    with Session() as db:
+        assert db.query(Consent).count() == 0  # PDPA: deleting the user deletes the consent row too

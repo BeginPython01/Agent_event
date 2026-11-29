@@ -166,6 +166,22 @@ class CalendarLink(Base):
     is_draft: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
+
+class Consent(Base):
+    """PDPA: when a user agreed to the privacy notice, and which version.
+
+    A separate table (not a column on users) so existing databases get it
+    automatically from create_all(), and so a new notice version can be
+    agreed to again later without losing the old record.
+    """
+
+    __tablename__ = "consents"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    version: Mapped[str] = mapped_column(String(20))
+    agreed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
 def user_profile(user: User) -> UserProfile:
     """Turn a database row into the Pydantic profile that eligibility.py expects."""
     return UserProfile(

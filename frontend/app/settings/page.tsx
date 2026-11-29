@@ -1,6 +1,7 @@
 "use client";
 // ตั้งค่า: dev login, watched websites, delete account (PDPA).
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, Card, ErrorBox } from "@/components/ui";
 import { api, getUserId, setUserId } from "@/lib/api";
@@ -90,6 +91,14 @@ export default function Settings() {
 
       {userId && (
         <>
+          <Card className="flex items-center gap-3">
+            <div className="flex flex-1 flex-col gap-0.5">
+              <h2 className="text-base font-bold">โปรไฟล์</h2>
+              <p className="text-xs text-muted">อายุ ระดับชั้น สาขา ความสนใจ ใช้เช็คว่าสมัครกิจกรรมไหนได้</p>
+            </div>
+            <Link href="/onboarding" className="min-h-[40px] rounded-full border border-line px-4 py-2 text-sm font-bold">แก้ไข</Link>
+          </Card>
+
           <Card className="flex flex-col gap-3">
             <h2 className="text-base font-bold">เว็บที่ให้ Scout ติดตาม</h2>
             <ul className="flex flex-col gap-2">

@@ -109,3 +109,11 @@ class RunSummaryOut(BaseModel):
     input_tokens: int
     output_tokens: int
     errors: list[str]
+
+
+class ConsentIn(BaseModel):
+    version: str = Field("2026-11", description="Which privacy notice the user agreed to")
+
+
+class ConsentOut(ConsentIn):
+    agreed_at: datetime
