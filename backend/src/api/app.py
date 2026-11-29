@@ -9,31 +9,66 @@ user they are with an `X-User-Id` header. That is fine for development and
 NOT safe for real users, so it will be replaced, not kept.
 """
 
+import os
 from collections.abc import Iterator
 from dataclasses import asdict
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
-from sqlalchemy import or_, select
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from src import calendar
+from src.agent.actions import UndoError, log_action, undo_action
 from src.api.schemas import (
-    AgentActionOut, ApplicationIn, ApplicationOut, CreatedUser, EventOut, RunSummaryOut, WatchedUrlIn, WatchedUrlOut,
+    AgentActionOut, ApplicationIn, ApplicationOut, CalendarItemOut, CreatedUser, DecisionIn, EventOut, ReportOut,
+    RunSummaryOut, WatchedUrlIn, WatchedUrlOut,
 )
-from src.db import AgentAction, Application, EventRow, SourceDocument, User, WatchedUrl, make_session_factory, user_profile
+from src.db import (
+    AgentAction, Application, CalendarLink, EventRow, ProcessedEmail, SourceDocument, User, WatchedUrl,
+    make_session_factory, user_profile,
+)
 from src.eligibility import check_eligibility
 from src.extract import is_past
 from src.models import Event, UserProfile
-from src.pipeline import run_pipeline
+from src.pipeline import email_source, run_pipeline
+
+CALENDAR_KINDS = ("calendar_add_draft", "calendar_move", "reminder_set")
 
 
-def create_app(database_url: str | None = None) -> FastAPI:
-    """Build the app. Tests call this with a temporary database."""
+def default_calendar() -> calendar.CalendarClient:
+    """The real Google Calendar, using token.json made by `python -m src.email_run`."""
+    from src.google_clients import GoogleCalendarClient, saved_credentials
+
+    creds = saved_credentials()
+    if creds is None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                            "ยังไม่ได้เชื่อม Google Calendar (รัน python -m src.email_run ครั้งแรกก่อน)")
+    return GoogleCalendarClient(creds)
+
+
+def action_out(action: AgentAction) -> AgentActionOut:
+    return AgentActionOut(
+        id=action.id, created_at=action.created_at, kind=action.kind, summary=action.summary,
+        reason=action.reason, source_ref=action.source_ref, autonomy=action.autonomy,
+        undoable=bool(action.undo_payload) and action.autonomy != "undone",
+    )
+
+
+def create_app(database_url: str | None = None, calendar_factory=default_calendar) -> FastAPI:
+    """Build the app. Tests pass a temporary database and a fake calendar."""
     load_dotenv()
     app = FastAPI(title="Scout API", description="Campus event agent: backend for the web app.")
     app.state.session_factory = make_session_factory(database_url)
+
+    # CORS: the browser only lets the web app (another address, e.g. localhost:3000)
+    # call this API if we list that address here.
+    origins = os.getenv("FRONTEND_ORIGINS", "http://localhost:3000").split(",")
+    app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in origins],
+                       allow_methods=["*"], allow_headers=["*"])
 
     # ---- dependencies (FastAPI runs these before each request) -------------
     def get_db(request: Request) -> Iterator[Session]:
@@ -46,6 +81,18 @@ def create_app(database_url: str | None = None) -> FastAPI:
         if user is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found. Create one with POST /users")
         return user
+
+    def get_calendar() -> calendar.CalendarClient:
+        return calendar_factory()
+
+    def user_event_rows(db: Session, user: User) -> list[EventRow]:
+        """Every saved event that came from this user's sources (watched pages or own emails)."""
+        urls = [w.url for w in db.scalars(select(WatchedUrl).where(WatchedUrl.user_id == user.id))]
+        sources = urls + [email_source(user.id)]
+        return db.scalars(
+            select(EventRow).join(SourceDocument)
+            .where(or_(SourceDocument.found_via.in_(sources), SourceDocument.source_ref.in_(urls)))
+        ).all()
 
     # ---- users & profile ----------------------------------------------------
     @app.get("/health")
@@ -108,13 +155,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
         it's plain code and fast, and the answer stays right when the user
         edits their profile.
         """
-        urls = [w.url for w in db.scalars(select(WatchedUrl).where(WatchedUrl.user_id == user.id))]
-        if not urls:
-            return []
-        rows = db.scalars(
-            select(EventRow).join(SourceDocument)
-            .where(or_(SourceDocument.found_via.in_(urls), SourceDocument.source_ref.in_(urls)))
-        ).all()
+        rows = user_event_rows(db, user)
         lanes = {a.event_id: a.lane for a in db.scalars(select(Application).where(Application.user_id == user.id))}
         profile = user_profile(user)
         today = date.today()
@@ -161,10 +202,103 @@ def create_app(database_url: str | None = None) -> FastAPI:
     # ---- Scout's timeline ---------------------------------------------------
     @app.get("/me/actions", response_model=list[AgentActionOut], tags=["agent"])
     def my_actions(limit: int = 50, user: User = Depends(current_user), db: Session = Depends(get_db)):
-        return db.scalars(
+        rows = db.scalars(
             select(AgentAction).where(AgentAction.user_id == user.id)
             .order_by(AgentAction.created_at.desc(), AgentAction.id.desc()).limit(min(limit, 200))
         ).all()
+        return [action_out(a) for a in rows]
+
+    @app.post("/me/actions/{action_id}/undo", response_model=AgentActionOut, tags=["agent"])
+    def undo(action_id: int, user: User = Depends(current_user), db: Session = Depends(get_db),
+             cal: calendar.CalendarClient = Depends(get_calendar)):
+        """Reverse something Scout did by itself (brief 4.1: every auto action can be undone)."""
+        try:
+            action = undo_action(db, user.id, action_id, cal)
+        except UndoError as e:
+            raise HTTPException(status.HTTP_409_CONFLICT, str(e))
+        except LookupError as e:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, f"หานัดในปฏิทินไม่เจอ: {e}")
+        db.commit()
+        return action_out(action)
+
+    # ---- "รอคุณตัดสินใจ" cards ------------------------------------------------
+    @app.get("/me/decisions", response_model=list[AgentActionOut], tags=["agent"])
+    def my_decisions(user: User = Depends(current_user), db: Session = Depends(get_db)):
+        """Things Scout did NOT do by itself and is waiting for the user to answer."""
+        rows = db.scalars(
+            select(AgentAction).where(AgentAction.user_id == user.id, AgentAction.autonomy == "asked")
+            .order_by(AgentAction.created_at.desc(), AgentAction.id.desc())
+        ).all()
+        return [action_out(a) for a in rows]
+
+    @app.post("/me/decisions/{action_id}", response_model=AgentActionOut, tags=["agent"])
+    def decide_card(action_id: int, body: DecisionIn, user: User = Depends(current_user),
+                    db: Session = Depends(get_db)):
+        """Record the user's answer. The answer itself is logged too, so the timeline shows it."""
+        action = db.get(AgentAction, action_id)
+        if action is None or action.user_id != user.id or action.autonomy != "asked":
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "ไม่พบเรื่องที่รอตัดสินใจนี้")
+        action.autonomy = "approved" if body.choice == "approve" else "rejected"
+        word = "อนุมัติ" if body.choice == "approve" else "ปฏิเสธ"
+        log_action(db, [user.id], "decision", f"คุณ{word}: {action.summary}", source_ref=action.source_ref,
+                   autonomy=action.autonomy)
+        db.commit()
+        return action_out(action)
+
+    # ---- calendar -----------------------------------------------------------
+    @app.post("/me/calendar/{link_id}/confirm", status_code=204, tags=["calendar"])
+    def confirm_draft(link_id: int, user: User = Depends(current_user), db: Session = Depends(get_db),
+                      cal: calendar.CalendarClient = Depends(get_calendar)):
+        """Turn a "[ร่าง]" event into a real one. Brief 4.1: this needs the user, so it's an endpoint, not auto."""
+        link = db.get(CalendarLink, link_id)
+        if link is None or link.user_id != user.id:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+        event = cal.get_event(link.calendar_event_id)
+        if event is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "หานัดในปฏิทินไม่เจอ")
+        cal.update_event(link.calendar_event_id, summary=event["summary"].removeprefix(calendar.DRAFT_PREFIX))
+        link.is_draft = False
+        log_action(db, [user.id], "calendar_confirm", f"ยืนยันนัด “{event['summary']}” เป็นนัดจริง",
+                   autonomy="approved")
+        db.commit()
+
+    @app.get("/me/calendar", response_model=list[CalendarItemOut], tags=["calendar"])
+    def my_calendar(days: int = 14, user: User = Depends(current_user), db: Session = Depends(get_db)):
+        """Event days and deadlines of events on the user's board, for the next `days` days."""
+        today = date.today()
+        end = today + timedelta(days=min(days, 60))
+        rows = db.execute(select(Application, EventRow).join(EventRow).where(Application.user_id == user.id)).all()
+        items: list[CalendarItemOut] = []
+        for app_row, event_row in rows:
+            event = Event.model_validate(event_row.data)
+            for day, kind in ((event.event_start, "event"), (event.registration_deadline, "deadline")):
+                if day and today <= day <= end:
+                    items.append(CalendarItemOut(date=day, kind=kind, event_id=event_row.id,
+                                                 name=event_row.name, lane=app_row.lane))
+        items.sort(key=lambda i: i.date)
+        return items
+
+    # ---- "รายงานตัว" ----------------------------------------------------------
+    @app.get("/me/report", response_model=ReportOut, tags=["agent"])
+    def my_report(user: User = Depends(current_user), db: Session = Depends(get_db)):
+        """Numbers for the greeting at the top of the Scout page (last 24 hours)."""
+        since = datetime.now(timezone.utc) - timedelta(hours=24)
+        recent = db.scalars(select(AgentAction).where(AgentAction.user_id == user.id,
+                                                       AgentAction.created_at >= since)).all()
+
+        def count(*kinds: str) -> int:
+            return sum(1 for a in recent if a.kind in kinds and a.autonomy != "undone")
+
+        filtered = sum(len((a.reason or "").splitlines()) for a in recent if a.kind == "filter_out")
+        emails = db.scalar(select(func.count()).select_from(ProcessedEmail).where(
+            ProcessedEmail.user_id == user.id, ProcessedEmail.processed_at >= since))
+        new_events = sum(1 for row in user_event_rows(db, user)
+                         if row.created_at and row.created_at.replace(tzinfo=row.created_at.tzinfo or timezone.utc) >= since)
+        pending = db.scalar(select(func.count()).select_from(AgentAction).where(
+            AgentAction.user_id == user.id, AgentAction.autonomy == "asked"))
+        return ReportOut(pages_read=count("read_source", "extract", "skip_unchanged"), emails_read=emails,
+                         calendar_changes=count(*CALENDAR_KINDS), new_events=new_events,
+                         filtered_out=filtered, pending_decisions=pending)
 
     # ---- run Scout now (development) ----------------------------------------
     @app.post("/runs", response_model=RunSummaryOut, tags=["agent"])

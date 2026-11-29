@@ -259,6 +259,31 @@ def run_pipeline(
     return run.summary
 
 
+
+def email_source(user_id: int) -> str:
+    """The `found_via` value for events a user's own emails told us about.
+
+    Web pages are shared by every user who watches them, but an email belongs
+    to one person, so its events are tagged with that user only.
+    """
+    return f"email:{user_id}"
+
+
+def save_email_events(session: Session, user_id: int, docs: list[RawDocument], extract: Extractor,
+                      today: date | None = None) -> RunSummary:
+    """Run extract.py on "new_opportunity" emails and save their events for this user.
+
+    We reuse process_document() (hash check, dedupe, logging) so emails and web
+    pages follow exactly the same rules. Only the text's hash and the events are
+    stored, never the email text itself (PDPA).
+    """
+    run = _Run(session, fetch=None, extract=extract, today=today or date.today(), delay=0)
+    for doc in docs:
+        # A message id is only unique inside one mailbox, so add the user id.
+        private = doc.model_copy(update={"source_ref": f"email:{user_id}:{doc.source_ref}"})
+        run.process_document(private, found_via=email_source(user_id), watchers=[user_id], new_events=[])
+    return run.summary
+
 if __name__ == "__main__":
     load_dotenv()
     Session_ = make_session_factory()

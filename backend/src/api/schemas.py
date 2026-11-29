@@ -5,7 +5,7 @@ interactive docs at /docs automatically.
 """
 
 import re
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
@@ -66,7 +66,35 @@ class AgentActionOut(BaseModel):
     summary: str
     reason: str | None
     source_ref: str | None
-    autonomy: str
+    autonomy: str  # auto | asked | approved | rejected | undone
+    undoable: bool = False  # Scout changed something outside (calendar) and it isn't undone yet
+
+
+class DecisionIn(BaseModel):
+    """The user's answer to a "รอคุณตัดสินใจ" card."""
+
+    choice: Literal["approve", "reject"]
+
+
+class ReportOut(BaseModel):
+    """The "รายงานตัว" at the top of the Scout page: what happened in the last 24 hours."""
+
+    pages_read: int
+    emails_read: int
+    calendar_changes: int
+    new_events: int
+    filtered_out: int
+    pending_decisions: int
+
+
+class CalendarItemOut(BaseModel):
+    """One thing on the user's week: an event day or a registration deadline."""
+
+    date: date
+    kind: Literal["event", "deadline"]
+    event_id: int
+    name: str
+    lane: Lane | None = None
 
 
 class CreatedUser(BaseModel):

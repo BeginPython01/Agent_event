@@ -14,7 +14,9 @@ from dotenv import load_dotenv
 from src.db import User, make_session_factory
 from src.email_pipeline import process_emails
 from src.email_triage import triage_email
+from src.extract import extract_events
 from src.google_clients import GmailApiClient, GoogleCalendarClient, load_credentials
+from src.pipeline import save_email_events
 
 
 def main() -> None:
@@ -35,12 +37,15 @@ def main() -> None:
             triage=lambda doc: triage_email(doc, client=claude),
             cal=GoogleCalendarClient(creds),
         )
+        # Emails that announce a NEW event go through extract.py, like a web page.
+        saved = save_email_events(session, args.user_id, summary.new_opportunities,
+                                  extract=lambda doc: extract_events(doc, client=claude))
         session.commit()
 
     print(f"emails read: {summary.emails_read}  skipped (seen before): {summary.emails_skipped}")
     print(f"Claude calls: {summary.llm_calls}  auto actions: {summary.auto_actions}  asked you: {summary.asked}")
-    print(f"new events found in emails: {len(summary.new_opportunities)}")
-    for error in summary.errors:
+    print(f"new events found in emails: {len(summary.new_opportunities)}  saved to your feed: {saved.events_saved}")
+    for error in summary.errors + saved.errors:
         print(f"[error] {error}")
 
 
