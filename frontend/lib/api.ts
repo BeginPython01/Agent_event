@@ -33,6 +33,17 @@ export function setUserId(id: string | null) {
   }
 }
 
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatReply {
+  reply: string;
+  guard: "secret" | "crisis" | null; // the server answered with plain code; Claude never saw it
+  tools_used: string[];
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -90,6 +101,8 @@ export const api = {
   profile: () => request<UserProfile>("/me/profile"),
   saveProfile: (p: UserProfile) => request<UserProfile>("/me/profile", { method: "PUT", body: JSON.stringify(p) }),
 
+  chat: (messages: ChatMessage[]) =>
+    request<ChatReply>("/me/chat", { method: "POST", body: JSON.stringify({ messages }) }),
   report: () => request<Report>("/me/report"),
   decisions: () => request<AgentAction[]>("/me/decisions"),
   decide: (id: number, choice: "approve" | "reject") =>

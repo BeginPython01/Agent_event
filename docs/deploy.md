@@ -18,7 +18,9 @@ This URL contains your password: paste it only into Render, never into chat or g
    - `DATABASE_URL` = the Session pooler URI from step 1
    - `SUPABASE_URL` = `https://<project>.supabase.co`
    - `FRONTEND_ORIGINS` = your Vercel URL (fill in after step 3; `http://localhost:3000` until then)
-   - do NOT set `ALLOW_DEV_LOGIN` and do NOT add `ANTHROPIC_API_KEY` (the API doesn't call Claude)
+   - `ANTHROPIC_API_KEY` = a NEW key (rotate the old one first): the chat box calls Claude
+   - optional `CHAT_DAILY_LIMIT` (default 40 messages per user per day, caps the cost)
+   - do NOT set `ALLOW_DEV_LOGIN`
 4. Health Check Path (Advanced) = `/health` → **Deploy**. Test: `https://<name>.onrender.com/health` → `{"ok":true}`
 
 ## 3. Frontend on Vercel

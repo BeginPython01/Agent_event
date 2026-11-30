@@ -296,4 +296,5 @@ Agent_event/
 - 29 Nov (Phase 4): สร้างหน้าเว็บเองตาม mockup v3 (ไม่ใช้โค้ด glassy-dashboard ของ 21st.dev) ใช้ Tailwind ล้วน ยังไม่ใช้ shadcn เพราะหน้าเว็บยังเล็ก
 - 29 Nov (Phase 4d): Google login ผ่าน Supabase Auth แต่ backend ยังใช้ SQLite/DB เดิม เช็ค token ด้วย public key (JWKS) จึงไม่มี secret ของ Supabase อยู่ใน backend, เก็บแค่ Supabase user id (ไม่เก็บอีเมล) ในตาราง `auth_identities`, header `X-User-Id` ใช้ได้เฉพาะตอนไม่มี SUPABASE_URL หรือ ALLOW_DEV_LOGIN=true
 - 29 Nov (Phase 4e): deploy ใช้ Supabase Postgres (Session pooler เพราะ Render free ไม่มี IPv6) แทน SQLite เพราะดิสก์ของ Render free หายทุกครั้งที่ restart, `POST /runs` ปิดบน server (กันคนนอกมาเผาเครดิต Claude), Gmail/Calendar run ยังรันในเครื่องตัวเองจนถึง Phase 5
+- 30 Nov: YAI Quest 4 บอกว่า agent ต้อง "คุยด้วยคำพูดได้" จึงย้ายแชท (เดิม `agent/commands.py` ใน Phase 5) มาทำก่อน เป็น `agent/chat.py`: เครื่องมืออ่านอย่างเดียว (ค้นกิจกรรม/บอร์ด/ปฏิทิน/timeline), กันรหัสผ่านและคำพูดเรื่องทำร้ายตัวเองด้วยโค้ดก่อนถึง Claude, ไม่เก็บข้อความแชทใน DB, จำกัด 40 ข้อความ/คน/วัน
 - Mockup: https://claude.ai/artifact/NRamo6D86E7uwpbgL3171Q (หน้า v3 · Agent)

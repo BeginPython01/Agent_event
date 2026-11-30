@@ -15,6 +15,7 @@ from collections.abc import Iterator
 from dataclasses import asdict
 from datetime import date, datetime, timedelta, timezone
 
+import anthropic
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,9 +25,10 @@ from sqlalchemy.orm import Session
 
 from src import calendar
 from src.auth import InvalidToken, dev_login_from_env, verifier_from_env
+from src.agent.chat import ChatData, chat
 from src.agent.actions import UndoError, log_action, undo_action
 from src.api.schemas import (
-    AgentActionOut, ApplicationIn, ApplicationOut, CalendarItemOut, ConsentIn, ConsentOut, CreatedUser, DecisionIn, EventOut, ReportOut,
+    AgentActionOut, ApplicationIn, ApplicationOut, CalendarItemOut, ChatIn, ChatOut, ConsentIn, ConsentOut, CreatedUser, DecisionIn, EventOut, ReportOut,
     RunSummaryOut, WatchedUrlIn, WatchedUrlOut,
 )
 from src.db import (
@@ -67,7 +69,7 @@ def action_out(action: AgentAction) -> AgentActionOut:
 
 
 def create_app(database_url: str | None = None, calendar_factory=default_calendar,
-               verifier=None, allow_dev_login: bool | None = None) -> FastAPI:
+               verifier=None, allow_dev_login: bool | None = None, chat_client=None) -> FastAPI:
     """Build the app. Tests pass a temporary database, a fake calendar and a fake login verifier."""
     load_dotenv()
     verifier = verifier or verifier_from_env()
@@ -357,6 +359,33 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
         return ReportOut(pages_read=count("read_source", "extract", "skip_unchanged"), emails_read=emails,
                          calendar_changes=count(*CALENDAR_KINDS), new_events=new_events,
                          filtered_out=filtered, pending_decisions=pending)
+
+    # ---- chat: ask Scout in words ---------------------------------------------
+    chat_limit = int(os.getenv("CHAT_DAILY_LIMIT", "40"))
+    chat_count: dict[tuple[int, date], int] = {}  # (user id, day) -> messages; resets on restart, fine for now
+
+    @app.post("/me/chat", response_model=ChatOut, tags=["agent"])
+    def chat_with_scout(body: ChatIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+        """One chat turn. Scout can read this user's events, board, calendar and timeline, but not change them."""
+        if body.messages[-1].role != "user":
+            raise HTTPException(422, "The last message must be from the user.")
+        key = (user.id, date.today())
+        if chat_count.get(key, 0) >= chat_limit:
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
+                                f"วันนี้คุยกับ Scout ครบ {chat_limit} ข้อความแล้ว พรุ่งนี้มาคุยต่อนะ")
+        chat_count[key] = chat_count.get(key, 0) + 1
+        # Reuse the same functions as the GET endpoints, so chat sees exactly what the pages show.
+        data = ChatData(
+            events=lambda: my_events(include_not_eligible=True, user=user, db=db),
+            applications=lambda: list_applications(user=user, db=db),
+            calendar=lambda days: my_calendar(days=days, user=user, db=db),
+            actions=lambda limit: my_actions(limit=limit, user=user, db=db),
+        )
+        try:
+            result = chat([m.model_dump() for m in body.messages], data, client=chat_client)
+        except anthropic.APIError as e:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, f"Scout คุยไม่ได้ตอนนี้ ({type(e).__name__})")
+        return ChatOut(reply=result.reply, guard=result.guard, tools_used=result.tools_used)
 
     # ---- run Scout now (development) ----------------------------------------
     @app.post("/runs", response_model=RunSummaryOut, tags=["agent"])
