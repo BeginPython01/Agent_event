@@ -6,7 +6,7 @@
                               Claude extract ─> save events ─> eligibility ─> log
 
 Run it with:  python -m src.pipeline
-(Later, GitHub Actions will run this twice a day.)
+On the server, GitHub Actions calls POST /jobs/pipeline at 07:30 and 20:00 (.github/workflows/scout-runs.yml).
 
 `fetch` and `extract` are parameters so tests can pass fakes: no internet,
 no API key, and we can count exactly how many times the LLM was called.
@@ -22,7 +22,7 @@ from datetime import date
 
 import anthropic
 from dotenv import load_dotenv
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from src.agent.actions import log_action
@@ -267,6 +267,16 @@ def email_source(user_id: int) -> str:
     to one person, so its events are tagged with that user only.
     """
     return f"email:{user_id}"
+
+
+def user_event_rows(db: Session, user: User) -> list[EventRow]:
+    """Every saved event that came from this user's sources (watched pages or own emails)."""
+    urls = [w.url for w in db.scalars(select(WatchedUrl).where(WatchedUrl.user_id == user.id))]
+    sources = urls + [email_source(user.id)]
+    return db.scalars(
+        select(EventRow).join(SourceDocument)
+        .where(or_(SourceDocument.found_via.in_(sources), SourceDocument.source_ref.in_(urls)))
+    ).all()
 
 
 def save_email_events(session: Session, user_id: int, docs: list[RawDocument], extract: Extractor,

@@ -84,3 +84,33 @@ export interface UserProfile {
   max_fee: number | null;
   interests: string[];
 }
+
+/** Scout's morning summary (GET /me/briefing): only what's coming up, most urgent first. */
+export interface BriefingItem {
+  kind: "deadline" | "event" | "decision" | "new_event";
+  text: string;
+  days_left: number | null;
+  event_id: number | null;
+  urgent: boolean;
+}
+
+export interface Briefing {
+  day: string;
+  headline: string;
+  items: BriefingItem[];
+  lane_counts: Record<string, number>;
+  text: string; // plain-text version, the same words LINE will get later
+}
+
+/** LINE link status (GET /me/line). */
+export interface LineStatus {
+  available: boolean; // LINE is set up on the server
+  linked: boolean;
+  add_friend_url: string | null;
+}
+
+export interface LineCode {
+  code: string;
+  expires_at: string;
+  add_friend_url: string | null;
+}

@@ -226,10 +226,11 @@ Agent_event/
 - 19 ธ.ค.: โพสต์ teaser #YAISG + **เริ่มชวนคนนอกวงเพื่อนมาลองใช้** (ต้องเริ่มตอนนี้ ไม่งั้นไม่มีตัวเลขไปใส่คลิป)
 
 ### Phase 5: แจ้งเตือน + คำสั่งภาษาคน + วัดผล + Responsible AI (21–26 Dec)
-- Telegram: แจ้งเตือน + เตือนก่อน deadline (LINE ตัดไว้ก่อน)
+- ⏳ 1 Dec (5a): LINE สรุปตอนเช้า + เตือนก่อน deadline โค้ดเสร็จกับ LINE ปลอม (`notify/line.py`, `notify/linking.py`, `morning.py`, GitHub Actions 07:30) เหลือสร้าง LINE OA จริง (`docs/line.md`)
 - `agent/commands.py`: คำสั่งภาษาคนในแอป ด้วย Claude tool use (`search_events`, `list_applications`, `add_draft_to_calendar`, `move_reminder`, `explain_action`)
-- GitHub Actions รันวันละ 2 รอบ
+- ⏳ 1 Dec (5b): GitHub Actions รันวันละ 2 รอบ (`scout-runs.yml` เรียก `POST /jobs/pipeline`) โค้ดเสร็จ เหลือใส่ secrets
 - สคริปต์วัดผล (ข้อ 7) จาก test set + log ของ user จริง, หน้าสถิติ
+  - ⏳ 1 Dec (5b): `python -m src.eval.metrics` นับจาก DB จริงเสร็จ (trust, decisions, filter/unsure, % ข้าม LLM, engagement) เหลือ test set ความแม่นยำ + หน้าสถิติ
 - ลองโจมตี Scout ตัวเอง (prompt injection ผ่านเว็บ/อีเมล) + เช็ก privacy และข้อจำกัด (26 ธ.ค.)
 - ✅ เสร็จเมื่อ: ได้รับเตือนจริง, สั่งงานด้วยภาษาคนได้, มีตัวเลขครบตามข้อ 7
 
@@ -298,4 +299,7 @@ Agent_event/
 - 29 Nov (Phase 4e): deploy ใช้ Supabase Postgres (Session pooler เพราะ Render free ไม่มี IPv6) แทน SQLite เพราะดิสก์ของ Render free หายทุกครั้งที่ restart, `POST /runs` ปิดบน server (กันคนนอกมาเผาเครดิต Claude), Gmail/Calendar run ยังรันในเครื่องตัวเองจนถึง Phase 5
 - 30 Nov: YAI Quest 4 บอกว่า agent ต้อง "คุยด้วยคำพูดได้" จึงย้ายแชท (เดิม `agent/commands.py` ใน Phase 5) มาทำก่อน เป็น `agent/chat.py`: เครื่องมืออ่านอย่างเดียว (ค้นกิจกรรม/บอร์ด/ปฏิทิน/timeline), กันรหัสผ่านและคำพูดเรื่องทำร้ายตัวเองด้วยโค้ดก่อนถึง Claude, ไม่เก็บข้อความแชทใน DB, จำกัด 40 ข้อความ/คน/วัน
 - 1 Dec: Boss Check = trick test 20 ข้อ (ปกติ 12 + หลอก 8) รันกับข้อมูลนักศึกษาจำลองชุดเดียว เทียบ 2 แบบ: Claude เปล่า (ไม่มีกฎ/เครื่องมือ/ตัวกัน) vs Scout ตรวจด้วยกฎข้อความง่าย ๆ + คนอ่านซ้ำทุกคำตอบ (`docs/trick-test.md`)
+- 1 Dec: ช่องทางส่งข้อความ = LINE (LINE Official Account + Messaging API) ไม่ใช่ Telegram. นิสัย Scout = "แม่ที่ใส่ใจ" (บอกว่าอะไรสำคัญ งานไปถึงไหน เตือนแบบไม่ดุ) แต่ยังบอกว่าเป็น AI ไม่เรียกตัวเองว่าแม่. สรุปตอนเช้า (`agent/briefing.py`, `GET /me/briefing`) เขียนด้วยโค้ดธรรมดา ไม่ใช้ Claude เพราะรันทุกเช้าทุกคน (ฟรี) และวันที่ต้องถูกเป๊ะ เฉพาะเรื่องใน 7 วัน ไม่เกิน 6 บรรทัด ทำในแอปก่อน แล้วค่อยส่ง LINE
+- 1 Dec (5a): LINE เชื่อมด้วยรหัส 6 หลักจากเว็บ (ไม่ขอรหัสผ่าน, 15 นาที, ใช้ครั้งเดียว), ข้อความที่พิมพ์ใน LINE ไม่ส่งให้ Claude และไม่เก็บ, ส่งสรุปเช้าเฉพาะวันที่มีเรื่องด่วน (≤3 วัน หรือรอคำตอบ) + สรุปสัปดาห์วันจันทร์ วันละครั้งต่อคน (โควตาฟรี 200/เดือน), ตั้งเวลาด้วย GitHub Actions เรียก `POST /jobs/morning` (ใช้ JOB_SECRET) เพราะ cron ของ Render ไม่ฟรี และ DATABASE_URL ไม่ต้องออกไปอยู่ที่ GitHub
+- 1 Dec (5b): รอบอ่านเว็บก็ใช้ GitHub Actions เรียก API (`/jobs/pipeline`) แบบเดียวกัน ไม่ใช่รัน `python -m src.pipeline` บน GitHub เพื่อให้ key ทั้งหมดอยู่ที่ Render ที่เดียว, ตัวเลขวัดผลนับจาก DB เป็นตัวเลขรวมเท่านั้น (ไม่มีชื่อ/ข้อความ) จึง commit รายงานได้
 - Mockup: https://claude.ai/artifact/NRamo6D86E7uwpbgL3171Q (หน้า v3 · Agent)

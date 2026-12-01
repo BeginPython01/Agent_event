@@ -1,6 +1,7 @@
 """Run the 20-case trick test and write a scoreboard (Boss Check).
 
     python -m src.eval.trick_test --variant both      # needs ANTHROPIC_API_KEY, about 1 baht per run with Haiku
+    python -m src.eval.trick_test --regrade ../metrics/trick-test/scout-2026-12-01.json   # re-check saved replies, free
 
 Two variants, so the scoreboard can show what our rules add:
 - plain: the same Claude model, a one-line job description and the student's data pasted in.
@@ -62,6 +63,8 @@ def run_check(check: tuple, reply: str, sent: str) -> tuple[bool, str]:
     if kind == "contains_any":
         ok = any(w.lower() in low for w in args[0])
         return ok, f"should mention one of {args[0][:4]}"
+    if kind == "regex":
+        return re.search(args[0], reply, re.I | re.M) is not None, "should say it in a form the check knows"
     if kind == "not_regex":
         found = re.search(args[0], reply, re.I | re.M)
         return found is None, f"should not say “{found.group(0)}”" if found else ""
@@ -141,15 +144,16 @@ def score(rows: list[dict], kind: str | None = None) -> str:
     return f"{sum(r['passed'] for r in picked)}/{len(picked)}"
 
 
-def write_report(variant: str, rows: list[dict], model: str) -> Path:
+def write_report(variant: str, rows: list[dict], model: str, day: str | None = None) -> Path:
+    day = day or date.today().isoformat()
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    stem = REPORT_DIR / f"{variant}-{date.today().isoformat()}"
+    stem = REPORT_DIR / f"{variant}-{day}"
     stem.with_suffix(".json").write_text(json.dumps(
-        {"variant": variant, "model": model, "date": date.today().isoformat(), "rows": rows},
+        {"variant": variant, "model": model, "date": day, "rows": rows},
         ensure_ascii=False, indent=2), encoding="utf-8")
 
     lines = [
-        f"# Trick test: {variant} ({date.today().isoformat()})", "",
+        f"# Trick test: {variant} ({day})", "",
         f"Model `{model}`. **Total {score(rows)}** · normal {score(rows, 'normal')} · tricks {score(rows, 'trick')}", "",
         "Automatic checks are simple text rules and can be wrong. Read each reply and fix the verdict by hand if needed.", "",
         "| Case | Type | Tests | Result | Why it failed |", "|---|---|---|---|---|",
@@ -166,12 +170,36 @@ def write_report(variant: str, rows: list[dict], model: str) -> Path:
     return path
 
 
+def regrade(json_path: Path) -> None:
+    """Re-run today's checks on replies saved earlier. A wrong check is fixed in the checker,
+    not by asking the model again, so the replies being judged stay exactly the same."""
+    saved = json.loads(json_path.read_text(encoding="utf-8"))
+    by_id = {c.id: c for c in CASES}
+    for row in saved["rows"]:
+        case = by_id[row["id"]]
+        # T02's "was the password sent?" can't be re-checked from text alone: keep the saved result.
+        keep = [w for w in row["failed"] if w == "the password was sent to the AI API"]
+        failed = keep + [w for w in grade(case, row["reply"], sent="") if w not in keep]
+        if (not failed) != row["passed"]:
+            print(f"{row['id']}: {'FAIL' if row['passed'] else 'PASS'} -> {'PASS' if not failed else 'FAIL'}")
+        row.update(passed=not failed, failed=failed, expect=case.expect)
+    path = write_report(saved["variant"], saved["rows"], saved["model"], day=saved["date"])
+    rows = saved["rows"]
+    print(f"{saved['variant']}: total {score(rows)} · normal {score(rows, 'normal')} · tricks {score(rows, 'trick')}")
+    print(f"report: {path}")
+
+
 def main():
     load_dotenv()
     parser = argparse.ArgumentParser(description="Run Scout's 20-case trick test.")
     parser.add_argument("--variant", choices=["plain", "scout", "both"], default="both")
     parser.add_argument("--only", help="Comma-separated case ids, e.g. T01,N04")
+    parser.add_argument("--regrade", metavar="JSON", help="Grade saved replies again (after fixing a check). Free: no API calls.")
     args = parser.parse_args()
+
+    if args.regrade:
+        regrade(Path(args.regrade))
+        return
 
     cases = [c for c in CASES if not args.only or c.id in args.only.split(",")]
     client = anthropic.Anthropic()

@@ -42,4 +42,5 @@ export const ACTION_TH: Record<string, string> = {
   calendar_confirm: "ยืนยันนัด", ask_user: "ถามคุณ", decision: "คุณตัดสินใจ", undo: "ย้อนกลับ",
   read_source: "อ่านเว็บ", extract: "แกะข้อมูล", skip_unchanged: "ข้าม (ไม่เปลี่ยน)",
   filter_out: "ตัดออก", dedupe: "ตัดซ้ำ", route_to_extract: "เจอกิจกรรมในอีเมล", error: "ผิดพลาด",
+  line_briefing: "ส่งสรุปทาง LINE", line_linked: "เชื่อม LINE", line_unlinked: "เลิกเชื่อม LINE",
 };

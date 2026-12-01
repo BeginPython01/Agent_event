@@ -1,8 +1,9 @@
 "use client";
-// ตั้งค่า: account (Google or test login), profile, watched websites, delete account (PDPA).
+// ตั้งค่า: account (Google or test login), profile, LINE, watched websites, delete account (PDPA).
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import LineCard from "@/components/LineCard";
 import { Button, Card, ErrorBox } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { api, getUserId, setUserId } from "@/lib/api";
@@ -122,6 +123,8 @@ export default function Settings() {
             </div>
             <Link href="/onboarding" className="min-h-[40px] rounded-full border border-line px-4 py-2 text-sm font-bold">แก้ไข</Link>
           </Card>
+
+          <LineCard />
 
           <Card className="flex flex-col gap-3">
             <h2 className="text-base font-bold">เว็บที่ให้ Scout ติดตาม</h2>

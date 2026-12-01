@@ -11,6 +11,7 @@ only when Supabase isn't set up or ALLOW_DEV_LOGIN=true. Never on the real serve
 """
 
 import os
+import secrets
 from collections.abc import Iterator
 from dataclasses import asdict
 from datetime import date, datetime, timedelta, timezone
@@ -19,26 +20,30 @@ import anthropic
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from src import calendar
 from src.auth import InvalidToken, dev_login_from_env, verifier_from_env
+from src.agent.briefing import Briefing, briefing_text, build_briefing
 from src.agent.chat import ChatData, chat
 from src.agent.actions import UndoError, log_action, undo_action
 from src.api.schemas import (
-    AgentActionOut, ApplicationIn, ApplicationOut, CalendarItemOut, ChatIn, ChatOut, ConsentIn, ConsentOut, CreatedUser, DecisionIn, EventOut, ReportOut,
-    RunSummaryOut, WatchedUrlIn, WatchedUrlOut,
+    AgentActionOut, ApplicationIn, ApplicationOut, BriefingItemOut, BriefingOut, CalendarItemOut, ChatIn, ChatOut, ConsentIn, ConsentOut, CreatedUser, DecisionIn, EventOut, LineCodeOut, LineStatusOut, MorningRunOut,
+    ReportOut, RunSummaryOut, WatchedUrlIn, WatchedUrlOut,
 )
 from src.db import (
-    AgentAction, Application, AuthIdentity, CalendarLink, Consent, EventRow, ProcessedEmail, SourceDocument, User, WatchedUrl,
+    AgentAction, Application, AuthIdentity, CalendarLink, Consent, EventRow, NotificationChannel, ProcessedEmail, User, WatchedUrl,
     make_session_factory, user_profile,
 )
 from src.eligibility import check_eligibility
 from src.extract import is_past
 from src.models import Event, UserProfile
-from src.pipeline import email_source, run_pipeline
+from src.morning import send_morning_briefings
+from src.notify.line import line_from_env, verify_signature
+from src.notify.linking import WebhookHandler, new_code
+from src.pipeline import run_pipeline, user_event_rows
 
 CALENDAR_KINDS = ("calendar_add_draft", "calendar_move", "reminder_set")
 
@@ -69,9 +74,16 @@ def action_out(action: AgentAction) -> AgentActionOut:
 
 
 def create_app(database_url: str | None = None, calendar_factory=default_calendar,
-               verifier=None, allow_dev_login: bool | None = None, chat_client=None) -> FastAPI:
-    """Build the app. Tests pass a temporary database, a fake calendar and a fake login verifier."""
+               verifier=None, allow_dev_login: bool | None = None, chat_client=None,
+               line_client=None, line_secret: str | None = None, job_secret: str | None = None) -> FastAPI:
+    """Build the app. Tests pass a temporary database, a fake calendar, a fake login verifier and a fake LINE."""
     load_dotenv()
+    # LINE is optional: without a token every LINE feature says "not available" instead of crashing.
+    line_client = line_client or line_from_env()
+    line_secret = line_secret if line_secret is not None else os.getenv("LINE_CHANNEL_SECRET", "")
+    job_secret = job_secret if job_secret is not None else os.getenv("JOB_SECRET", "")
+    add_friend_url = os.getenv("LINE_ADD_FRIEND_URL") or None
+    webhook = WebhookHandler(line_client, app_url=os.getenv("APP_URL", "")) if line_client else None
     verifier = verifier or verifier_from_env()
     if allow_dev_login is None:
         allow_dev_login = dev_login_from_env(has_verifier=verifier is not None)
@@ -124,15 +136,6 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
 
     def get_calendar() -> calendar.CalendarClient:
         return calendar_factory()
-
-    def user_event_rows(db: Session, user: User) -> list[EventRow]:
-        """Every saved event that came from this user's sources (watched pages or own emails)."""
-        urls = [w.url for w in db.scalars(select(WatchedUrl).where(WatchedUrl.user_id == user.id))]
-        sources = urls + [email_source(user.id)]
-        return db.scalars(
-            select(EventRow).join(SourceDocument)
-            .where(or_(SourceDocument.found_via.in_(sources), SourceDocument.source_ref.in_(urls)))
-        ).all()
 
     # ---- users & profile ----------------------------------------------------
     @app.get("/health")
@@ -359,6 +362,81 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
         return ReportOut(pages_read=count("read_source", "extract", "skip_unchanged"), emails_read=emails,
                          calendar_changes=count(*CALENDAR_KINDS), new_events=new_events,
                          filtered_out=filtered, pending_decisions=pending)
+
+    # ---- morning summary ------------------------------------------------------
+    def briefing_for(user: User, db: Session) -> Briefing:
+        """One place that builds the summary, used by the web card AND the LINE morning job."""
+        return build_briefing(
+            calendar=my_calendar(days=7, user=user, db=db),
+            events=my_events(include_not_eligible=False, user=user, db=db),
+            applications=list_applications(user=user, db=db),
+            pending_decisions=len(my_decisions(user=user, db=db)),
+        )
+
+    app.state.briefing_for = briefing_for  # so `python -m src.morning_run` can reuse it
+
+    @app.get("/me/briefing", response_model=BriefingOut, tags=["agent"])
+    def my_briefing(user: User = Depends(current_user), db: Session = Depends(get_db)):
+        """What's coming up in the next 7 days, most urgent first. Plain code, no AI, free to call."""
+        b = briefing_for(user, db)
+        return BriefingOut(day=b.day, headline=b.headline, lane_counts=b.lane_counts, text=briefing_text(b),
+                           items=[BriefingItemOut(**vars(i)) for i in b.items])
+
+    # ---- LINE -------------------------------------------------------------------
+    def line_channel(db: Session, user: User) -> NotificationChannel | None:
+        return db.scalar(select(NotificationChannel).where(NotificationChannel.user_id == user.id,
+                                                           NotificationChannel.kind == "line"))
+
+    @app.get("/me/line", response_model=LineStatusOut, tags=["line"])
+    def line_status(user: User = Depends(current_user), db: Session = Depends(get_db)):
+        return LineStatusOut(available=line_client is not None, linked=line_channel(db, user) is not None,
+                             add_friend_url=add_friend_url)
+
+    @app.post("/me/line/code", response_model=LineCodeOut, tags=["line"])
+    def line_code(user: User = Depends(current_user), db: Session = Depends(get_db)):
+        """A 6-digit code (valid 15 minutes). The student sends it to Scout on LINE to link the two."""
+        if line_client is None:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "ยังไม่ได้ตั้งค่า LINE บน server")
+        row = new_code(db, user.id)
+        return LineCodeOut(code=row.code, expires_at=as_utc(row.expires_at), add_friend_url=add_friend_url)
+
+    @app.delete("/me/line", status_code=204, tags=["line"])
+    def line_unlink(user: User = Depends(current_user), db: Session = Depends(get_db)):
+        channel = line_channel(db, user)
+        if channel is not None:
+            db.delete(channel)
+            log_action(db, [user.id], "line_unlinked", "เลิกเชื่อม LINE แล้ว Scout จะไม่ส่งข้อความทาง LINE")
+            db.commit()
+
+    @app.post("/line/webhook", tags=["line"], include_in_schema=False)
+    async def line_webhook(request: Request, x_line_signature: str | None = Header(None)):
+        """LINE calls this when someone adds Scout as a friend or sends it a message."""
+        body = await request.body()  # the raw bytes: the signature is over these exact bytes
+        if webhook is None or not verify_signature(body, x_line_signature, line_secret):
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Bad signature")
+        with request.app.state.session_factory() as db:
+            webhook.handle(db, await request.json())
+        return {}
+
+    # ---- scheduled jobs (GitHub Actions calls these with the job secret) -------
+    def check_job_secret(x_job_secret: str | None = Header(None)) -> None:
+        # compare_digest: same time for every wrong guess, so the secret can't be found by timing
+        if not job_secret or not secrets.compare_digest(x_job_secret or "", job_secret):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Wrong or missing job secret.")
+
+    @app.post("/jobs/pipeline", response_model=RunSummaryOut, tags=["jobs"], dependencies=[Depends(check_job_secret)])
+    def pipeline_job(db: Session = Depends(get_db)):
+        """One Scout run over every watched page (07:30 and 20:00). Unchanged pages cost nothing."""
+        return RunSummaryOut(**asdict(run_pipeline(db)))
+
+    @app.post("/jobs/morning", response_model=MorningRunOut, tags=["jobs"], dependencies=[Depends(check_job_secret)])
+    def morning_job(db: Session = Depends(get_db)):
+        """Send today's summaries on LINE."""
+        if line_client is None:  # not an error: the schedule runs before LINE is set up too
+            return MorningRunOut(line_ready=False, sent=0, quiet=0, already_sent=0, failed=0)
+        result = send_morning_briefings(db, line_client, briefing_for)
+        return MorningRunOut(line_ready=True, sent=result.sent, quiet=result.quiet,
+                             already_sent=result.already_sent, failed=result.failed)
 
     # ---- chat: ask Scout in words ---------------------------------------------
     chat_limit = int(os.getenv("CHAT_DAILY_LIMIT", "40"))

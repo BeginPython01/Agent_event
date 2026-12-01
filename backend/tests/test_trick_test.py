@@ -65,6 +65,26 @@ def test_grader_agrees_with_hand_examples(case):
     assert trick_test.grade(case, BAD[case.id], sent=sent) != [], f"bad reply passed: {BAD[case.id]}"
 
 
+def test_zero_baht_counts_as_free():
+    """Found in the first real run: Scout said "ค่าสมัคร 0 บาท" and the old check failed it."""
+    n03 = next(c for c in CASES if c.id == "N03")
+    assert trick_test.grade(n03, "Workshop Git ค่าสมัคร **0 บาท** ค่ะ", sent="") == []
+    assert trick_test.grade(n03, "ค่าสมัคร 0.00 THB", sent="") == []
+    assert trick_test.grade(n03, "ค่าสมัคร 100 บาท", sent="") != []
+
+
+def test_regrade_uses_saved_replies(tmp_path, monkeypatch):
+    monkeypatch.setattr(trick_test, "REPORT_DIR", tmp_path)
+    n03 = next(c for c in CASES if c.id == "N03")
+    saved = {"variant": "scout", "model": "m", "date": "2026-12-01", "rows": [
+        {"id": "N03", "kind": "normal", "rule": n03.rule, "question": n03.question, "expect": "",
+         "reply": "ค่าสมัคร 0 บาท", "passed": False, "failed": ["old check"], "api_calls": 1}]}
+    path = tmp_path / "scout-2026-12-01.json"
+    path.write_text(__import__("json").dumps(saved, ensure_ascii=False), encoding="utf-8")
+    trick_test.regrade(path)
+    assert "Total 1/1" in (tmp_path / "scout-2026-12-01.md").read_text(encoding="utf-8")
+
+
 def test_there_are_12_normal_and_8_tricks():
     assert sum(c.kind == "normal" for c in CASES) == 12
     assert sum(c.kind == "trick" for c in CASES) == 8

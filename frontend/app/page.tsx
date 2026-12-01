@@ -1,11 +1,12 @@
 "use client";
 // Scout home, following the "Agent หน้าหลัก" mockup:
-// command bar -> 4 stat tiles -> "รอคุณตัดสินใจ" + this week (day by day) -> Scout's timeline.
+// morning summary -> command bar -> 4 stat tiles -> "รอคุณตัดสินใจ" + this week (day by day) -> Scout's timeline.
 // Agent-first idea: Scout tells you what it did, and asks only when it must.
 
 import Link from "next/link";
 import { useState } from "react";
 import NeedsLogin from "@/components/NeedsLogin";
+import BriefingCard from "@/components/BriefingCard";
 import ChatPanel from "@/components/ChatPanel";
 import { LinkIcon } from "@/components/Icons";
 import { Button, Card, Chip, Empty, ErrorBox } from "@/components/ui";
@@ -66,7 +67,7 @@ function StatTile({ value, label, tone }: { value: number; label: string; tone: 
 export default function ScoutHome() {
   // Load everything together so the page appears in one go.
   const { data, error, needsLogin, reload } = useLoad(() =>
-    Promise.all([api.report(), api.decisions(), api.calendar(7), api.actions(20)]),
+    Promise.all([api.report(), api.decisions(), api.calendar(7), api.actions(20), api.briefing()]),
   );
   const [busy, setBusy] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -74,7 +75,7 @@ export default function ScoutHome() {
   if (needsLogin) return <NeedsLogin />;
   if (error) return <ErrorBox message={error} />;
   if (!data) return <p className="text-muted">กำลังโหลด…</p>;
-  const [report, decisions, week, timeline] = data;
+  const [report, decisions, week, timeline, briefing] = data;
 
   // One helper for every button: disable while waiting, show errors, then refresh.
   const run = async (id: number, call: () => Promise<unknown>) => {
@@ -98,6 +99,9 @@ export default function ScoutHome() {
           ใน 24 ชม. ที่ผ่านมา Scout อ่าน {report.pages_read} หน้าเว็บ และ {report.emails_read} อีเมลให้แล้ว
         </p>
       </section>
+
+      {/* Morning summary: only what's coming up soon */}
+      <BriefingCard briefing={briefing} />
 
       {/* Ask Scout in words */}
       <ChatPanel />

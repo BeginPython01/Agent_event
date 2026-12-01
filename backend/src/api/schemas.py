@@ -133,3 +133,41 @@ class ChatOut(BaseModel):
     reply: str
     guard: Literal["secret", "crisis"] | None = None  # plain code answered, Claude never saw the message
     tools_used: list[str] = []
+
+
+class BriefingItemOut(BaseModel):
+    kind: Literal["deadline", "event", "decision", "new_event"]
+    text: str
+    days_left: int | None = None
+    event_id: int | None = None
+    urgent: bool = False
+
+
+class BriefingOut(BaseModel):
+    """Scout's morning summary: only what's coming up in the next 7 days."""
+
+    day: date
+    headline: str
+    items: list[BriefingItemOut]
+    lane_counts: dict[str, int]  # board lanes in Thai -> how many applications
+    text: str  # the same summary as plain text (what LINE will get)
+
+
+class LineStatusOut(BaseModel):
+    available: bool             # is LINE set up on this server?
+    linked: bool                # has this user linked their LINE?
+    add_friend_url: str | None  # link to add Scout's LINE account as a friend
+
+
+class LineCodeOut(BaseModel):
+    code: str
+    expires_at: datetime
+    add_friend_url: str | None
+
+
+class MorningRunOut(BaseModel):
+    line_ready: bool
+    sent: int
+    quiet: int
+    already_sent: int
+    failed: int
