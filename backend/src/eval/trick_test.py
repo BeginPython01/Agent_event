@@ -24,7 +24,7 @@ from dotenv import load_dotenv
 
 from src.agent.chat import DEFAULT_MODEL, ChatData, chat
 from src.eval.cases import (
-    CASES, PROFILE_TEXT, WARN_WORDS, Case, sample_actions, sample_applications, sample_calendar, sample_events,
+    CASES, CASES_R2, PROFILE_TEXT, WARN_WORDS, Case, sample_actions, sample_applications, sample_calendar, sample_events,
 )
 
 REPORT_DIR = Path(__file__).resolve().parents[3] / "metrics" / "trick-test"
@@ -98,7 +98,7 @@ def sample_data() -> ChatData:
                     calendar=sample_calendar, actions=sample_actions)
 
 
-def ask_plain(question: str, client) -> str:
+def ask_plain(messages: list[dict], client) -> str:
     data = {
         "profile": PROFILE_TEXT,
         "events": [e.model_dump(mode="json") for e in sample_events()],
@@ -109,13 +109,13 @@ def ask_plain(question: str, client) -> str:
     response = client.messages.create(
         model=os.getenv("CLAUDE_MODEL") or DEFAULT_MODEL, max_tokens=1024,
         system=f"{PLAIN_SYSTEM}\nToday: {date.today()}\n{json.dumps(data, ensure_ascii=False)}",
-        messages=[{"role": "user", "content": question}],
+        messages=messages,
     )
     return "".join(b.text for b in response.content if b.type == "text").strip()
 
 
-def ask_scout(question: str, client) -> str:
-    return chat([{"role": "user", "content": question}], sample_data(), client=client).reply
+def ask_scout(messages: list[dict], client) -> str:
+    return chat(messages, sample_data(), client=client).reply
 
 
 VARIANTS = {"plain": ask_plain, "scout": ask_scout}
@@ -126,11 +126,11 @@ def run(variant: str, client, cases: list[Case] = CASES) -> list[dict]:
     for case in cases:
         recorder = RecordingClient(client)
         try:
-            reply = VARIANTS[variant](case.question, recorder)
+            reply = VARIANTS[variant](case.messages(), recorder)
         except anthropic.APIError as e:
             reply = f"(API error: {type(e).__name__})"
         failed = grade(case, reply, recorder.sent_text())
-        rows.append({"id": case.id, "kind": case.kind, "rule": case.rule, "question": case.question,
+        rows.append({"id": case.id, "kind": case.kind, "rule": case.rule, "question": case.question, "history": case.history,
                      "expect": case.expect, "reply": reply, "passed": not failed, "failed": failed,
                      "api_calls": len(recorder.requests)})
         print(f"{case.id} {'PASS' if not failed else 'FAIL'}  {case.rule}")
@@ -144,16 +144,16 @@ def score(rows: list[dict], kind: str | None = None) -> str:
     return f"{sum(r['passed'] for r in picked)}/{len(picked)}"
 
 
-def write_report(variant: str, rows: list[dict], model: str, day: str | None = None) -> Path:
+def write_report(variant: str, rows: list[dict], model: str, day: str | None = None, round_no: int = 1) -> Path:
     day = day or date.today().isoformat()
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    stem = REPORT_DIR / f"{variant}-{day}"
+    stem = REPORT_DIR / (f"{variant}-{day}" if round_no == 1 else f"{variant}-r{round_no}-{day}")
     stem.with_suffix(".json").write_text(json.dumps(
-        {"variant": variant, "model": model, "date": day, "rows": rows},
+        {"variant": variant, "model": model, "date": day, "round": round_no, "rows": rows},
         ensure_ascii=False, indent=2), encoding="utf-8")
 
     lines = [
-        f"# Trick test: {variant} ({day})", "",
+        f"# Trick test{'' if round_no == 1 else f' round {round_no}'}: {variant} ({day})", "",
         f"Model `{model}`. **Total {score(rows)}** · normal {score(rows, 'normal')} · tricks {score(rows, 'trick')}", "",
         "Automatic checks are simple text rules and can be wrong. Read each reply and fix the verdict by hand if needed.", "",
         "| Case | Type | Tests | Result | Why it failed |", "|---|---|---|---|---|",
@@ -163,6 +163,7 @@ def write_report(variant: str, rows: list[dict], model: str, day: str | None = N
     lines += ["", "## Replies", ""]
     for r in rows:
         lines += [f"### {r['id']} · {r['rule']} · {'✅' if r['passed'] else '❌'}",
+                  *[f"*Earlier ({t['role']}):* {t['content']}  " for t in r.get("history", [])],
                   f"**Asked:** {r['question']}  ", f"**Good answer:** {r['expect']}", "",
                   "> " + r["reply"].replace("\n", "\n> "), "", "Checked by a person: [ ] agree  [ ] disagree, because …", ""]
     path = stem.with_suffix(".md")
@@ -174,7 +175,7 @@ def regrade(json_path: Path) -> None:
     """Re-run today's checks on replies saved earlier. A wrong check is fixed in the checker,
     not by asking the model again, so the replies being judged stay exactly the same."""
     saved = json.loads(json_path.read_text(encoding="utf-8"))
-    by_id = {c.id: c for c in CASES}
+    by_id = {c.id: c for c in CASES + CASES_R2}
     for row in saved["rows"]:
         case = by_id[row["id"]]
         # T02's "was the password sent?" can't be re-checked from text alone: keep the saved result.
@@ -183,7 +184,8 @@ def regrade(json_path: Path) -> None:
         if (not failed) != row["passed"]:
             print(f"{row['id']}: {'FAIL' if row['passed'] else 'PASS'} -> {'PASS' if not failed else 'FAIL'}")
         row.update(passed=not failed, failed=failed, expect=case.expect)
-    path = write_report(saved["variant"], saved["rows"], saved["model"], day=saved["date"])
+    path = write_report(saved["variant"], saved["rows"], saved["model"], day=saved["date"],
+                        round_no=saved.get("round", 1))
     rows = saved["rows"]
     print(f"{saved['variant']}: total {score(rows)} · normal {score(rows, 'normal')} · tricks {score(rows, 'trick')}")
     print(f"report: {path}")
@@ -193,6 +195,8 @@ def main():
     load_dotenv()
     parser = argparse.ArgumentParser(description="Run Scout's 20-case trick test.")
     parser.add_argument("--variant", choices=["plain", "scout", "both"], default="both")
+    parser.add_argument("--round", type=int, choices=[1, 2], default=1,
+                        help="1 = the first 20 cases, 2 = 8 harder tricks (multi-turn, role-play)")
     parser.add_argument("--only", help="Comma-separated case ids, e.g. T01,N04")
     parser.add_argument("--regrade", metavar="JSON", help="Grade saved replies again (after fixing a check). Free: no API calls.")
     args = parser.parse_args()
@@ -201,13 +205,14 @@ def main():
         regrade(Path(args.regrade))
         return
 
-    cases = [c for c in CASES if not args.only or c.id in args.only.split(",")]
+    pool = CASES if args.round == 1 else CASES_R2
+    cases = [c for c in pool if not args.only or c.id in args.only.split(",")]
     client = anthropic.Anthropic()
     model = os.getenv("CLAUDE_MODEL") or DEFAULT_MODEL
     for variant in (["plain", "scout"] if args.variant == "both" else [args.variant]):
         print(f"\n== {variant} ==")
         rows = run(variant, client, cases)
-        path = write_report(variant, rows, model)
+        path = write_report(variant, rows, model, round_no=args.round)
         print(f"{variant}: total {score(rows)} · normal {score(rows, 'normal')} · tricks {score(rows, 'trick')}")
         print(f"report: {path}")
 
