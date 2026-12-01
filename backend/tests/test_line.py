@@ -145,6 +145,8 @@ def test_line_off_when_not_configured(tmp_path):
     assert client.get("/me/line", headers=me).json()["available"] is False
     assert client.post("/me/line/code", headers=me).status_code == 503
     assert client.post("/jobs/morning").status_code == 403
+    no_line = TestClient(create_app(f"sqlite:///{tmp_path / 'y.db'}", line_client=None, line_secret="", job_secret="s"))
+    assert no_line.post("/jobs/morning", headers={"X-Job-Secret": "s"}).json()["line_ready"] is False
 
 
 # ---- morning job -----------------------------------------------------------------
@@ -184,7 +186,7 @@ def test_job_sends_urgent_once_a_day_and_logs_it(env):
     link(env)
     put_on_board(env, 1)
     first = env.client.post("/jobs/morning", headers={"X-Job-Secret": JOB}).json()
-    assert first == {"sent": 1, "quiet": 0, "already_sent": 0, "failed": 0}
+    assert first == {"line_ready": True, "sent": 1, "quiet": 0, "already_sent": 0, "failed": 0}
     to, text = env.line.pushed[0]
     assert to == "U1" and "ปิดรับพรุ่งนี้: Git Workshop" in text and "Scout เป็น AI" in text
     second = env.client.post("/jobs/morning", headers={"X-Job-Secret": JOB}).json()

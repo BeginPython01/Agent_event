@@ -37,4 +37,4 @@ This URL contains your password: paste it only into Render, never into chat or g
 - Render free sleeps after 15 min without visitors; the first request then takes ~30-60 s.
 - Gmail/Calendar runs (`python -m src.email_run`) still run on your own computer until Phase 5. Set the same
   `DATABASE_URL` in your local `backend/.env` so their results show up on the website.
-- LINE morning summary: optional extra step, see `docs/line.md`.
+- Twice-a-day runs + LINE morning summary: set `JOB_SECRET` on Render and 2 GitHub secrets (`docs/line.md` steps 3 and 5).

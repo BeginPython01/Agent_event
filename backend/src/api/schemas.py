@@ -166,6 +166,7 @@ class LineCodeOut(BaseModel):
 
 
 class MorningRunOut(BaseModel):
+    line_ready: bool
     sent: int
     quiet: int
     already_sent: int

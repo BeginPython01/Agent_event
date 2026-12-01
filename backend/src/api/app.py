@@ -20,7 +20,7 @@ import anthropic
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -34,7 +34,7 @@ from src.api.schemas import (
     ReportOut, RunSummaryOut, WatchedUrlIn, WatchedUrlOut,
 )
 from src.db import (
-    AgentAction, Application, AuthIdentity, CalendarLink, Consent, EventRow, NotificationChannel, ProcessedEmail, SourceDocument, User, WatchedUrl,
+    AgentAction, Application, AuthIdentity, CalendarLink, Consent, EventRow, NotificationChannel, ProcessedEmail, User, WatchedUrl,
     make_session_factory, user_profile,
 )
 from src.eligibility import check_eligibility
@@ -43,7 +43,7 @@ from src.models import Event, UserProfile
 from src.morning import send_morning_briefings
 from src.notify.line import line_from_env, verify_signature
 from src.notify.linking import WebhookHandler, new_code
-from src.pipeline import email_source, run_pipeline
+from src.pipeline import run_pipeline, user_event_rows
 
 CALENDAR_KINDS = ("calendar_add_draft", "calendar_move", "reminder_set")
 
@@ -136,15 +136,6 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
 
     def get_calendar() -> calendar.CalendarClient:
         return calendar_factory()
-
-    def user_event_rows(db: Session, user: User) -> list[EventRow]:
-        """Every saved event that came from this user's sources (watched pages or own emails)."""
-        urls = [w.url for w in db.scalars(select(WatchedUrl).where(WatchedUrl.user_id == user.id))]
-        sources = urls + [email_source(user.id)]
-        return db.scalars(
-            select(EventRow).join(SourceDocument)
-            .where(or_(SourceDocument.found_via.in_(sources), SourceDocument.source_ref.in_(urls)))
-        ).all()
 
     # ---- users & profile ----------------------------------------------------
     @app.get("/health")
@@ -427,16 +418,25 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
             webhook.handle(db, await request.json())
         return {}
 
-    @app.post("/jobs/morning", response_model=MorningRunOut, tags=["line"])
-    def morning_job(x_job_secret: str | None = Header(None), db: Session = Depends(get_db)):
-        """Send today's summaries on LINE. Called by the schedule (GitHub Actions) with the job secret."""
+    # ---- scheduled jobs (GitHub Actions calls these with the job secret) -------
+    def check_job_secret(x_job_secret: str | None = Header(None)) -> None:
+        # compare_digest: same time for every wrong guess, so the secret can't be found by timing
         if not job_secret or not secrets.compare_digest(x_job_secret or "", job_secret):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Wrong or missing job secret.")
-        if line_client is None:
-            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "ยังไม่ได้ตั้งค่า LINE บน server")
+
+    @app.post("/jobs/pipeline", response_model=RunSummaryOut, tags=["jobs"], dependencies=[Depends(check_job_secret)])
+    def pipeline_job(db: Session = Depends(get_db)):
+        """One Scout run over every watched page (07:30 and 20:00). Unchanged pages cost nothing."""
+        return RunSummaryOut(**asdict(run_pipeline(db)))
+
+    @app.post("/jobs/morning", response_model=MorningRunOut, tags=["jobs"], dependencies=[Depends(check_job_secret)])
+    def morning_job(db: Session = Depends(get_db)):
+        """Send today's summaries on LINE."""
+        if line_client is None:  # not an error: the schedule runs before LINE is set up too
+            return MorningRunOut(line_ready=False, sent=0, quiet=0, already_sent=0, failed=0)
         result = send_morning_briefings(db, line_client, briefing_for)
-        return MorningRunOut(sent=result.sent, quiet=result.quiet, already_sent=result.already_sent,
-                             failed=result.failed)
+        return MorningRunOut(line_ready=True, sent=result.sent, quiet=result.quiet,
+                             already_sent=result.already_sent, failed=result.failed)
 
     # ---- chat: ask Scout in words ---------------------------------------------
     chat_limit = int(os.getenv("CHAT_DAILY_LIMIT", "40"))

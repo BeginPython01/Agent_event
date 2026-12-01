@@ -6,7 +6,7 @@ plus a weekly look-ahead on Monday. Free plan: 200 messages/month, replies don't
 
 ```
 student sends code on LINE ──> LINE ──> POST /line/webhook (Render) ──> saves LINE user id
-GitHub Actions 07:30 ──> POST /jobs/morning (Render) ──> LINE push ──> student's phone
+GitHub Actions 07:30 ──> POST /jobs/pipeline, then /jobs/morning (Render) ──> LINE push ──> student's phone
 ```
 
 ## 1. Create Scout's LINE Official Account (you, once)
@@ -42,8 +42,10 @@ Repo → **Settings** → **Secrets and variables** → **Actions** → **New re
 - `SCOUT_API_URL` = `https://<your-render-name>.onrender.com`
 - `JOB_SECRET` = the same text as on Render
 
-Test now: **Actions** tab → **Morning summary (LINE)** → **Run workflow**. The log shows e.g. `{"sent":1,"quiet":0,...}`.
-It then runs by itself every day at 07:30 Thai time.
+Test now: **Actions** tab → **Scout runs** → **Run workflow**. The log shows the page run, then e.g. `{"sent":1,"quiet":0,...}`.
+It then runs by itself at 07:30 (pages + LINE) and 20:00 (pages only), Thai time.
+These 2 secrets (plus `JOB_SECRET` on Render) also turn on the twice-a-day page reading, so you can do this step before LINE is ready
+(without LINE keys the summary step just says LINE isn't set up).
 
 ## 6. Try it as a student
 1. Web app → **ตั้งค่า** → **เชื่อม LINE** → add Scout as a friend → send the 6-digit code shown.
