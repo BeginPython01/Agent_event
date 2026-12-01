@@ -230,8 +230,10 @@ Agent_event/
 - `agent/commands.py`: คำสั่งภาษาคนในแอป ด้วย Claude tool use (`search_events`, `list_applications`, `add_draft_to_calendar`, `move_reminder`, `explain_action`)
 - ⏳ 1 Dec (5b): GitHub Actions รันวันละ 2 รอบ (`scout-runs.yml` เรียก `POST /jobs/pipeline`) โค้ดเสร็จ เหลือใส่ secrets
 - สคริปต์วัดผล (ข้อ 7) จาก test set + log ของ user จริง, หน้าสถิติ
+  - ⏳ 1 Dec (5c): `python -m src.eval.accuracy` + ตัวอย่าง 3 หน้าใน `data/testset/` เหลือ Yene เขียนเฉลยเองให้ครบ ~30 หน้า (`docs/accuracy.md`)
   - ⏳ 1 Dec (5b): `python -m src.eval.metrics` นับจาก DB จริงเสร็จ (trust, decisions, filter/unsure, % ข้าม LLM, engagement) เหลือ test set ความแม่นยำ + หน้าสถิติ
 - ลองโจมตี Scout ตัวเอง (prompt injection ผ่านเว็บ/อีเมล) + เช็ก privacy และข้อจำกัด (26 ธ.ค.)
+  - ⏳ 1 Dec (5c): trick test รอบ 2 (8 ข้อ: หลายรอบคุย, role-play แม่/ลูก, injection ภาษาไทย, ขอข้อมูลเพื่อน, สั่งลบ, ทำร้ายตัวเองแบบอ้อม) พร้อมรัน `--round 2`
 - ✅ เสร็จเมื่อ: ได้รับเตือนจริง, สั่งงานด้วยภาษาคนได้, มีตัวเลขครบตามข้อ 7
 
 ### Phase 6: คลิป + ส่งงาน (28 Dec–3 Jan, พัก 31 ธ.ค.–1 ม.ค.)
@@ -302,4 +304,5 @@ Agent_event/
 - 1 Dec: ช่องทางส่งข้อความ = LINE (LINE Official Account + Messaging API) ไม่ใช่ Telegram. นิสัย Scout = "แม่ที่ใส่ใจ" (บอกว่าอะไรสำคัญ งานไปถึงไหน เตือนแบบไม่ดุ) แต่ยังบอกว่าเป็น AI ไม่เรียกตัวเองว่าแม่. สรุปตอนเช้า (`agent/briefing.py`, `GET /me/briefing`) เขียนด้วยโค้ดธรรมดา ไม่ใช้ Claude เพราะรันทุกเช้าทุกคน (ฟรี) และวันที่ต้องถูกเป๊ะ เฉพาะเรื่องใน 7 วัน ไม่เกิน 6 บรรทัด ทำในแอปก่อน แล้วค่อยส่ง LINE
 - 1 Dec (5a): LINE เชื่อมด้วยรหัส 6 หลักจากเว็บ (ไม่ขอรหัสผ่าน, 15 นาที, ใช้ครั้งเดียว), ข้อความที่พิมพ์ใน LINE ไม่ส่งให้ Claude และไม่เก็บ, ส่งสรุปเช้าเฉพาะวันที่มีเรื่องด่วน (≤3 วัน หรือรอคำตอบ) + สรุปสัปดาห์วันจันทร์ วันละครั้งต่อคน (โควตาฟรี 200/เดือน), ตั้งเวลาด้วย GitHub Actions เรียก `POST /jobs/morning` (ใช้ JOB_SECRET) เพราะ cron ของ Render ไม่ฟรี และ DATABASE_URL ไม่ต้องออกไปอยู่ที่ GitHub
 - 1 Dec (5b): รอบอ่านเว็บก็ใช้ GitHub Actions เรียก API (`/jobs/pipeline`) แบบเดียวกัน ไม่ใช่รัน `python -m src.pipeline` บน GitHub เพื่อให้ key ทั้งหมดอยู่ที่ Render ที่เดียว, ตัวเลขวัดผลนับจาก DB เป็นตัวเลขรวมเท่านั้น (ไม่มีชื่อ/ข้อความ) จึง commit รายงานได้
+- 1 Dec (5c): ชุดเฉลยความแม่นยำให้ Yene เขียนเอง (เขียนก่อนรัน ไม่ดูคำตอบ Scout) เพราะถ้า Claude เขียนทั้งตัวแกะและเฉลยเอง ตัวเลขจะไม่น่าเชื่อ, เช็ก `null` แยกเป็น "invented values" เพราะกฎสำคัญสุดคือห้ามเดา, trick test รอบ 2 แยกไฟล์ (`-r2-`) ไม่ปนกับคะแนนรอบ 1
 - Mockup: https://claude.ai/artifact/NRamo6D86E7uwpbgL3171Q (หน้า v3 · Agent)

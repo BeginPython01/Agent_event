@@ -17,7 +17,8 @@ python -m pytest -q                                  # fake Claude + temp databa
 uvicorn src.api.app:app --reload                     # API, try it at http://127.0.0.1:8000/docs
 python -m src.pipeline                               # one Scout run over every watched URL
 python -m src.email_run --user-id 1                  # Gmail -> Calendar run (needs credentials.json; browser login on first run)
-python -m src.eval.trick_test --variant both          # Boss Check: 20-case trick test (needs API key, ~1 baht)
+python -m src.eval.trick_test --variant both          # Boss Check: 20-case trick test (needs API key, ~1 baht); --round 2 = 8 harder tricks
+python -m src.eval.accuracy                          # extraction accuracy vs hand-written answers in data/testset/ (docs/accuracy.md)
 python -m src.morning_run                            # send today's LINE morning summaries (needs LINE keys, docs/line.md)
 python -m src.eval.metrics                           # live numbers from the database -> metrics/live/<date>.md
 python -m src.main --url https://mfu.ac.th/news/news-seminar.html --follow news-detail --max 3
@@ -50,7 +51,7 @@ npx tsc --noEmit && npm run lint && npm run build    # checks before a PR
 - `src/agent/chat.py`: chat with Scout (guards in code, read-only tools, Claude tool use)
 - `src/agent/briefing.py`: morning summary (plain code, next 7 days)
 - `src/notify/`: LINE client + linking with a 6-digit code; `src/morning.py`: who gets the morning summary
-- `src/eval/`: trick test (20 cases + grader), reports in `metrics/trick-test/`; `metrics.py` live numbers
+- `src/eval/`: trick test (20 cases + grader), reports in `metrics/trick-test/`; `metrics.py` live numbers; `accuracy.py` vs `data/testset/`
 - `.github/workflows/scout-runs.yml`: calls `POST /jobs/pipeline` (07:30, 20:00) and `/jobs/morning` (07:30) with `JOB_SECRET`
 - `src/auth.py`: checks Supabase login tokens (Google login) with public keys
 - `src/api/`: FastAPI app + request/response schemas

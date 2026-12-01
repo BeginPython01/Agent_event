@@ -1,0 +1,14 @@
+{
+  "title": "ค่ายอาสา",
+  "source_ref": "https://example.org/camp",
+  "today": "2026-12-01",
+  "events": [
+    {
+      "name_contains": "ค่าย",
+      "registration_deadline": null,
+      "event_start": null,
+      "fee_amount": null,
+      "eligibility_status": "unsure"
+    }
+  ]
+}
