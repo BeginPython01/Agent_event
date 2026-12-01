@@ -117,3 +117,19 @@ class ConsentIn(BaseModel):
 
 class ConsentOut(ConsentIn):
     agreed_at: datetime
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=2000)  # long pastes cost money and hide tricks
+
+
+class ChatIn(BaseModel):
+    # The browser sends the recent conversation each time; the server stores none of it.
+    messages: list[ChatMessage] = Field(min_length=1, max_length=20)
+
+
+class ChatOut(BaseModel):
+    reply: str
+    guard: Literal["secret", "crisis"] | None = None  # plain code answered, Claude never saw the message
+    tools_used: list[str] = []

@@ -4,10 +4,11 @@
 // Agent-first idea: Scout tells you what it did, and asks only when it must.
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import NeedsLogin from "@/components/NeedsLogin";
-import { LinkIcon, SparkIcon } from "@/components/Icons";
-import { Button, Card, Chip, Empty, ErrorBox, EligibilityChip } from "@/components/ui";
+import ChatPanel from "@/components/ChatPanel";
+import { LinkIcon } from "@/components/Icons";
+import { Button, Card, Chip, Empty, ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
 import { ACTION_TH, daysUntil, thaiDate, thaiTime } from "@/lib/format";
 import type { AgentAction, CalendarItem } from "@/lib/types";
@@ -19,10 +20,6 @@ function greeting(): string {
   if (h < 17) return "สวัสดีตอนบ่าย";
   return "สวัสดีตอนเย็น";
 }
-
-// Example commands under the command bar. Today they fill the search box;
-// in Phase 5 Scout will understand them as real commands.
-const SUGGESTIONS = ["hackathon", "workshop", "ค่าย", "ออนไลน์"];
 
 /** "YYYY-MM-DD" for a local date (toISOString would shift to UTC and can change the day). */
 function isoDay(d: Date): string {
@@ -69,25 +66,10 @@ function StatTile({ value, label, tone }: { value: number; label: string; tone: 
 export default function ScoutHome() {
   // Load everything together so the page appears in one go.
   const { data, error, needsLogin, reload } = useLoad(() =>
-    Promise.all([api.report(), api.decisions(), api.calendar(7), api.actions(20), api.events()]),
+    Promise.all([api.report(), api.decisions(), api.calendar(7), api.actions(20)]),
   );
   const [busy, setBusy] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-
-  // Command bar = search over events for now. useMemo: only re-filter when the text or data changes.
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!data || !q) return [];
-    return data[4]
-      .filter(({ event }) =>
-        [event.name, event.category, event.organizer, event.location, event.is_online ? "ออนไลน์ online" : ""]
-          .join(" ")
-          .toLowerCase()
-          .includes(q),
-      )
-      .slice(0, 5);
-  }, [query, data]);
 
   if (needsLogin) return <NeedsLogin />;
   if (error) return <ErrorBox message={error} />;
@@ -117,43 +99,8 @@ export default function ScoutHome() {
         </p>
       </section>
 
-      {/* Command bar */}
-      <section className="flex flex-col gap-2">
-        <label className="flex items-center gap-2 rounded-2xl border border-line bg-card px-4 py-3 focus-within:border-teal">
-          <span className="text-teal"><SparkIcon /></span>
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="สั่ง Scout… เช่น หา hackathon"
-            aria-label="สั่ง Scout"
-            className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted"
-          />
-        </label>
-        <div className="flex flex-wrap gap-2">
-          {SUGGESTIONS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => setQuery(s)}
-              className="min-h-[32px] rounded-full border border-line px-3 text-xs font-semibold text-muted hover:text-ink"
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-        {query.trim() && (
-          <Card className="flex flex-col gap-2">
-            {matches.length === 0 && <p className="text-sm text-muted">ไม่เจอกิจกรรมที่ตรงกับ “{query}”</p>}
-            {matches.map(({ id, event, eligibility }) => (
-              <Link key={id} href="/discover" className="flex items-center gap-2 text-[13px]">
-                <span className="flex-1 font-semibold">{event.name}</span>
-                <span className="text-xs text-muted">ปิดรับ {thaiDate(event.registration_deadline)}</span>
-                <EligibilityChip status={eligibility.status} />
-              </Link>
-            ))}
-          </Card>
-        )}
-      </section>
+      {/* Ask Scout in words */}
+      <ChatPanel />
 
       {/* 4 stat tiles: 2x2 on phone, 4 in a row on desktop */}
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
