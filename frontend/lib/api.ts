@@ -9,7 +9,8 @@
 // as X-User-Id instead (dev only, the backend refuses it once Supabase is on).
 
 import type {
-  AgentAction, Application, Briefing, CalendarItem, EventOut, Lane, Report, UserProfile, WatchedUrl,
+  AgentAction, Application, Briefing, CalendarItem, EventOut, Lane, LineCode, LineStatus, Report, UserProfile,
+  WatchedUrl,
 } from "./types";
 import { accessToken, supabase } from "./supabase";
 
@@ -105,6 +106,9 @@ export const api = {
     request<ChatReply>("/me/chat", { method: "POST", body: JSON.stringify({ messages }) }),
   report: () => request<Report>("/me/report"),
   briefing: () => request<Briefing>("/me/briefing"),
+  lineStatus: () => request<LineStatus>("/me/line"),
+  lineCode: () => request<LineCode>("/me/line/code", { method: "POST" }),
+  lineUnlink: () => request<void>("/me/line", { method: "DELETE" }),
   decisions: () => request<AgentAction[]>("/me/decisions"),
   decide: (id: number, choice: "approve" | "reject") =>
     request<AgentAction>(`/me/decisions/${id}`, { method: "POST", body: JSON.stringify({ choice }) }),

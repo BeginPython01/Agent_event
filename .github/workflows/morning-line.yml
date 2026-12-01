@@ -1,0 +1,29 @@
+# Every morning: ask the Scout API to send today's LINE summaries.
+# Needs 2 repository secrets (Settings > Secrets and variables > Actions):
+#   SCOUT_API_URL  e.g. https://your-backend.onrender.com
+#   JOB_SECRET     the same random text as JOB_SECRET on Render
+# Without them the job just says "not set up yet" and stops. See docs/line.md.
+name: Morning summary (LINE)
+
+on:
+  schedule:
+    - cron: "30 0 * * *"   # 00:30 UTC = 07:30 Thai time (GitHub may start a few minutes late)
+  workflow_dispatch:        # "Run workflow" button, for testing
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Scout
+        env:
+          API_URL: ${{ secrets.SCOUT_API_URL }}
+          JOB_SECRET: ${{ secrets.JOB_SECRET }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$JOB_SECRET" ]; then
+            echo "LINE job not set up yet (add SCOUT_API_URL and JOB_SECRET secrets)"; exit 0
+          fi
+          # Render's free server sleeps, so the first try can time out while it wakes up.
+          # Retrying is safe: Scout sends at most one summary per student per day.
+          curl --fail-with-body --silent --show-error --max-time 120 \
+               --retry 3 --retry-delay 30 --retry-all-errors \
+               -X POST "$API_URL/jobs/morning" -H "X-Job-Secret: $JOB_SECRET"

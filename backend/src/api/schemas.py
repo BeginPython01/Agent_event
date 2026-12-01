@@ -151,3 +151,22 @@ class BriefingOut(BaseModel):
     items: list[BriefingItemOut]
     lane_counts: dict[str, int]  # board lanes in Thai -> how many applications
     text: str  # the same summary as plain text (what LINE will get)
+
+
+class LineStatusOut(BaseModel):
+    available: bool             # is LINE set up on this server?
+    linked: bool                # has this user linked their LINE?
+    add_friend_url: str | None  # link to add Scout's LINE account as a friend
+
+
+class LineCodeOut(BaseModel):
+    code: str
+    expires_at: datetime
+    add_friend_url: str | None
+
+
+class MorningRunOut(BaseModel):
+    sent: int
+    quiet: int
+    already_sent: int
+    failed: int

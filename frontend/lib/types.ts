@@ -101,3 +101,16 @@ export interface Briefing {
   lane_counts: Record<string, number>;
   text: string; // plain-text version, the same words LINE will get later
 }
+
+/** LINE link status (GET /me/line). */
+export interface LineStatus {
+  available: boolean; // LINE is set up on the server
+  linked: boolean;
+  add_friend_url: string | null;
+}
+
+export interface LineCode {
+  code: string;
+  expires_at: string;
+  add_friend_url: string | null;
+}

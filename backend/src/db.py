@@ -117,7 +117,7 @@ class AgentAction(Base):
 
 
 class NotificationChannel(Base):
-    """Telegram / LINE ids. Used from Phase 5."""
+    """Where to message a user outside the app. kind "line": address = LINE user id (from the webhook)."""
 
     __tablename__ = "notification_channels"
     __table_args__ = (UniqueConstraint("user_id", "kind"),)
@@ -126,6 +126,21 @@ class NotificationChannel(Base):
     kind: Mapped[str] = mapped_column(String(20))  # "telegram" | "line"
     address: Mapped[str] = mapped_column(String(200))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class LineLinkCode(Base):
+    """A short-lived 6-digit code that links a LINE account to a Scout user.
+
+    The student gets the code in the web app (where they're signed in) and sends it to
+    Scout's LINE account. That proves the LINE account and the Scout login belong to the
+    same person, without ever asking for a password. One code per user, single use.
+    """
+
+    __tablename__ = "line_link_codes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
+    code: Mapped[str] = mapped_column(String(6), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 
