@@ -17,6 +17,7 @@ python -m pytest -q                                  # fake Claude + temp databa
 uvicorn src.api.app:app --reload                     # API, try it at http://127.0.0.1:8000/docs
 python -m src.pipeline                               # one Scout run over every watched URL
 python -m src.email_run --user-id 1                  # Gmail -> Calendar run (needs credentials.json; browser login on first run)
+python -m src.eval.trick_test --variant both          # Boss Check: 20-case trick test (needs API key, ~1 baht)
 python -m src.main --url https://mfu.ac.th/news/news-seminar.html --follow news-detail --max 3
 ```
 
@@ -45,6 +46,7 @@ npx tsc --noEmit && npm run lint && npm run build    # checks before a PR
 - `src/pipeline.py`: one Scout run (hash check → extract → save → log)
 - `src/agent/actions.py`: Scout's timeline (`AgentAction` log)
 - `src/agent/chat.py`: chat with Scout (guards in code, read-only tools, Claude tool use)
+- `src/eval/`: trick test (20 cases + grader), reports in `metrics/trick-test/`
 - `src/auth.py`: checks Supabase login tokens (Google login) with public keys
 - `src/api/`: FastAPI app + request/response schemas
 - `src/main.py`: CLI for trying extraction on one URL
