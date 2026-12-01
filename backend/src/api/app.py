@@ -25,10 +25,11 @@ from sqlalchemy.orm import Session
 
 from src import calendar
 from src.auth import InvalidToken, dev_login_from_env, verifier_from_env
+from src.agent.briefing import briefing_text, build_briefing
 from src.agent.chat import ChatData, chat
 from src.agent.actions import UndoError, log_action, undo_action
 from src.api.schemas import (
-    AgentActionOut, ApplicationIn, ApplicationOut, CalendarItemOut, ChatIn, ChatOut, ConsentIn, ConsentOut, CreatedUser, DecisionIn, EventOut, ReportOut,
+    AgentActionOut, ApplicationIn, ApplicationOut, BriefingItemOut, BriefingOut, CalendarItemOut, ChatIn, ChatOut, ConsentIn, ConsentOut, CreatedUser, DecisionIn, EventOut, ReportOut,
     RunSummaryOut, WatchedUrlIn, WatchedUrlOut,
 )
 from src.db import (
@@ -359,6 +360,19 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
         return ReportOut(pages_read=count("read_source", "extract", "skip_unchanged"), emails_read=emails,
                          calendar_changes=count(*CALENDAR_KINDS), new_events=new_events,
                          filtered_out=filtered, pending_decisions=pending)
+
+    # ---- morning summary ------------------------------------------------------
+    @app.get("/me/briefing", response_model=BriefingOut, tags=["agent"])
+    def my_briefing(user: User = Depends(current_user), db: Session = Depends(get_db)):
+        """What's coming up in the next 7 days, most urgent first. Plain code, no AI, free to call."""
+        b = build_briefing(
+            calendar=my_calendar(days=7, user=user, db=db),
+            events=my_events(include_not_eligible=False, user=user, db=db),
+            applications=list_applications(user=user, db=db),
+            pending_decisions=len(my_decisions(user=user, db=db)),
+        )
+        return BriefingOut(day=b.day, headline=b.headline, lane_counts=b.lane_counts, text=briefing_text(b),
+                           items=[BriefingItemOut(**vars(i)) for i in b.items])
 
     # ---- chat: ask Scout in words ---------------------------------------------
     chat_limit = int(os.getenv("CHAT_DAILY_LIMIT", "40"))
