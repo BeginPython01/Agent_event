@@ -212,3 +212,9 @@ def test_job_counts_failures(env):
     assert env.client.post("/jobs/morning", headers={"X-Job-Secret": JOB}).json()["failed"] == 1
     with env.Session() as db:
         assert db.query(NotificationChannel).count() == 1  # a failed push doesn't unlink anyone
+
+
+def test_send_url_opens_chat_with_code():
+    from src.api.app import line_send_url
+    assert line_send_url(None, "123456") is None  # no basic id: the web app shows the code only
+    assert line_send_url("@123abcd", "123456") == "https://line.me/R/oaMessage/%40123abcd/?123456"

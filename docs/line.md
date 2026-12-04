@@ -28,6 +28,7 @@ GitHub Actions 07:30 ──> POST /jobs/pipeline, then /jobs/morning (Render) �
 | `LINE_CHANNEL_SECRET` | from step 2.2 |
 | `LINE_CHANNEL_ACCESS_TOKEN` | from step 2.3 |
 | `LINE_ADD_FRIEND_URL` | from step 1.5 |
+| `LINE_BOT_BASIC_ID` | optional: Scout's basic ID (starts with `@`, top of the LINE OA Manager home page). Adds a "เปิด LINE พร้อมรหัส" link so students only tap Send |
 | `APP_URL` | your Vercel URL |
 | `JOB_SECRET` | random text: `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
 
@@ -48,8 +49,8 @@ These 2 secrets (plus `JOB_SECRET` on Render) also turn on the twice-a-day page 
 (without LINE keys the summary step just says LINE isn't set up).
 
 ## 6. Try it as a student
-1. Web app → **ตั้งค่า** → **เชื่อม LINE** → add Scout as a friend → send the 6-digit code shown.
-2. Scout replies "เชื่อม LINE กับ Scout แล้ว ✅".
+1. Web app → **ตั้งค่า** → **เชื่อม LINE** → add Scout as a friend → send the 6-digit code shown (or tap **เปิด LINE พร้อมรหัส**).
+2. Scout replies "เชื่อม LINE กับ Scout แล้ว ✅", and the web card turns into "เชื่อมแล้ว ✓" by itself (it checks every 3 seconds).
 3. Put an event that closes tomorrow on your board → run the workflow → the summary arrives on LINE.
 
 ## Safety notes

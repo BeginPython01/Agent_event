@@ -14,6 +14,7 @@ import os
 import secrets
 from collections.abc import Iterator
 from dataclasses import asdict
+from urllib.parse import quote
 from datetime import date, datetime, timedelta, timezone
 
 import anthropic
@@ -73,6 +74,17 @@ def action_out(action: AgentAction) -> AgentActionOut:
     )
 
 
+def line_send_url(basic_id: str | None, code: str) -> str | None:
+    """A link that opens Scout's LINE chat with the code already typed, so the student only taps Send.
+
+    LINE's own URL scheme: https://line.me/R/oaMessage/{basic id}/?{text}. Without a basic id we can't
+    build it, and the web app just shows the code to type by hand.
+    """
+    if not basic_id:
+        return None
+    return f"https://line.me/R/oaMessage/{quote(basic_id)}/?{quote(code)}"
+
+
 def create_app(database_url: str | None = None, calendar_factory=default_calendar,
                verifier=None, allow_dev_login: bool | None = None, chat_client=None,
                line_client=None, line_secret: str | None = None, job_secret: str | None = None) -> FastAPI:
@@ -83,6 +95,7 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
     line_secret = line_secret if line_secret is not None else os.getenv("LINE_CHANNEL_SECRET", "")
     job_secret = job_secret if job_secret is not None else os.getenv("JOB_SECRET", "")
     add_friend_url = os.getenv("LINE_ADD_FRIEND_URL") or None
+    line_basic_id = os.getenv("LINE_BOT_BASIC_ID", "").strip() or None  # e.g. "@123abcde" (optional)
     webhook = WebhookHandler(line_client, app_url=os.getenv("APP_URL", "")) if line_client else None
     verifier = verifier or verifier_from_env()
     if allow_dev_login is None:
@@ -404,7 +417,8 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
         if line_client is None:
             raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "ยังไม่ได้ตั้งค่า LINE บน server")
         row = new_code(db, user.id)
-        return LineCodeOut(code=row.code, expires_at=as_utc(row.expires_at), add_friend_url=add_friend_url)
+        return LineCodeOut(code=row.code, expires_at=as_utc(row.expires_at), add_friend_url=add_friend_url,
+                           send_url=line_send_url(line_basic_id, row.code))
 
     @app.delete("/me/line", status_code=204, tags=["line"])
     def line_unlink(user: User = Depends(current_user), db: Session = Depends(get_db)):
