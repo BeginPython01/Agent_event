@@ -2,8 +2,9 @@
 
 Target: submit **3 Jan**, hard deadline **9 Jan 22:59** (check both against the official YAI page).
 
-## What to submit (verify against the official rules)
-- [ ] Demo video, horizontal 2–3 min, YouTube Unlisted → `video-script.md`
+## What to submit (verify against the official rules: not checked yet as of 4 Dec)
+- [ ] Read the official YAI rules after registering; fix this list and the video length
+- [ ] Demo video, horizontal ~2:00 (check official max), English voice-over + subtitles, YouTube Unlisted → `video-script.md`
 - [ ] Vertical social clip with #YAISG + post link
 - [ ] Teaser (planned 19 Dec)
 - [ ] Project intro (English) → `project-intro.md`

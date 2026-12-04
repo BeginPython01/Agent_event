@@ -1,7 +1,8 @@
 # Demo video script
 
-Plan: horizontal 2:30 (YouTube Unlisted) + vertical 45 s cut (social, #YAISG) + 15 s teaser.
-Check the official rules for length/format before recording (the brief's dates came from an AI-made schedule).
+Plan: horizontal **2:00** (YouTube Unlisted) + vertical 45 s cut (social, #YAISG) + 15 s teaser.
+2:00 fits both "2–3 min" (our brief) and "up to 2 min" (mentioned by the coordinator): **check the official YAI rules after registering** and adjust.
+Format: English voice-over + English subtitles (Thai screen text gets subtitles too). You appear on camera at the start and the end.
 
 Voice-over is English, short sentences, spoken slowly. Thai screens are fine: add English subtitles.
 Every number in [brackets] must come from a real run (`metrics/…`). Don't say a number you didn't measure.
@@ -20,23 +21,25 @@ Every number in [brackets] must come from a real run (`metrics/…`). Don't say 
 3. Have these open in tabs: `metrics/trick-test/` reports, `metrics/accuracy/` report, `metrics/live/` report, LINE on your phone (if set up).
 4. Record screen with OBS or Xbox Game Bar (Win + G). Record voice separately if that's easier.
 
-## Horizontal 2:30
+## Horizontal 2:00
 
 | Time | Screen | Voice-over |
 |---|---|---|
-| 0:00–0:12 | You, or the MFU news page scrolling | "I'm Yene, a first-year software engineering student at Mae Fah Luang University. Every week I miss campus events because the news is spread over many pages and emails." |
-| 0:12–0:22 | Title card: **Scout, an agent that finds events and keeps your calendar right** | "So I built Scout. It's not a search box. It's an agent that does the boring work, and asks me when it should." |
-| 0:22–0:45 | Home page: briefing card, then the timeline | "Every morning Scout reads the pages I follow and my emails. Here it tells me what's urgent: one thing closes tomorrow, and I only drafted it. Below is everything it did, with the reason and a link to the source." |
-| 0:45–1:05 | Timeline: "skip unchanged" line + "ตัดออก" line | "If a page didn't change, Scout skips the AI call, so it costs nothing. And it hides events I can't join. That check is plain code, not AI, so it can't make things up. If the page doesn't say enough, it says 'unsure' instead of guessing." |
-| 1:05–1:35 | **Live:** the test email → run → Google Calendar shows "[ร่าง] Workshop Git" → press เลิกทำ on the timeline → event disappears | "This part is live. I got a confirmation email. Scout read it, added a draft to my Google Calendar, and logged it. Small, safe actions it does by itself, and every one can be undone. Bigger ones, like a date change without a new date, go to 'waiting for you'." |
-| 1:35–1:55 | Chat: ask "อะไรใกล้ปิดรับบ้าง", then "สมัคร Hackathon ให้เลย" | "I can ask in my own words. But Scout never applies for me, and never takes my password. It gives me the link and I press the button." |
-| 1:55–2:15 | Trick test reports side by side (plain vs Scout) + accuracy report | "I tested this. Plain Claude without my rules scored [15/20] on my trick test. Scout scored [20/20]. On round two, harder tricks, Scout got [x/8]. Extraction got [x%] of dates right on [N] pages I labelled myself, with [0] invented values." |
-| 2:15–2:30 | LINE message on phone, then home page | "It also sends a short morning summary on LINE, only on days that matter. Scout is an AI. It can be wrong, so it shows its sources and lets me decide. Thanks for watching." |
+| 0:00–0:10 | **You on camera** (webcam or phone, face + shoulders, quiet room) | "Hi, I'm Yene, a first-year software engineering student at Mae Fah Luang University. I kept missing campus events, because the news is spread over many pages and emails." |
+| 0:10–0:17 | Title card: **Scout, an agent that finds events and keeps your calendar right** | "So I built Scout. Not a search box: an agent that does the boring work, and asks me when it should." |
+| 0:17–0:35 | Home page: briefing card, then the timeline with "skip unchanged" and "ตัดออก" | "Every morning Scout reads the pages I follow. It tells me only what's urgent. Below is everything it did, with reasons and sources. Unchanged pages skip the AI, and events I can't join are hidden by plain code, not AI. If it isn't sure, it says 'unsure'." |
+| 0:35–1:00 | **Live:** test email → Google Calendar shows "[ร่าง] Workshop Git" → press เลิกทำ → event disappears | "This part is live. A confirmation email arrives. Scout adds a draft to my calendar by itself, and I can undo it. Anything unclear goes to 'waiting for you'." |
+| 1:00–1:15 | Chat: "สมัคร Hackathon ให้เลย" → reply with the link | "I can ask in my own words. But Scout never applies for me and never takes my password. It gives me the link." |
+| 1:15–1:40 | Trick test reports (plain vs Scout) + accuracy report | "I tested it. Plain Claude scored [15/20] on my trick test, Scout [20/20], and [x/8] on harder tricks. On [N] pages I labelled myself, it got [x%] of fields right, with [0] invented values." |
+| 1:40–2:00 | LINE message on phone (if set up), then **you on camera** | "It also sends a short morning summary on LINE, only on days that matter. Scout is an AI and can be wrong, so it shows sources and lets me decide. Thanks for watching!" |
+
+Recording yourself: look at the lens, read the lines from a note beside the camera, record each scene 2–3 times and keep the best.
+Subtitles: YouTube auto-captions → fix the words by hand, or CapCut "auto captions" (English).
 
 On screen at the start of demo parts: small text "example data" / "ข้อมูลตัวอย่าง". On the live part: "live".
 
 ## Vertical 45 s (cut from the same footage)
-1. 0–5 s: "I kept missing campus events. So I built an agent." (big text)
+1. 0–5 s: **you on camera**: "I kept missing campus events. So I built an agent." (big subtitle)
 2. 5–15 s: briefing card close-up: "Every morning: only what's urgent."
 3. 15–30 s: email → calendar draft → undo: "It acts by itself… and I can undo anything."
 4. 30–40 s: chat "สมัครให้เลย" → refuses with link: "It never applies for me or takes my password."
