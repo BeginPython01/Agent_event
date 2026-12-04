@@ -113,4 +113,5 @@ export interface LineCode {
   code: string;
   expires_at: string;
   add_friend_url: string | null;
+  send_url: string | null; // opens Scout's LINE chat with the code already typed
 }

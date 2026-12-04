@@ -163,6 +163,7 @@ class LineCodeOut(BaseModel):
     code: str
     expires_at: datetime
     add_friend_url: str | None
+    send_url: str | None = None  # opens the LINE chat with the code pre-typed (needs LINE_BOT_BASIC_ID)
 
 
 class MorningRunOut(BaseModel):
