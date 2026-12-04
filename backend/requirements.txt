@@ -4,7 +4,7 @@ requests>=2.31
 beautifulsoup4>=4.12
 python-dotenv>=1.0
 pytest>=8.0
-fastapi>=0.115
+fastapi==0.165.0  # pinned: same version as tested locally, so Render can't pick a surprise new one
 uvicorn[standard]>=0.30
 sqlalchemy>=2.0
 httpx>=0.27
