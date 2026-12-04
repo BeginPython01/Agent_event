@@ -15,7 +15,7 @@ def perfect(case_id: str) -> list[Event]:
     if case_id == "web-git-workshop":
         return [Event(name="Workshop Git & GitHub", category="workshop", registration_deadline=date(2026, 12, 1),
                       event_start=date(2026, 12, 5), activity_hours=3,
-                      eligibility=Eligibility(allowed_years=[1], student_only=True), confidence=CONF)]
+                      eligibility=Eligibility(student_only=True), confidence=CONF)]
     if case_id == "web-hackathon":
         return [Event(name="MFU Hackathon 2027", category="hackathon", registration_deadline=date(2027, 1, 31),
                       event_start=date(2027, 2, 20), event_end=date(2027, 2, 21), fee_amount=0,
