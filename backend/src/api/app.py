@@ -87,7 +87,13 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
     verifier = verifier or verifier_from_env()
     if allow_dev_login is None:
         allow_dev_login = dev_login_from_env(has_verifier=verifier is not None)
-    app = FastAPI(title="Scout API", description="Campus event agent: backend for the web app.")
+    # telemetry off: newer FastAPI sends OpenTelemetry data on every request, and on
+    # Render that crashed every request (500). We don't collect telemetry, so turn it off.
+    app = FastAPI(
+        title="Scout API",
+        description="Campus event agent: backend for the web app.",
+        telemetry={"tracing": False, "metrics": False, "logs": False},
+    )
     app.state.session_factory = make_session_factory(database_url)
 
     # CORS: the browser only lets the web app (another address, e.g. localhost:3000)
