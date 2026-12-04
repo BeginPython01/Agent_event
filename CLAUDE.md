@@ -21,6 +21,7 @@ python -m src.eval.trick_test --variant both          # Boss Check: 20-case tric
 python -m src.eval.accuracy                          # extraction accuracy vs hand-written answers in data/testset/ (docs/accuracy.md)
 python -m src.morning_run                            # send today's LINE morning summaries (needs LINE keys, docs/line.md)
 python -m src.eval.metrics                           # live numbers from the database -> metrics/live/<date>.md
+python -m src.demo_seed                              # example data in a separate demo.db, for recording the video
 python -m src.main --url https://mfu.ac.th/news/news-seminar.html --follow news-detail --max 3
 ```
 
@@ -57,7 +58,7 @@ npx tsc --noEmit && npm run lint && npm run build    # checks before a PR
 - `src/api/`: FastAPI app + request/response schemas
 - `src/main.py`: CLI for trying extraction on one URL
 - `tests/`, `data/` (sample pages for tests)
-- Repo root: `PROJECT_BRIEF.md`, `docs/prompts/` (frontend prompt), `frontend/` (Next.js app: `app/` pages, `components/`, `lib/api.ts` talks to the backend), `scripts/make_icons.py`
+- Repo root: `PROJECT_BRIEF.md`, `docs/submission/` (video script, project intro, checklist), `docs/process-log.md`, `docs/prompts/` (frontend prompt), `frontend/` (Next.js app: `app/` pages, `components/`, `lib/api.ts` talks to the backend), `scripts/make_icons.py`
 
 ## Deploy
 Steps in `docs/deploy.md` (Supabase Postgres + Render backend + Vercel frontend). Ask before changing anything on those accounts.
