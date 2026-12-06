@@ -7,6 +7,7 @@
 // - right (♥) = "interested": saved on the server (PUT /me/applications), shows up in สมัครไว้
 // - left (✕)  = skip: kept in this browser only (localStorage), nothing sent to the server
 // Undo takes back the last swipe of this visit, including the server save.
+// The deck rules (filters, what's left to swipe, skip storage) live in lib/deck.ts.
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -16,37 +17,10 @@ import { ScoutOrb } from "@/components/Brand";
 import { HeartIcon, SparklesIcon, UndoIcon, XIcon } from "@/components/Icons";
 import { Empty, ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
-import { artFor, deadlineDays, scoutWhy } from "@/lib/eventView";
+import { FILTERS, buildDeck, findFilter, loadSkipped, saveSkipped } from "@/lib/deck";
+import { artFor, scoutWhy } from "@/lib/eventView";
 import type { EventOut } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
-
-const SKIPPED_KEY = "scout-skipped";
-
-/** The category circles. `test` decides which events each one shows. */
-const FILTERS: { id: string; label: string; color: string; test: (e: EventOut) => boolean }[] = [
-  { id: "all", label: "ทั้งหมด", color: "radial-gradient(circle at 30% 30%,#ffe2c2,#ffc58a 50%,#b86a2a)", test: () => true },
-  { id: "hours", label: "ได้ชั่วโมง", color: "radial-gradient(circle at 30% 30%,#e0dbff,#7b6cf6 55%,#2a2160)", test: (e) => !!e.event.activity_hours },
-  { id: "soon", label: "ใกล้ปิดรับ", color: "radial-gradient(circle at 30% 30%,#ffe0a3,#ff5e62 55%,#3a1410)", test: (e) => { const d = deadlineDays(e); return d !== null && d >= 0 && d <= 7; } },
-  { id: "free", label: "ฟรี", color: "radial-gradient(circle at 30% 30%,#c9ffe3,#2bb673 55%,#0b2a1a)", test: (e) => e.event.fee_amount === 0 },
-  { id: "workshop", label: "Workshop", color: "radial-gradient(circle at 30% 30%,#bfe3ff,#2f80ed 55%,#0b1a3a)", test: (e) => e.event.category === "workshop" },
-  { id: "hackathon", label: "Hackathon", color: "radial-gradient(circle at 30% 30%,#ffc2e2,#e84393 55%,#2a0f2a)", test: (e) => e.event.category === "hackathon" },
-  { id: "competition", label: "แข่งขัน", color: "radial-gradient(circle at 30% 30%,#ffe0a3,#ff9a3c 55%,#3a1410)", test: (e) => e.event.category === "competition" },
-];
-
-function loadSkipped(): Set<number> {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(SKIPPED_KEY) ?? "[]") as number[]);
-  } catch {
-    return new Set();
-  }
-}
-function saveSkipped(ids: Set<number>) {
-  try {
-    localStorage.setItem(SKIPPED_KEY, JSON.stringify([...ids]));
-  } catch {
-    /* storage blocked: skips last for this visit only */
-  }
-}
 
 export default function Home() {
   const { data, error, needsLogin } = useLoad(() => Promise.all([api.events(), api.report(), api.decisions()]));
@@ -66,11 +40,7 @@ export default function Home() {
 
   const decided = new Set(history.map((h) => h.id));
   const liked = new Set(history.filter((h) => h.like).map((h) => h.id));
-  const active = FILTERS.find((f) => f.id === filter) ?? FILTERS[0];
-  // Already on the board, can't join, skipped or swiped this visit = not in the deck.
-  // The backend already sorts by soonest deadline, so the most urgent card comes first.
-  const deck = events.filter((e) =>
-    e.lane === null && e.eligibility.status !== "not_eligible" && !skipped.has(e.id) && !decided.has(e.id) && active.test(e));
+  const deck = buildDeck(events, findFilter(filter), skipped, decided);
   const [card, next] = deck;
 
   const decide = async (item: EventOut, like: boolean) => {

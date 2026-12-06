@@ -25,7 +25,7 @@ Target: submit **3 Jan**, hard deadline **9 Jan 22:59** (check both against the 
 ## Where each judging criterion shows up
 | Criterion (weight) | Show it with |
 |---|---|
-| Creativity (30) | agent-first home ("what I did / waiting for you"), autonomy table + undo, caring-mom tone, LINE summary only on urgent days |
+| Creativity (30) | swipe deck home with Scout's one-line reason on each card, agent report on `/scout` ("what I did / waiting for you"), autonomy table + undo, caring-mom tone, LINE summary only on urgent days |
 | Understanding & independent work (25) | process log with your own "what I learned", decisions in brief section 10, labels you wrote yourself, explaining why eligibility is plain code |
 | Completeness (20) | live demo: web → events → eligibility → calendar draft → undo → chat → morning summary; deployed app link |
 | Communication (20) | clear 2:30 video, English intro, simple diagram (pipeline in brief section 4) |

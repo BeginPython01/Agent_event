@@ -2,9 +2,13 @@
 // One event as a big v3 picture card you can drag left (skip) or right (interested).
 //
 // How the drag works, in plain steps:
-// 1. pointer down  -> remember where the finger started (setPointerCapture keeps the events
-//                     coming to this card even if the finger leaves it)
-// 2. pointer move  -> dx = how far it moved sideways; the card follows and tilts by dx
+// 1. pointer down  -> remember where the finger started
+// 2. pointer move  -> dx = how far it moved sideways; the card follows and tilts by dx.
+//                     Once it really moves (> 5 px) we call setPointerCapture, so the events
+//                     keep coming to this card even if the finger leaves it.
+//                     Why not capture right away on pointer down? A captured mouse click is
+//                     sent to the card instead of the link under it, so "ดูเพิ่ม" would do
+//                     nothing on a computer. Capturing only when dragging keeps taps working.
 // 3. pointer up    -> past THRESHOLD? fly off and tell the parent. Not far enough? spring back.
 // Pointer events cover mouse, touch and pen with one set of handlers.
 
@@ -46,12 +50,14 @@ export default function SwipeCard({ item, onDecide, ref }: {
     startX.current = e.clientX;
     moved.current = false;
     setDragging(true);
-    e.currentTarget.setPointerCapture(e.pointerId);
   };
   const move = (e: React.PointerEvent) => {
     if (!dragging) return;
     const d = e.clientX - startX.current;
-    if (Math.abs(d) > 5) moved.current = true;
+    if (!moved.current && Math.abs(d) > 5) {
+      moved.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId); // a real drag now: keep the events
+    }
     setDx(d);
   };
   const up = () => {
@@ -73,6 +79,7 @@ export default function SwipeCard({ item, onDecide, ref }: {
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
+      onPointerLeave={(e) => { if (!e.currentTarget.hasPointerCapture(e.pointerId)) up(); }}
       className="anim-card-in absolute inset-0 cursor-grab touch-pan-y select-none overflow-hidden rounded-[36px] active:cursor-grabbing"
       style={{
         background: art.bg,
