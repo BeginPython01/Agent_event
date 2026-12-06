@@ -58,7 +58,7 @@ npx tsc --noEmit && npm run lint && npm run build    # checks before a PR
 - `src/api/`: FastAPI app + request/response schemas
 - `src/main.py`: CLI for trying extraction on one URL
 - `tests/`, `data/` (sample pages for tests)
-- Repo root: `PROJECT_BRIEF.md`, `docs/submission/` (video script, project intro, checklist), `docs/process-log.md`, `docs/prompts/` (frontend prompt), `frontend/` (Next.js app: `app/` pages, `components/`, `lib/api.ts` talks to the backend), `scripts/make_icons.py`
+- Repo root: `PROJECT_BRIEF.md`, `docs/submission/` (video script, project intro, checklist), `docs/process-log.md`, `docs/prompts/` (frontend prompt), `frontend/` (Next.js app: `app/` pages (`/` swipe deck, `/scout` agent report + chat, `/events/[id]` detail), `components/` (`Brand.tsx` 3D wordmark + orb, `SwipeCard.tsx`), `lib/api.ts` talks to the backend, `lib/eventView.ts` card text/colors), `scripts/make_icons.py`
 
 ## Deploy
 Steps in `docs/deploy.md` (Supabase Postgres + Render backend + Vercel frontend). Ask before changing anything on those accounts.

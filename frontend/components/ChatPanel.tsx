@@ -6,7 +6,7 @@
 // If plain code on the server blocked a message (a password, for example), we keep it
 // on screen but mark it `local`, so it (and Scout's warning) is never sent again.
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SparkIcon } from "@/components/Icons";
 import { api, type ChatMessage } from "@/lib/api";
 
@@ -68,6 +68,20 @@ export default function ChatPanel() {
     }
   };
 
+  // The home page's quick questions link here as /scout?ask=... : ask it once, right away.
+  // Read from window.location (not useSearchParams) so the page needs no Suspense wrapper.
+  // `asked` stops React's dev double-run from sending the question twice.
+  const asked = useRef(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("ask");
+    if (q && !asked.current) {
+      asked.current = true;
+      window.history.replaceState(null, "", window.location.pathname); // a refresh won't ask again
+      send(q);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <section aria-label="คุยกับ Scout" className="flex flex-col gap-2">
       {messages.length > 0 && (
@@ -92,9 +106,9 @@ export default function ChatPanel() {
           e.preventDefault(); // stop the page from reloading
           send(text);
         }}
-        className="flex items-center gap-2 rounded-2xl border border-line bg-card px-4 py-2 focus-within:border-teal"
+        className="flex items-center gap-2 rounded-2xl border border-line bg-card px-4 py-2 focus-within:border-primary"
       >
-        <span className="text-teal"><SparkIcon /></span>
+        <span className="text-primary"><SparkIcon /></span>
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}

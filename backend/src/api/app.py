@@ -282,6 +282,15 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
         return ApplicationOut(id=app_row.id, event_id=app_row.event_id, lane=app_row.lane,
                               event_name=event_row.name, updated_at=app_row.updated_at)
 
+    @app.delete("/me/applications/{event_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["applications"])
+    def remove_application(event_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+        """Take an event off the board (the app's undo after a swipe right). Only your own row."""
+        app_row = db.scalar(select(Application).where(Application.user_id == user.id,
+                                                       Application.event_id == event_id))
+        if app_row is not None:  # already gone = nothing to do, still a success
+            db.delete(app_row)
+            db.commit()
+
     # ---- Scout's timeline ---------------------------------------------------
     @app.get("/me/actions", response_model=list[AgentActionOut], tags=["agent"])
     def my_actions(limit: int = 50, user: User = Depends(current_user), db: Session = Depends(get_db)):
