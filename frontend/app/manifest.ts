@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "AI agent ที่คอยตามกิจกรรมมหาวิทยาลัยและจัดปฏิทินให้",
     start_url: "/",
     display: "standalone",
-    background_color: "#0e1222",
-    theme_color: "#0e1222",
+    background_color: "#000000",
+    theme_color: "#000000",
     lang: "th",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

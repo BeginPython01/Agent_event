@@ -120,6 +120,7 @@ export const api = {
   applications: () => request<Application[]>("/me/applications"),
   setLane: (eventId: number, lane: Lane) =>
     request<Application>("/me/applications", { method: "PUT", body: JSON.stringify({ event_id: eventId, lane }) }),
+  removeFromBoard: (eventId: number) => request<void>(`/me/applications/${eventId}`, { method: "DELETE" }),
 
   watched: () => request<WatchedUrl[]>("/me/watched-urls"),
   addWatched: (url: string, follow_pattern: string | null, max_items = 5) =>

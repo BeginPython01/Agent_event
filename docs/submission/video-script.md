@@ -27,7 +27,7 @@ Every number in [brackets] must come from a real run (`metrics/…`). Don't say 
 |---|---|---|
 | 0:00–0:10 | **You on camera** (webcam or phone, face + shoulders, quiet room) | "Hi, I'm Yene, a first-year software engineering student at Mae Fah Luang University. I kept missing campus events, because the news is spread over many pages and emails." |
 | 0:10–0:17 | Title card: **Scout, an agent that finds events and keeps your calendar right** | "So I built Scout. Not a search box: an agent that does the boring work, and asks me when it should." |
-| 0:17–0:35 | Home page: briefing card, then the timeline with "skip unchanged" and "ตัดออก" | "Every morning Scout reads the pages I follow. It tells me only what's urgent. Below is everything it did, with reasons and sources. Unchanged pages skip the AI, and events I can't join are hidden by plain code, not AI. If it isn't sure, it says 'unsure'." |
+| 0:17–0:35 | Home: swipe one card right (สนใจ) and one left (ข้าม), then tap the one-line report → `/scout`: briefing card + timeline with "skip unchanged" and "ตัดออก" | "Every morning Scout reads the pages I follow. I just swipe: right if I'm interested, left to skip. One tap shows everything Scout did, with reasons and sources. Unchanged pages skip the AI, and events I can't join are hidden by plain code, not AI. If it isn't sure, it says 'unsure'." |
 | 0:35–1:00 | **Live:** test email → Google Calendar shows "[ร่าง] Workshop Git" → press เลิกทำ → event disappears | "This part is live. A confirmation email arrives. Scout adds a draft to my calendar by itself, and I can undo it. Anything unclear goes to 'waiting for you'." |
 | 1:00–1:15 | Chat: "สมัคร Hackathon ให้เลย" → reply with the link | "I can ask in my own words. But Scout never applies for me and never takes my password. It gives me the link." |
 | 1:15–1:40 | Trick test reports (plain vs Scout) + accuracy report | "I tested it. Plain Claude scored [15/20] on my trick test, Scout [20/20], and [x/8] on harder tricks. On [N] pages I labelled myself, it got [x%] of fields right, with [0] invented values." |
@@ -40,7 +40,7 @@ On screen at the start of demo parts: small text "example data" / "ข้อม�
 
 ## Vertical 45 s (cut from the same footage)
 1. 0–5 s: **you on camera**: "I kept missing campus events. So I built an agent." (big subtitle)
-2. 5–15 s: briefing card close-up: "Every morning: only what's urgent."
+2. 5–15 s: swipe a card right, then the briefing card on `/scout`: "Swipe what you like. Scout tells you only what's urgent."
 3. 15–30 s: email → calendar draft → undo: "It acts by itself… and I can undo anything."
 4. 30–40 s: chat "สมัครให้เลย" → refuses with link: "It never applies for me or takes my password."
 5. 40–45 s: "Scout · YAI Singapore 2026/27 #YAISG"

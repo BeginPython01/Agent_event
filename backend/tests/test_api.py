@@ -121,6 +121,22 @@ def test_application_board(api):
     assert client.put("/me/applications", headers=me, json={"event_id": event_id, "lane": "bogus"}).status_code == 422
 
 
+def test_remove_from_board_only_touches_own_row(api):
+    client, Session = api
+    me, other = new_user(client), new_user(client)
+    for who in (me, other):
+        client.post("/me/watched-urls", headers=who, json={"url": LISTING, "follow_pattern": "detail"})
+    (event_id,) = seed_events(Session, event("Workshop Git"))
+    for who in (me, other):
+        client.put("/me/applications", headers=who, json={"event_id": event_id, "lane": "interested"})
+
+    assert client.delete(f"/me/applications/{event_id}", headers=me).status_code == 204
+    assert client.get("/me/applications", headers=me).json() == []
+    assert client.get("/me/events", headers=me).json()[0]["lane"] is None
+    assert len(client.get("/me/applications", headers=other).json()) == 1  # the other user keeps theirs
+    assert client.delete(f"/me/applications/{event_id}", headers=me).status_code == 204  # twice is fine
+
+
 def test_actions_timeline_newest_first(api):
     client, Session = api
     me = new_user(client)

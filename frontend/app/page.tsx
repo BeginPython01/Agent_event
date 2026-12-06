@@ -1,213 +1,189 @@
 "use client";
-// Scout home, following the "Agent หน้าหลัก" mockup:
-// morning summary -> command bar -> 4 stat tiles -> "รอคุณตัดสินใจ" + this week (day by day) -> Scout's timeline.
-// Agent-first idea: Scout tells you what it did, and asks only when it must.
+// Home (UI v3): swipe through events Scout found for you.
+// Top to bottom: Scout's one-line report (tap -> /scout) -> category circles -> the card deck
+// -> ✕ / Scout's reason / ♥ -> quick questions for Scout.
+//
+// Where each swipe goes:
+// - right (♥) = "interested": saved on the server (PUT /me/applications), shows up in สมัครไว้
+// - left (✕)  = skip: kept in this browser only (localStorage), nothing sent to the server
+// Undo takes back the last swipe of this visit, including the server save.
+// The deck rules (filters, what's left to swipe, skip storage) live in lib/deck.ts.
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import NeedsLogin from "@/components/NeedsLogin";
-import BriefingCard from "@/components/BriefingCard";
-import ChatPanel from "@/components/ChatPanel";
-import { LinkIcon } from "@/components/Icons";
-import { Button, Card, Chip, Empty, ErrorBox } from "@/components/ui";
+import SwipeCard, { type SwipeHandle } from "@/components/SwipeCard";
+import { ScoutOrb } from "@/components/Brand";
+import { HeartIcon, SparklesIcon, UndoIcon, XIcon } from "@/components/Icons";
+import { Empty, ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
-import { ACTION_TH, daysUntil, thaiDate, thaiTime } from "@/lib/format";
-import type { AgentAction, CalendarItem } from "@/lib/types";
+import { FILTERS, buildDeck, findFilter, loadSkipped, saveSkipped } from "@/lib/deck";
+import { artFor, scoutWhy } from "@/lib/eventView";
+import type { EventOut } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
 
-function greeting(): string {
-  const h = new Date().getHours();
-  if (h < 12) return "อรุณสวัสดิ์";
-  if (h < 17) return "สวัสดีตอนบ่าย";
-  return "สวัสดีตอนเย็น";
-}
-
-/** "YYYY-MM-DD" for a local date (toISOString would shift to UTC and can change the day). */
-function isoDay(d: Date): string {
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${m}-${day}`;
-}
-
-/** The next 7 days, each with its items, so empty days can show "ว่าง". */
-function weekDays(items: CalendarItem[]) {
-  const start = new Date();
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-    const iso = isoDay(d);
-    return {
-      iso,
-      label: i === 0 ? "วันนี้" : d.toLocaleDateString("th-TH", { weekday: "short" }),
-      items: items.filter((it) => it.date === iso),
-    };
-  });
-}
-
-/** Where an action came from: a web page link, or the email in Gmail. */
-function sourceLink(ref: string | null): { href: string; label: string } | null {
-  if (!ref) return null;
-  if (ref.startsWith("http")) return { href: ref, label: "ดูหน้าเว็บ" };
-  // email source_ref looks like "email:<user_id>:<gmail message id>"
-  const parts = ref.split(":");
-  if (parts[0] === "email" && parts[2]) {
-    return { href: `https://mail.google.com/mail/u/0/#all/${parts[2]}`, label: "เปิดอีเมล" };
-  }
-  return null;
-}
-
-function StatTile({ value, label, tone }: { value: number; label: string; tone: string }) {
-  return (
-    <Card className="flex flex-col gap-1 p-3.5">
-      <span className={`text-2xl font-bold ${tone}`}>{value}</span>
-      <span className="text-xs leading-snug text-muted">{label}</span>
-    </Card>
-  );
-}
-
-export default function ScoutHome() {
-  // Load everything together so the page appears in one go.
-  const { data, error, needsLogin, reload } = useLoad(() =>
-    Promise.all([api.report(), api.decisions(), api.calendar(7), api.actions(20), api.briefing()]),
-  );
-  const [busy, setBusy] = useState<number | null>(null);
+export default function Home() {
+  const { data, error, needsLogin } = useLoad(() => Promise.all([api.events(), api.report(), api.decisions()]));
+  const [filter, setFilter] = useState("all");
+  const [skipped, setSkipped] = useState<Set<number>>(new Set());
+  const [history, setHistory] = useState<{ id: number; like: boolean }[]>([]); // this visit's swipes, for undo
+  const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const top = useRef<SwipeHandle>(null);
+
+  useEffect(() => setSkipped(loadSkipped()), []); // localStorage exists only in the browser
 
   if (needsLogin) return <NeedsLogin />;
   if (error) return <ErrorBox message={error} />;
   if (!data) return <p className="text-muted">กำลังโหลด…</p>;
-  const [report, decisions, week, timeline, briefing] = data;
+  const [events, report, decisions] = data;
 
-  // One helper for every button: disable while waiting, show errors, then refresh.
-  const run = async (id: number, call: () => Promise<unknown>) => {
-    setBusy(id);
+  const decided = new Set(history.map((h) => h.id));
+  const liked = new Set(history.filter((h) => h.like).map((h) => h.id));
+  const deck = buildDeck(events, findFilter(filter), skipped, decided);
+  const [card, next] = deck;
+
+  const decide = async (item: EventOut, like: boolean) => {
+    setHistory((h) => [...h, { id: item.id, like }]);
     setActionError(null);
+    if (!like) {
+      const s = new Set(skipped).add(item.id);
+      setSkipped(s);
+      saveSkipped(s);
+      return;
+    }
     try {
-      await call();
-      await reload();
+      await api.setLane(item.id, "interested");
     } catch (e) {
+      setHistory((h) => h.filter((x) => x.id !== item.id)); // put the card back
       setActionError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(null);
     }
   };
 
+  const undo = async () => {
+    const last = history[history.length - 1];
+    if (!last || busy) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      if (last.like) await api.removeFromBoard(last.id);
+      else {
+        const s = new Set(skipped);
+        s.delete(last.id);
+        setSkipped(s);
+        saveSkipped(s);
+      }
+      setHistory((h) => h.slice(0, -1));
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resetSkipped = () => {
+    setSkipped(new Set());
+    saveSkipped(new Set());
+    setHistory((h) => h.filter((x) => x.like));
+  };
+
+  const ask = (q: string) => `/scout?ask=${encodeURIComponent(q)}`;
+  const roundButton = "flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition-transform duration-300 active:scale-[0.98] disabled:opacity-40";
+
   return (
-    <div className="flex flex-col gap-5">
-      <section className="flex flex-col gap-1.5 px-1">
-        <h1 className="text-2xl font-bold md:text-3xl">{greeting()}</h1>
-        <p className="text-sm text-muted">
-          ใน 24 ชม. ที่ผ่านมา Scout อ่าน {report.pages_read} หน้าเว็บ และ {report.emails_read} อีเมลให้แล้ว
-        </p>
-      </section>
+    <div className="mx-auto flex max-w-md flex-col gap-4">
+      {/* Scout's report in one line: the agent-first page is one tap away */}
+      <Link href="/scout" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-3 py-2.5 transition-colors duration-300 hover:bg-inner">
+        <ScoutOrb size={30} />
+        <span className="min-w-0 flex-1 truncate text-sm text-[#d8d2ca]">
+          Scout อ่าน {report.pages_read} หน้า · {report.emails_read} อีเมล
+          {decisions.length > 0 && <strong className="font-semibold text-ochre"> · รอคุณ {decisions.length} เรื่อง</strong>}
+        </span>
+        <span aria-hidden="true" className="text-primary">→</span>
+      </Link>
 
-      {/* Morning summary: only what's coming up soon */}
-      <BriefingCard briefing={briefing} />
-
-      {/* Ask Scout in words */}
-      <ChatPanel />
-
-      {/* 4 stat tiles: 2x2 on phone, 4 in a row on desktop */}
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatTile value={report.calendar_changes} label="อัปเดตปฏิทิน" tone="text-teal" />
-        <StatTile value={report.new_events} label="กิจกรรมใหม่ที่สมัครได้" tone="text-link" />
-        <StatTile value={decisions.length} label="รอคุณตัดสินใจ" tone="text-ochre" />
-        <StatTile value={report.filtered_out} label="ตัดออก (สมัครไม่ได้)" tone="text-muted" />
-      </section>
+      {/* Category circles */}
+      <div role="group" aria-label="หมวดกิจกรรม" className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        {FILTERS.map((f) => {
+          const on = f.id === filter;
+          return (
+            <button key={f.id} type="button" aria-pressed={on} onClick={() => setFilter(f.id)}
+              className={`flex w-[60px] shrink-0 flex-col items-center gap-1 text-xs ${on ? "text-white" : "text-muted"}`}>
+              <span className={`block h-14 w-14 rounded-full border-2 p-[3px] ${on ? "border-[#f5d06a]" : "border-[#e79a7a]/70"}`}>
+                <span className="block h-full w-full rounded-full" style={{ background: f.color }} />
+              </span>
+              {f.label}
+            </button>
+          );
+        })}
+      </div>
 
       {actionError && <ErrorBox message={actionError} />}
 
-      <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
-        <section aria-labelledby="pending" className="flex flex-col gap-3">
-          <div className="flex items-baseline gap-2 px-1">
-            <h2 id="pending" className="flex-1 text-base font-bold">รอคุณตัดสินใจ</h2>
-            <span className="text-xs font-bold text-ochre">{decisions.length} เรื่อง</span>
-          </div>
-          {decisions.length === 0 && <Empty>ไม่มีเรื่องค้าง Scout จัดการเองได้หมด</Empty>}
-          {decisions.map((d) => (
-            <Card key={d.id} className="flex flex-col gap-2">
-              <div className="flex items-center gap-2 text-[11px] text-muted">
-                <Chip tone="ochre">{ACTION_TH[d.kind] ?? d.kind}</Chip>
-                <span>{thaiTime(d.created_at)}</span>
-              </div>
-              <h3 className="text-[15px] font-bold">{d.summary}</h3>
-              {d.reason && (
-                <p className="rounded-[10px] bg-reason-bg px-2.5 py-2 text-xs text-reason-ink">ทำไม Scout ถาม: {d.reason}</p>
-              )}
-              <div className="flex gap-2">
-                <Button disabled={busy === d.id} onClick={() => run(d.id, () => api.decide(d.id, "approve"))}>รับทราบ / ตกลง</Button>
-                <Button variant="ghost" disabled={busy === d.id} onClick={() => run(d.id, () => api.decide(d.id, "reject"))}>ข้าม</Button>
-              </div>
-            </Card>
-          ))}
-        </section>
+      {/* The deck: the next card peeks out behind the top one. The heading is for screen
+          readers only: the cards already say what this is, and phone height is precious. */}
+      <h1 className="sr-only">ปัดหากิจกรรม เหลือ {deck.length} ใบ</h1>
+      <section aria-label="การ์ดกิจกรรม" className="relative h-[46dvh] max-h-[420px] min-h-[300px]">
+        {next && (
+          <div aria-hidden="true" className="absolute inset-x-4 inset-y-0 translate-y-3 rotate-[4deg] rounded-[36px] opacity-45" style={{ background: artFor(next).bg }} />
+        )}
+        {card && <SwipeCard key={card.id} ref={top} item={card} onDecide={(like) => decide(card, like)} />}
+        {/* Undo sits on the picture's top-right corner, above the card (z-10) */}
+        <button type="button" onClick={undo} disabled={history.length === 0 || busy} aria-label="ย้อนการปัดล่าสุด" title="ย้อนการปัดล่าสุด"
+          className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/45 text-white disabled:hidden">
+          <UndoIcon />
+        </button>
 
-        <section aria-labelledby="week" className="flex flex-col gap-3">
-          <div className="flex items-baseline gap-2 px-1">
-            <h2 id="week" className="flex-1 text-base font-bold">สัปดาห์นี้</h2>
-            <Link href="/calendar" className="text-xs font-bold text-link">ดูปฏิทิน</Link>
+        {!card && events.length > 0 && (
+          <div className="anim-card-in absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[36px] border border-line bg-card p-7 text-center">
+            <p className="text-sm font-semibold tracking-[0.12em] text-primary">— ดูครบแล้ว</p>
+            <p className="text-2xl font-bold">
+              {liked.size > 0 ? `วันนี้คุณสนใจ ${liked.size} กิจกรรม` : filter === "all" ? "ไม่มีการ์ดเหลือแล้ว" : "หมวดนี้ไม่มีการ์ดเหลือ"}
+            </p>
+            <Link href="/applied" className="flex min-h-[48px] items-center rounded-2xl bg-primary px-6 font-semibold text-primary-ink">ดูที่สมัครไว้</Link>
+            {skipped.size > 0 && (
+              <button type="button" onClick={resetSkipped} className="min-h-[44px] rounded-2xl border border-line bg-inner px-5 text-sm">
+                ดูใบที่ข้ามไปอีกครั้ง ({skipped.size})
+              </button>
+            )}
           </div>
-          <Card className="flex flex-col gap-2">
-            {weekDays(week).map((day) => (
-              <div key={day.iso} className="flex items-start gap-3">
-                <span className="w-16 shrink-0 pt-1.5 text-xs font-bold text-muted">
-                  {day.label} {thaiDate(day.iso).split(" ")[0]}
-                </span>
-                <div className="flex flex-1 flex-col gap-1">
-                  {day.items.length === 0 && <span className="py-1.5 text-[13px] text-muted">ว่าง</span>}
-                  {day.items.map((item) => {
-                    const soon = item.kind === "deadline" && daysUntil(item.date) <= 3;
-                    return (
-                      <span
-                        key={`${item.event_id}-${item.kind}`}
-                        className={`rounded-[10px] px-2.5 py-1.5 text-[13px] font-semibold ${soon ? "bg-coral-bg text-coral" : "bg-reason-bg"}`}
-                      >
-                        {item.kind === "deadline" ? `ปิดรับ: ${item.name}` : item.name}
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </Card>
-        </section>
-      </div>
-
-      <section aria-labelledby="timeline" className="flex flex-col gap-3">
-        <h2 id="timeline" className="px-1 text-base font-bold">Scout ทำอะไรไปบ้าง</h2>
-        <Card className="flex flex-col divide-y divide-line p-0">
-          {timeline.length === 0 && <p className="p-4 text-sm text-muted">ยังไม่มีอะไร ลองเพิ่มเว็บที่ติดตามในหน้าตั้งค่า</p>}
-          {timeline.map((a: AgentAction) => {
-            const src = sourceLink(a.source_ref);
-            return (
-              <div key={a.id} className="flex items-start gap-3 px-4 py-3">
-                <span className="w-12 shrink-0 pt-0.5 text-[11px] text-muted">{thaiTime(a.created_at)}</span>
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-[13px] font-semibold">
-                    <span className="text-muted">{ACTION_TH[a.kind] ?? a.kind} · </span>
-                    {a.summary}
-                  </span>
-                  {src && (
-                    <a href={src.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[11px] font-semibold text-link">
-                      <LinkIcon /> {src.label}
-                    </a>
-                  )}
-                  {a.autonomy === "undone" && <span className="text-[11px] text-muted">ย้อนกลับแล้ว</span>}
-                </div>
-                {a.undoable && (
-                  <button
-                    type="button"
-                    disabled={busy === a.id}
-                    onClick={() => run(a.id, () => api.undo(a.id))}
-                    className="min-h-[36px] shrink-0 rounded-full px-3 text-[13px] font-bold text-link"
-                  >
-                    เลิกทำ
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </Card>
+        )}
+        {events.length === 0 && (
+          <div className="absolute inset-0 flex items-center">
+            <Empty>Scout ยังไม่เจอกิจกรรม ลองเพิ่มเว็บที่ติดตามใน<Link href="/settings" className="font-semibold text-link"> ตั้งค่า</Link></Empty>
+          </div>
+        )}
       </section>
+
+      {/* ✕ · Scout's reason · ♥ (buttons for people who can't or don't want to drag) */}
+      {card && (
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => top.current?.fly(false)} aria-label={`ข้าม ${card.event.name}`}
+            className={`${roundButton} border-2 border-coral text-coral`}>
+            <XIcon />
+          </button>
+          <p className="flex min-w-0 flex-1 items-start gap-2 text-sm leading-relaxed text-[#d8d2ca]">
+            <ScoutOrb size={26} />
+            <span className="line-clamp-3">{scoutWhy(card)}</span>
+          </p>
+          <button type="button" onClick={() => top.current?.fly(true)} aria-label={`สนใจ ${card.event.name}`}
+            className={`${roundButton} bg-teal text-black`}>
+            <HeartIcon filled />
+          </button>
+        </div>
+      )}
+
+      {/* Quick questions: open Scout's chat with the question already asked */}
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+        {card && (
+          <Link href={ask(`ทำไมแนะนำ "${card.event.name}"`)}
+            className="flex min-h-[44px] shrink-0 items-center gap-2 rounded-2xl border border-line bg-card px-4 text-sm">
+            <span className="text-primary"><SparklesIcon size={16} /></span>ทำไมแนะนำใบนี้?
+          </Link>
+        )}
+        <Link href={ask("อะไรใกล้ปิดรับบ้าง")} className="flex min-h-[44px] shrink-0 items-center rounded-2xl border border-line bg-card px-4 text-sm">ใกล้ปิดรับ</Link>
+        <Link href={ask("มีกิจกรรมที่ได้ชั่วโมงบ้างไหม")} className="flex min-h-[44px] shrink-0 items-center rounded-2xl border border-line bg-card px-4 text-sm">ได้ชั่วโมงกิจกรรม</Link>
+      </div>
     </div>
   );
 }
