@@ -7,6 +7,7 @@ import LineCard from "@/components/LineCard";
 import { Button, Card, ErrorBox } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { api, getUserId, setUserId } from "@/lib/api";
+import { exitDemo, isDemo } from "@/lib/demo";
 import { supabase } from "@/lib/supabase";
 import type { WatchedUrl } from "@/lib/types";
 
@@ -18,6 +19,7 @@ export default function Settings() {
   const [url, setUrl] = useState("");
   const [pattern, setPattern] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [demo, setDemo] = useState(false);
 
   const refresh = async () => {
     try {
@@ -29,8 +31,9 @@ export default function Settings() {
   };
 
   useEffect(() => {
-    if (supabase) {
-      // Google login: ask the backend which Scout user this login is.
+    setDemo(isDemo());
+    if (supabase || isDemo()) {
+      // Google login (or demo mode): ask the backend which Scout user this login is.
       api.me()
         .then(({ id }) => { setUser(String(id)); refresh(); })
         .catch(() => router.replace("/login"));
@@ -42,6 +45,7 @@ export default function Settings() {
   }, [router]);
 
   const signOut = async () => {
+    exitDemo();
     await supabase?.auth.signOut();
     setUserId(null);
     router.replace("/login");
@@ -87,7 +91,13 @@ export default function Settings() {
       <h1 className="px-1 text-2xl font-bold">ตั้งค่า</h1>
       {error && <ErrorBox message={error} />}
 
-      {supabase ? (
+      {demo ? (
+        <Card className="flex flex-col gap-3">
+          <h2 className="text-base font-bold">บัญชี (โหมดตัวอย่าง)</h2>
+          <p className="text-sm text-muted">ตอนนี้ดูข้อมูลตัวอย่างอยู่ ยังไม่ได้ login</p>
+          <div><Button onClick={signOut}>ออกจากโหมดตัวอย่าง แล้ว login จริง</Button></div>
+        </Card>
+      ) : supabase ? (
         <Card className="flex flex-col gap-3">
           <h2 className="text-base font-bold">บัญชี</h2>
           <p className="text-sm">

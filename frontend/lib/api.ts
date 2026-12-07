@@ -12,6 +12,7 @@ import type {
   AgentAction, Application, Briefing, CalendarItem, EventOut, Lane, LineCode, LineStatus, Report, UserProfile,
   WatchedUrl,
 } from "./types";
+import { demoRequest, isDemo } from "./demo";
 import { accessToken, supabase } from "./supabase";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
@@ -53,6 +54,7 @@ export class ApiError extends Error {
 
 /** Is someone signed in? (Google session, or a test user id when Supabase isn't set up.) */
 export async function isSignedIn(): Promise<boolean> {
+  if (isDemo()) return true; // demo mode: example data, no login (lib/demo.ts)
   return supabase ? (await accessToken()) !== null : getUserId() !== null;
 }
 
@@ -66,6 +68,14 @@ async function authHeaders(): Promise<Record<string, string>> {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (isDemo()) {
+    // Demo mode answers from memory, never from the real backend.
+    try {
+      return (await demoRequest(path, init)) as T;
+    } catch (e) {
+      throw new ApiError((e as { status?: number }).status ?? 500, e instanceof Error ? e.message : String(e));
+    }
+  }
   const auth = await authHeaders();
   let response: Response;
   try {

@@ -6,7 +6,9 @@
 // Login / onboarding pages show only the content, no menu.
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { exitDemo, isDemo } from "@/lib/demo";
 import { Wordmark } from "./Brand";
 import { BoardIcon, CalendarIcon, GearIcon, HomeIcon, SearchIcon, SparklesIcon } from "./Icons";
 
@@ -19,10 +21,15 @@ const NAV = [
   { href: "/calendar", label: "ปฏิทิน", Icon: CalendarIcon },
   { href: "/settings", label: "โปรไฟล์และตั้งค่า", Icon: GearIcon },
 ];
-const BARE_PAGES = ["/login", "/onboarding"];
+const BARE_PAGES = ["/login", "/onboarding", "/demo"];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  // Read after the first render: sessionStorage doesn't exist on the server.
+  const [demo, setDemo] = useState(false);
+  useEffect(() => setDemo(isDemo()), [pathname]);
+  const leaveDemo = () => { exitDemo(); setDemo(false); router.replace("/login"); };
 
   if (BARE_PAGES.includes(pathname)) {
     return <main className="mx-auto min-h-dvh max-w-5xl px-4 py-4">{children}</main>;
@@ -62,6 +69,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <SearchIcon />
         </Link>
       </header>
+
+      {demo && (
+        <div role="status" className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-2 text-sm">
+          <span className="flex-1">โหมดตัวอย่าง: ข้อมูลทั้งหมดเป็นตัวอย่าง กดเล่นได้เลย รีเฟรชแล้วจะเริ่มใหม่</span>
+          <button type="button" onClick={leaveDemo} className="font-semibold text-link">ออก</button>
+        </div>
+      )}
 
       <div className="flex flex-1 gap-6 pt-4">
         {/* Desktop rail */}

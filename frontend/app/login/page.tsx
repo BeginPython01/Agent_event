@@ -157,6 +157,7 @@ export default function Login() {
         {!supabase && (
           <p className="text-center text-[11px] text-muted">โหมดทดลอง: ปุ่มนี้สร้างบัญชีทดสอบ ยังไม่เชื่อม Google จริง</p>
         )}
+        <a href="/demo" className="text-center text-[13px] font-semibold text-link">ขอดูตัวอย่างก่อน (ไม่ต้อง login)</a>
       </div>
     </div>
   );
