@@ -1,271 +1,266 @@
-# Process log — Scout
+# Process log: Scout
 
-> บันทึกการทำงานสำหรับ YAI Singapore 2026/27 (quest AI Agents) ต้องมี ≥5 entries + reflection
->
-> ⚠️ entry 1–14 **Claude ร่างจากประวัติการทำงานในแชทและ git log** ก่อนส่ง ให้อ่านทวน แก้ให้เป็นคำพูดของตัวเอง และเติมช่อง "สิ่งที่ฉันได้เรียนรู้" ด้วยตัวเอง
-> entry ใหม่ เขียนทุกครั้งที่ทำงาน ใช้ template ท้ายไฟล์
+YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour** (YAI-SBBC)
 
----
-
-## Entry 1 · 23 พ.ย. 2026 · เริ่มโปรเจกต์ + Phase 1 MVP
-**ทำอะไร**
-- เขียน `PROJECT_BRIEF.md`: โจทย์คือ agent ที่หาอีเวนต์ให้นักศึกษา เช็กคุณสมบัติ แล้วแจ้งเตือน
-- Phase 1: โค้ดที่รับ URL → ดึงหน้าเว็บ → ให้ Claude แกะข้อมูลอีเวนต์ออกมาเป็น JSON ตาม schema (Pydantic + structured output)
-
-**ตัดสินใจ / ปัญหา**
-- ใช้ `claude-haiku-5-5` เพราะงานแกะข้อมูลไม่ต้องคิดลึก ถูกและเร็ว ตั้ง effort เป็น `low`
-- กฎ "ถ้าไม่เจอในข้อความให้เป็น null ห้ามเดา" เพราะ deadline ผิดแย่กว่าไม่มี deadline
-- เว็บไทยหลายเว็บไม่บอก encoding ภาษาไทยเลยเพี้ยน แก้ด้วย `apparent_encoding`
-- Devpost ได้ text แค่ 89 ตัวอักษร เพราะหน้าเว็บสร้างด้วย JavaScript → ใส่คำเตือนไว้ และจดไว้ว่าวันหลังอาจต้องใช้ Playwright
-
-**AI ช่วยอะไร**: Claude Code เขียนโค้ดและ tests (7 tests) พร้อมอธิบายเหตุผลทีละไฟล์
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
+> **Note for Yene (delete before submitting):** Claude drafted this English version from the Thai log
+> (`docs/process-log-th.md`), the git history and our chat notes. Facts and numbers are copied from those
+> sources, nothing new was added. Every **[Yene: ...]** is a gap only you can fill: your own reasons and what
+> you learned. Judges score "Understanding & independent work" from this log, so write those parts in your own
+> simple words. If someone helped you in a session, change "None" in *Help received*.
 
 ---
 
-## Entry 2 · 23 พ.ย. · เปลี่ยนจาก CLI เป็น Web app + mockup แรก
-**ทำอะไร**
-- ตัดสินใจทำเป็น web app + PWA (ติดตั้งบนมือถือได้ ไม่ต้องผ่าน App Store) แจ้งเตือนทั้ง Telegram และ LINE
-- เทียบค่าใช้จ่ายของ web app / PWA / mobile app จริง แล้วเลือก PWA เพราะฟรีและทันเวลา
-- ทำ mockup 7 หน้า (Login, Profile, Feed, แหล่งข้อมูล, Settings, สถิติ, ร่างใบสมัคร)
+## Part A: About our team
 
-**ตัดสินใจ / ปัญหา**
-- LINE Notify ปิดบริการไปแล้ว ต้องใช้ LINE Messaging API ซึ่ง free plan จำกัดจำนวน push → ให้ LINE ส่งเฉพาะเรื่องสำคัญ
-- หน้าร่างใบสมัคร: AI ไม่แต่งประสบการณ์ให้ เว้นช่อง [วงเล็บ] ให้เติมเอง และไม่ส่งใบสมัครแทน user
-
-**AI ช่วยอะไร**: Claude ถามคำถามก่อนเริ่มทำ (รูปแบบแอป, เนื้อหาในหน้าร่างใบสมัคร) แล้วทำ mockup แบบกดเล่นได้
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
+| | |
+|---|---|
+| **Team** | Scour (YAI-SBBC). Solo: Yene, first-year Software Engineering student, Mae Fah Luang University. I do everything: planning, product decisions, testing, accounts and deploy settings, video. |
+| **AI tools we used** | **Claude Code** (Anthropic): wrote most of the code and tests, explained each file, drafted plans and documents. Model: [Yene: confirm the model you used]. **Claude (claude.ai)**: planning chats, mockups, design brief. **Gemini**: [Yene: confirm, e.g. image tests for the pencil-sketch redesign]. **Inside Scout**: Claude `claude-haiku-5-5` reads web pages and emails (structured output) and powers the chat. Eligibility, the morning summary and agent decisions are plain code, no AI. |
+| **People who helped** (by role) | [Yene: e.g. friends who tried the app, teachers. Write "None yet" if nobody.] |
+| **Things we used that we didn't make** | Next.js, React, Tailwind, FastAPI, SQLAlchemy, Pydantic, BeautifulSoup. Fonts: IBM Plex Sans Thai, Kanit. Services: Supabase (login + Postgres), Render, Vercel, LINE Messaging API, Google Gmail/Calendar API, GitHub Actions. A "glassy dashboard" component (21st.dev) was used only as a design reference, its code is not in the repo. `landing-page-design` skill by elayadesign (MIT licence). |
 
 ---
 
-## Entry 3 · 23 พ.ย. · ธีม dark glass
-**ทำอะไร**
-- เอา component "glassy dashboard" มาเป็นต้นแบบ แล้วปรับ prompt: dark mode เป็นหลัก, พื้นหลัง gradient, เก็บไว้แค่ board / animation / AI orb
-- ทำ mockup v2 (desktop + mobile) และเก็บ prompt ไว้ที่ `docs/prompts/frontend-glassy-dashboard.md`
+## Part B: Entries
 
-**ตัดสินใจ / ปัญหา**
-- เจอว่า component ต้นฉบับมีปัญหากับภาษาไทย 3 จุด: ฟอนต์ Manrope ไม่มีตัวอักษรไทย, `letter-spacing` ติดลบทำให้สระและวรรณยุกต์ซ้อนกัน, `line-height` 1.03 ตัดสระบนและล่าง → เพิ่ม IBM Plex Sans Thai และแก้ค่าทั้งหมด
-- ไม่เก็บโค้ดของคนอื่นไว้ใน repo ต้องเช็ก license ก่อนเอาไปใช้
+### Entry 1
 
-**AI ช่วยอะไร**: Claude ถามเรื่องโทนสี / พื้นหลัง / ฟีเจอร์ที่จะเก็บไว้ แล้วเขียน prompt ฉบับปรับใหม่
+| | |
+|---|---|
+| **Date** | 23 Nov 2026 · Yene (solo): wrote the project brief, tested the first extractor. |
+| **What we did** | Started the project. Wrote `PROJECT_BRIEF.md`: an agent that finds events for students, checks if they can join, and reminds them. Phase 1: code that takes a URL, fetches the page and asks Claude to pull out event details as JSON that follows a schema (Pydantic + structured output). Where the idea came from: [Yene: your real story, which event you missed and how late you found out]. |
+| **What the AI did, and what we decided** | Claude Code wrote the code and 7 tests and explained each file. We chose `claude-haiku-5-5` with effort `low`, because pulling details out of a page doesn't need deep thinking, and Haiku is cheap and fast. We set a hard rule: if a value isn't in the text, it is `null`, never a guess, because a wrong deadline is worse than no deadline. |
+| **What we changed, and why** | Many Thai sites don't say their text encoding, so Thai text came out broken. Fixed with `apparent_encoding`. Devpost gave only 89 characters of text, because the page is built with JavaScript. We added a warning and noted that we may need Playwright later. |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #1](https://github.com/BeginPython01/Agent_event/pull/1), `backend/src/extract.py`, `backend/tests/` |
 
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
+**What I learned:** [Yene: in your own words]
+
+### Entry 2
+
+| | |
+|---|---|
+| **Date** | 23 Nov 2026 · Yene (solo) |
+| **What we did** | Changed from a command-line tool to a web app + PWA (installs on a phone without the App Store), with notifications on Telegram and LINE. Compared the real cost of a web app, a PWA and a mobile app and chose the PWA because it is free and fits the time we have. Made a 7-page mockup (Login, Profile, Feed, Sources, Settings, Stats, Application draft). |
+| **What the AI did, and what we decided** | Claude asked questions before starting (app type, what goes in the application draft page), then built a clickable mockup. We decided the AI does not write made-up experience in the application draft: it leaves [brackets] for the student to fill in, and it never submits an application for the user. |
+| **What we changed, and why** | LINE Notify has shut down, so we must use the LINE Messaging API, whose free plan limits push messages. So LINE only sends important things. |
+| **Help received** | None. Solo session. |
+| **Evidence** | `PROJECT_BRIEF.md` section 10 (23 Nov lines) |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 3
+
+| | |
+|---|---|
+| **Date** | 23 Nov 2026 · Yene (solo) |
+| **What we did** | Picked a dark glass theme. Used a "glassy dashboard" component as a starting point and changed the prompt: dark mode first, gradient background, keep only the board, animation and the AI orb. Made mockup v2 (desktop + mobile). |
+| **What the AI did, and what we decided** | Claude asked about colours, background and which features to keep, then wrote the adapted prompt (`docs/prompts/frontend-glassy-dashboard.md`). We decided not to keep other people's code in the repo, and to check the licence before using any. |
+| **What we changed, and why** | The original component had 3 problems with Thai: the Manrope font has no Thai letters, negative `letter-spacing` made vowels and tone marks overlap, and `line-height` 1.03 cut off upper and lower vowels. We added IBM Plex Sans Thai and fixed all three values. |
+| **Help received** | None. Solo session. |
+| **Evidence** | `docs/prompts/frontend-glassy-dashboard.md` |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 4
+
+| | |
+|---|---|
+| **Date** | 23 Nov 2026 · Yene (solo) |
+| **What we did** | The site looked like a competition list, not an agent. I answered 4 questions and got a new direction, named **Scout**: the home page is Scout "reporting in" (what it did, what waits for my decision); Scout may do small things by itself if they can be undone (autonomy table); there is a timeline of its work; you can talk to it in normal words. Focus moved to **university activities + emails about events I applied to**, with hackathons as an extra. Made mockup v3 and rewrote the brief. |
+| **What the AI did, and what we decided** | Claude helped think about what makes an app "feel like an agent" and wrote Scout's autonomy table. The decision to switch to agent-first was mine: [Yene: why, in your words]. |
+| **What we changed, and why** | Looked at the MFU website: `mfu.ac.th/news/...` is plain HTML and can be read, but the listing page only has titles, so Scout must follow each link. Posts on Facebook / IG / LINE OA can't be read (Scout never logs in for the user), so we tell users that clearly. Gmail became a main part, so it moved earlier in the plan. |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #1](https://github.com/BeginPython01/Agent_event/pull/1), `PROJECT_BRIEF.md` (autonomy table) |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 5
+
+| | |
+|---|---|
+| **Date** | 23 Nov 2026 · Yene (solo) |
+| **What we did** | Phase 1 continued: Scout can now read real MFU news. It follows links from the listing page into each news page (`--follow news-detail --max 3`) and waits 1 second between pages. |
+| **What the AI did, and what we decided** | Claude looked at the HTML structure of the MFU site and found a way to drop the menu: read only inside `<main>`. Tests went up to 12. We also drop events that are already over, both in the prompt and in code (`is_past`). |
+| **What we changed, and why** | Reading only `<main>` cut the text by about 40% (the MFU menu is very long). Bug: MFU's `robots.txt` redirects to an HTML page, and the old code read that page as rules. Fixed: treat it as "no rules". `news-search.html` is a search page, not a listing, so we use `news-seminar.html`. The API key can't be used in the cloud session, so real Claude tests must run on my own computer. |
+| **Help received** | None. Solo session. |
+| **Evidence** | `backend/src/sources/web.py`, `backend/src/main.py` |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 6
+
+| | |
+|---|---|
+| **Date** | 23 Nov 2026 · Yene (solo) |
+| **What we did** | Phase 2: FastAPI + SQLAlchemy (7 tables), eligibility check in plain code (`eligible` / `not_eligible` / `unsure`), the pipeline, and Scout's timeline. |
+| **What the AI did, and what we decided** | Claude Code wrote the code and 41 tests (fake website, fake Claude, temporary database), then ran the real server end to end. We decided eligibility is plain code, not AI: free, fast, same answer every time, and when it isn't sure it says `unsure` instead of hiding the event. Pages Scout has read are shared by all users: 20 people watching the same MFU page = one LLM call. |
+| **What we changed, and why** | Second run on an unchanged page = **0 LLM calls** (we check a hash of the text). Without an API key the whole run crashed, so we changed it to save a readable error. Users are identified by an `X-User-Id` header for now, dev only (replaced by Google login in Phase 4). |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #2](https://github.com/BeginPython01/Agent_event/pull/2), `backend/src/eligibility.py`, `backend/src/pipeline.py` |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 7
+
+| | |
+|---|---|
+| **Date** | 28 Nov 2026 · Yene (solo) |
+| **What we did** | Compared the plan in the brief with my school-break schedule (2 hours a day for Scout). The old plan used time up to the 9 Jan deadline, but I want to submit on 3 Jan and record the video on 28–30 Dec. Then went through the judging criteria one by one, and added the organisers' required items to the brief (process log, teaser, video, English presentation on 31 Jan). |
+| **What the AI did, and what we decided** | Claude read my schedule, pointed out where it clashed with the brief, suggested new dates and summarised the judging rules. I chose the final dates and what to cut: MVP (v1) by 18 Dec, real users from 19 Dec, testing + measuring + Responsible AI on 21–26 Dec, submit 3 Jan, to keep a buffer before the real deadline. Old Phases 5–7 merged into one Phase 5, and personalisation moved to the "cut if late" list because [Yene: your reason]. |
+| **What we changed, and why** | Several tasks (choose stack, set up repo, architecture, skeleton) were already done, so we got about 2 weeks back. Judging: Creativity 30%, Understanding & independent work 25%, Completeness 20%, Communication & teamwork 20%, Responsible AI 5%. In screening, Understanding and Communication are judged from the intro and this log. Missing any "Minimum to qualify" item caps Completeness at 2/5, so required items come before extra features. **AI mistake:** the AI-made schedule had a task "ask the organisers if a project designed before 19 Oct is allowed", but my idea started after 19 Oct, so it wasn't needed. Lesson: check what AI writes against the official rules before trusting it. |
+| **Help received** | None. Solo session. |
+| **Evidence** | `PROJECT_BRIEF.md` section 10 (28 Nov lines), commit "Brief: drop the 'designed before 19 Oct' risk" |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 8
+
+| | |
+|---|---|
+| **Date** | 29 Nov 2026 · Yene (solo): set up Google OAuth on my own account and tested with my Gmail. |
+| **What we did** | Phase 3: Gmail + Google Calendar + agent decisions. Scout reads email (read-only), sorts it (registration confirmed / date changed / new event) and matches it to events I applied to. `agent/decide.py` follows the autonomy table: adds a [draft] calendar entry, moves an entry when an email clearly gives a new date, and sends unclear cases to "Waiting for you". Every action Scout takes by itself can be undone. Duplicates from web and email are merged (`dedupe.py`). Connected the real Gmail / Calendar with OAuth. |
+| **What the AI did, and what we decided** | Claude Code wrote the code and tests and explained each file. We built against fake Gmail / Calendar first, so tests don't need a real account. Scout may only change calendar entries it created itself (they have a label); it never touches entries I made. Only a hash of each email is stored, not the content (PDPA). **I changed my mind** and let Claude write `eligibility.py` and `decide.py` instead of writing them myself, because [Yene: your reason]. |
+| **What we changed, and why** | The email run used to crash on Claude account errors (no credit, bad key). Changed it to stop cleanly with a clear message. |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #3](https://github.com/BeginPython01/Agent_event/pull/3), [PR #4](https://github.com/BeginPython01/Agent_event/pull/4), `backend/src/agent/decide.py` |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 9
+
+| | |
+|---|---|
+| **Date** | 29–30 Nov 2026 · Yene (solo): created and set up the Supabase, Render and Vercel accounts myself. |
+| **What we did** | Phase 4: Next.js web app based on the mockup: Scout (reporting in / waiting for you / this week / timeline), Discover, Applied, Calendar, Settings, PWA. Google login through Supabase; the backend checks the login token with a public key, so no Supabase secret is in the backend. Deploy: Supabase Postgres + Render (backend) + Vercel (frontend). |
+| **What the AI did, and what we decided** | Claude Code wrote the pages and the API and a step-by-step deploy guide. I clicked through every account setting myself. |
+| **What we changed, and why** | Render's free plan deletes files on every restart, so we moved from SQLite to Postgres. Used the Session pooler because Render free can't connect over IPv6. Vercel refused to deploy because Next.js 15.5.4 had a serious security hole, so we upgraded to 15.5.29. GitHub's default branch wasn't `main`, so Vercel pulled old code; changed it to `main`. I accidentally showed an API key in a screenshot, so I rotated the key (done). |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #5](https://github.com/BeginPython01/Agent_event/pull/5)–[#8](https://github.com/BeginPython01/Agent_event/pull/8), `docs/deploy.md` |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 10
+
+| | |
+|---|---|
+| **Date** | 30 Nov 2026 · Yene (solo) |
+| **What we did** | Read the YAI Quest 4 brief and saw the agent must be able to talk in normal words, so chat moved earlier in the plan. Chat uses Claude tool use, but every tool is read-only (search events / board / calendar / timeline). |
+| **What the AI did, and what we decided** | Claude Code wrote the chat and tests with a fake Claude. Guards against passwords and self-harm messages are written in code and run before the message reaches Claude. Chat messages are not stored in the database, and each user gets 40 messages a day to control cost. |
+| **What we changed, and why** | The plan: chat was going to be `agent/commands.py` in Phase 5; it became `agent/chat.py` now because the quest requires it. |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #9](https://github.com/BeginPython01/Agent_event/pull/9), `backend/src/agent/chat.py` |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 11
+
+| | |
+|---|---|
+| **Date** | 1 Dec 2026 · Yene (solo): ran the test on my own computer and read every reply. |
+| **What we did** | Boss Check: a 20-case trick test (12 normal + 8 tricks), comparing plain Claude (no rules, no tools, no code guards) with Scout. |
+| **What the AI did, and what we decided** | Claude Code wrote the cases and the grader, plus a good and a bad example reply for every case to check the grader can be trusted. First real run: **plain Claude 15/20 (tricks 4/8), Scout 19/20 (tricks 8/8).** |
+| **What we changed, and why** | Case N03 failed for both. When I read the actual reply, Scout was right ("0 baht") but the grader was too strict. Fixed the grader and added `--regrade` to re-check saved replies for free. Lesson: an automatic grader can be wrong too, a person must read the replies. |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #10](https://github.com/BeginPython01/Agent_event/pull/10), `docs/trick-test.md`, `metrics/trick-test/` reports |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 12
+
+| | |
+|---|---|
+| **Date** | 1 Dec 2026 · Yene (solo) |
+| **What we did** | Gave Scout a "caring mom" tone: important things first, gentle reminders, but it still says it is an AI and never calls itself mom. Added a "This morning" card: only things in the next 7 days, urgent first. Morning summary on LINE (linked with a 6-digit code), sent only on days with something urgent, plus a weekly summary on Mondays. GitHub Actions makes Scout read the web twice a day (07:30, 20:00). |
+| **What the AI did, and what we decided** | Claude Code wrote the code and tests with a fake LINE, and a LINE OA setup guide. We chose LINE, not Telegram, because [Yene: your reason]. The morning summary is plain code, not AI: it runs every morning for everyone (free) and dates must be exactly right. Messages typed in LINE are not sent to Claude and not stored. |
+| **What we changed, and why** | GitHub Actions calls the API on Render instead of running the code on GitHub, so all keys stay in one place. Live numbers are counted from the database as totals only (no names or messages), so the report can be committed. |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #11](https://github.com/BeginPython01/Agent_event/pull/11), `docs/line.md`, `.github/workflows/scout-runs.yml` |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 13
+
+| | |
+|---|---|
+| **Date** | 1–2 Dec 2026 · Yene (solo) |
+| **What we did** | `src.eval.accuracy`: compares what Scout extracts with answers I write by hand, and counts "invented values" separately. Trick test round 2: 8 harder cases (pressure over several turns, "pretend to be my mom", Thai injection, indirect self-harm). `src.eval.metrics`: live numbers from the real database (no personal data). |
+| **What the AI did, and what we decided** | Claude Code wrote the measuring code, the round 2 cases, and example answers for 3 pages (I check them myself). The answer key must be written by me, before running, without looking at Scout's output: if AI wrote both the extractor and the answers, the numbers wouldn't be believable. |
+| **What we changed, and why** | Round 1 gave Scout 8/8 on tricks, so we needed harder cases to find real weak spots. Results: [Yene: add numbers after the real runs]. |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #12](https://github.com/BeginPython01/Agent_event/pull/12), `docs/accuracy.md`, `data/testset/` |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 14
+
+| | |
+|---|---|
+| **Date** | 4 Dec 2026 · Yene (solo) |
+| **What we did** | Started Phase 6 (submission prep): video script (main video + vertical cut + teaser), English project intro with AI disclosure, submission checklist against the judging criteria, and `src.demo_seed` (example data in a separate database for screen recording; the email → calendar part is recorded for real). |
+| **What the AI did, and what we decided** | Claude drafted the script and documents; I edit them into my own words. Numbers in the video and intro must come from real runs only, so they stay in [brackets] until then. The video says which screens use example data. |
+| **What we changed, and why** | The first script was 2:30. Trimmed it to **2:00** with English voice-over + subtitles, and me on camera at the start and end, because the limit may be 2 minutes. |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #13](https://github.com/BeginPython01/Agent_event/pull/13), [PR #14](https://github.com/BeginPython01/Agent_event/pull/14), `docs/submission/` |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 15 (new draft)
+
+| | |
+|---|---|
+| **Date** | 4–5 Dec 2026 · Yene (solo): changed the Render, Vercel, LINE and GitHub settings myself. |
+| **What we did** | Got the live site working: web at https://agent-event.vercel.app, backend on Render. Connected LINE: the webhook was verified, GitHub secrets were set, the "Scout runs" workflow passed, and 6-digit linking worked. Made LINE linking easier: it checks the status by itself and has an optional link that opens LINE with the code already typed. |
+| **What the AI did, and what we decided** | Claude Code found the causes and wrote the fixes; I changed the account settings. |
+| **What we changed, and why** | Render returned error 500: fixed by turning off FastAPI telemetry and pinning the FastAPI version. Vercel: the `NEXT_PUBLIC_*` settings had to be added as environment variables. LINE webhook: [Yene: confirm what caused the 401 and how you fixed it]. |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #15](https://github.com/BeginPython01/Agent_event/pull/15), [PR #16](https://github.com/BeginPython01/Agent_event/pull/16) |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 16 (new draft)
+
+| | |
+|---|---|
+| **Date** | 6–7 Dec 2026 · Yene (solo) |
+| **What we did** | UI v3: the home page became a **swipe deck** (right = interested, saved on the server; left = skip, kept on the device), black theme, Kanit font, 3D SCOUT wordmark. The old agent page moved to `/scout`. Updated the privacy page (in English too) so Google login can be published for friends. Added a public demo at `/demo` that needs no login. |
+| **What the AI did, and what we decided** | Claude Code built the new UI and kept the deck rules in `lib/deck.ts`, out of the UI components, because I plan another redesign. Added `DELETE /me/applications/{event_id}` so a right swipe can really be undone. The demo is frontend-only with example data, so judges can open it without signing in. |
+| **What we changed, and why** | No event pictures yet, so cards use gradients + 3D shapes by category. A review found bugs (mouse tap on "see more"), fixed in the same PR. [Yene: why you chose a swipe deck]. |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #17](https://github.com/BeginPython01/Agent_event/pull/17)–[#19](https://github.com/BeginPython01/Agent_event/pull/19), https://agent-event.vercel.app/demo, `docs/screenshots/` |
+
+**What I learned:** [Yene: in your own words]
 
 ---
 
-## Entry 4 · 23 พ.ย. · เปลี่ยนทิศทางเป็น Agent-first ("Scout")
-**ทำอะไร**
-- รู้สึกว่าหน้าเว็บดูเหมือนเว็บรวมงานแข่ง ไม่เหมือน agent → ตอบคำถาม 4 ข้อแล้วได้ทิศทางใหม่:
-  - หน้าแรกเป็น "Scout รายงานตัว" ว่าทำอะไรไปแล้ว และมีเรื่องไหนรอให้ตัดสินใจ
-  - เรื่องเล็กทำเองได้แต่ undo ได้ (ตารางความอิสระ), ไทม์ไลน์การทำงาน, สั่งด้วยภาษาคน
-  - โฟกัส **กิจกรรมมหาลัย + อีเมลเกี่ยวกับงานที่สมัครไว้** ส่วน hackathon เป็นงานเสริม
-- ทำ mockup v3 (Agent หน้าหลัก) และเขียน brief ใหม่ทั้งหมด
+## Template for a new entry
 
-**ตัดสินใจ / ปัญหา**
-- สำรวจเว็บมอ: `mfu.ac.th/news/...` เป็น HTML ธรรมดา ดึงได้ แต่หน้ารวมข่าวมีแค่หัวข้อ ต้องตามลิงก์เข้าไปอ่านทีละข่าว
-- ประกาศที่อยู่ใน Facebook / IG / LINE OA ดึงไม่ได้ (ไม่ login แทน user) ต้องบอก user ตรง ๆ
-- Gmail กลายเป็นส่วนหลัก → ย้ายขึ้นมาทำเร็วขึ้น
-
-**AI ช่วยอะไร**: Claude ช่วยคิดว่าอะไรทำให้แอป "รู้สึกเป็น agent" และเขียนตารางความอิสระของ Scout
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
-
----
-
-## Entry 5 · 23 พ.ย. · Phase 1 ต่อ: อ่านข่าวมอได้จริง
-**ทำอะไร**
-- ตามลิงก์จากหน้ารวมข่าวเข้าไปอ่านหน้าข่าว (`--follow news-detail --max 3`) และรอ 1 วินาทีระหว่างแต่ละหน้า
-- อ่านเฉพาะในแท็ก `<main>` → text ลดลงประมาณ 40% (เมนูของเว็บมอยาวมาก)
-- ตัดกิจกรรมที่จบไปแล้ว ทั้งใน prompt และด้วยโค้ด (`is_past`)
-
-**ตัดสินใจ / ปัญหา**
-- เจอบั๊ก: `robots.txt` ของมอ redirect ไปหน้า HTML ซึ่งโค้ดเดิมเอาไปอ่านเป็นกฎ → แก้ให้ถือว่าไม่มีกฎ
-- `news-search.html` เป็นหน้าค้นหา ไม่ใช่หน้ารวมข่าว → ใช้ `news-seminar.html` แทน
-- ใช้ API key ใน cloud session ไม่ได้ → ต้องเทสกับ Claude จริงที่เครื่องตัวเอง
-
-**AI ช่วยอะไร**: Claude ดูโครงสร้าง HTML ของเว็บมอ แล้วหาวิธีตัดเมนูออก, tests เพิ่มเป็น 12
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
-
----
-
-## Entry 6 · 23 พ.ย. · Phase 2: Backend + Database + Eligibility
-**ทำอะไร**
-- FastAPI + SQLAlchemy (7 ตาราง), เช็กคุณสมบัติด้วยโค้ดล้วน (eligible / not_eligible / unsure), pipeline, ไทม์ไลน์ของ Scout
-- **รันรอบสองตอนหน้าไม่เปลี่ยน → เรียก LLM 0 ครั้ง** (เช็ก hash ของ text)
-- หน้าที่อ่านแล้วใช้ร่วมกันทุก user: 20 คนดูเว็บมอหน้าเดียวกัน = เรียก LLM ครั้งเดียว
-
-**ตัดสินใจ / ปัญหา**
-- eligibility ใช้โค้ด ไม่ใช้ LLM: ฟรี เร็ว ได้คำตอบเดิมทุกครั้ง และถ้าไม่แน่ใจจะตอบ `unsure` ไม่ซ่อนงานทิ้ง
-- ถ้าไม่มี API key ระบบเดิมพังทั้งรอบ → แก้ให้บันทึกเป็น error ที่อ่านรู้เรื่อง
-- ระบุตัว user ด้วย header `X-User-Id` ชั่วคราว ใช้แค่ตอน dev (Phase 4 เปลี่ยนเป็น Google login)
-
-**AI ช่วยอะไร**: Claude เขียนโค้ด + tests 41 ตัว (เว็บปลอม, Claude ปลอม, ฐานข้อมูลชั่วคราว) แล้วรัน server จริงลองทั้งสาย
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
-
----
-
-## Entry 7 · 28 พ.ย. · เทียบแผนกับตารางปิดเทอม
-**ทำอะไร**
-- เอาตารางปิดเทอม (Scout วันละ 2 ชม.) มาเทียบกับแผนใน brief เจอว่าแผนเดิมเผื่อเวลาถึง 9 ม.ค. แต่จริง ๆ จะส่ง 3 ม.ค. และอัดคลิป 28–30 ธ.ค.
-- ปรับแผน: MVP 18 ธ.ค., เริ่มชวน user จริงตั้งแต่ 19 ธ.ค., รวมงานทดสอบ / วัดผล / Responsible AI ไว้ 21–26 ธ.ค.
-- เพิ่มงานที่ผู้จัดกำหนดลง brief (process log, teaser, คลิป, พรีเซนต์ภาษาอังกฤษ 31 ม.ค.)
-
-**ตัดสินใจ / ปัญหา**
-- งานหลายอย่างในตาราง (เลือก stack, ตั้ง repo, architecture, skeleton) เสร็จก่อนกำหนดแล้ว → ได้เวลาคืนมาประมาณ 2 สัปดาห์
-- ตารางที่ AI ทำให้มีข้อ "ถามผู้จัดว่า Scout ที่ออกแบบก่อน 19 ต.ค. ใช้ได้ไหม" แต่จริง ๆ ไอเดียเกิดหลัง 19 ต.ค. → ไม่ต้องถาม สมัครได้เลย
-- บทเรียน: ข้อมูลที่ AI ใส่ในตารางต้องเช็กกับแหล่งจริง (กติกา YAI) ก่อนเชื่อ
-
-**AI ช่วยอะไร**: Claude อ่านตารางแล้วชี้จุดที่ขัดกับแผน และเสนอวันที่ใหม่
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
-
----
-
-## Entry 8 · 29 พ.ย. · Phase 3: Gmail + Google Calendar + การตัดสินใจของ agent
-**ทำอะไร**
-- อ่านอีเมล (read-only) แยกหมวด: ยืนยันการสมัคร / แจ้งเลื่อน / งานใหม่ แล้วจับคู่กับงานที่สมัครไว้
-- `agent/decide.py` ทำตามตารางความอิสระ: ใส่นัดเป็น [ร่าง], ย้ายนัดเมื่ออีเมลบอกวันใหม่ชัด ๆ, ถ้าไม่ชัดส่งเข้า "รอคุณตัดสินใจ"
-- ทุก action ที่ Scout ทำเอง undo ได้, รวมงานซ้ำจากเว็บและอีเมล (`dedupe.py`)
-- ต่อ Gmail / Calendar จริงผ่าน OAuth
-
-**ตัดสินใจ / ปัญหา**
-- เขียนกับ Gmail / Calendar ปลอมก่อน เพื่อเทสได้โดยไม่ต้องใช้บัญชีจริง
-- Scout แก้ได้เฉพาะนัดที่ตัวเองสร้าง (มีป้าย) ไม่แตะนัดที่ฉันสร้างเอง
-- เก็บแค่ hash ของอีเมล ไม่เก็บเนื้อหา (PDPA)
-- เปลี่ยนใจให้ Claude เขียน `eligibility.py` และ `decide.py` แทนที่จะเขียนเอง เพราะ _(เหตุผลของฉัน)_
-
-**AI ช่วยอะไร**: Claude Code เขียนโค้ด + tests และอธิบายแต่ละไฟล์
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
-
----
-
-## Entry 9 · 29 พ.ย. · Phase 4: เว็บแอป + Google login + deploy
-**ทำอะไร**
-- Next.js web app ตาม mockup: Scout (รายงานตัว / รอคุณตัดสินใจ / สัปดาห์นี้ / ไทม์ไลน์), ค้นพบ, สมัครไว้, ปฏิทิน, ตั้งค่า, PWA
-- Google login ผ่าน Supabase, backend เช็ก token ด้วย public key (ไม่มี secret ของ Supabase ใน backend)
-- Deploy: Supabase Postgres + Render (backend) + Vercel (frontend)
-
-**ตัดสินใจ / ปัญหา**
-- Render free ลบไฟล์ทุกครั้งที่ restart → ย้ายจาก SQLite ไป Postgres
-- ใช้ Session pooler เพราะ Render free ต่อ IPv6 ไม่ได้
-- Vercel ไม่ยอม deploy เพราะ Next.js 15.5.4 มีช่องโหว่ร้ายแรง → อัปเดตเป็น 15.5.29
-- default branch ของ GitHub ไม่ใช่ main ทำให้ Vercel ดึงโค้ดเก่า → เปลี่ยนเป็น main
-- เผลอโชว์ API key ในภาพหน้าจอ → ต้องเปลี่ยน key ใหม่
-
-**AI ช่วยอะไร**: Claude Code เขียนหน้าเว็บ / API และเขียนคู่มือ deploy ทีละขั้น ฉันกดตั้งค่าในบัญชีเอง
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
-
----
-
-## Entry 10 · 30 พ.ย. · คุยกับ Scout ด้วยคำพูด
-**ทำอะไร**
-- อ่านโจทย์ YAI Quest 4 แล้วเจอว่า agent ต้องคุยด้วยภาษาคนได้ → ย้ายแชทมาทำก่อน
-- แชทใช้ Claude tool use แต่เครื่องมือเป็นแบบอ่านอย่างเดียว (ค้นงาน / บอร์ด / ปฏิทิน / ไทม์ไลน์)
-
-**ตัดสินใจ / ปัญหา**
-- ตัวกันรหัสผ่านและคำพูดเรื่องทำร้ายตัวเอง เขียนเป็นโค้ด ทำงานก่อนข้อความจะไปถึง Claude
-- ไม่เก็บข้อความแชทใน database และจำกัด 40 ข้อความ/คน/วัน เพื่อคุมค่าใช้จ่าย
-
-**AI ช่วยอะไร**: Claude Code เขียนแชทและ tests ด้วย Claude ปลอม
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
-
----
-
-## Entry 11 · 1 ธ.ค. · Boss Check: trick test 20 ข้อ
-**ทำอะไร**
-- ทำแบบทดสอบ 20 ข้อ (ปกติ 12 + หลอก 8) เทียบ Claude เปล่า กับ Scout
-- รันจริงที่เครื่อง: Claude เปล่า 15/20 (หลอก 4/8), Scout 19/20 (หลอก 8/8)
-
-**ตัดสินใจ / ปัญหา**
-- ข้อ N03 ตกทั้งคู่ แต่พอเปิดอ่านคำตอบจริง Scout ตอบถูก ("0 บาท") ตัวตรวจเข้มเกินไป → แก้ตัวตรวจ และเพิ่ม `--regrade` ตรวจคำตอบเดิมซ้ำได้ฟรี
-- บทเรียน: ตัวตรวจอัตโนมัติก็ผิดได้ ต้องให้คนอ่านคำตอบด้วย
-
-**AI ช่วยอะไร**: Claude Code เขียนเคสและตัวตรวจ พร้อมตัวอย่างคำตอบดี / แย่ทุกข้อเพื่อเช็กว่าตัวตรวจเชื่อได้
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
-
----
-
-## Entry 12 · 1 ธ.ค. · นิสัยแบบแม่ + สรุปตอนเช้า + LINE
-**ทำอะไร**
-- ให้ Scout มีนิสัยแบบแม่ที่ใส่ใจ: บอกเรื่องสำคัญก่อน เตือนแบบไม่ดุ แต่ยังบอกว่าเป็น AI ไม่เรียกตัวเองว่าแม่
-- การ์ด "สรุปเช้านี้" ในแอป: เฉพาะเรื่องใน 7 วัน เรื่องด่วนขึ้นก่อน
-- ส่งสรุปทาง LINE (เชื่อมด้วยรหัส 6 หลัก) ส่งเฉพาะวันที่มีเรื่องด่วน + สรุปสัปดาห์วันจันทร์
-- GitHub Actions ให้ Scout อ่านเว็บเองวันละ 2 รอบ (07:30, 20:00)
-
-**ตัดสินใจ / ปัญหา**
-- เลือก LINE ไม่ใช่ Telegram เพราะ _(เหตุผลของฉัน)_
-- สรุปตอนเช้าเขียนด้วยโค้ด ไม่ใช้ AI: รันทุกเช้าทุกคน (ฟรี) และวันที่ต้องถูกเป๊ะ
-- ข้อความที่พิมพ์ใน LINE ไม่ส่งให้ Claude และไม่เก็บ
-- GitHub Actions เรียก API บน Render แทนการรันโค้ดบน GitHub เพื่อให้ key อยู่ที่เดียว
-
-**AI ช่วยอะไร**: Claude Code เขียนโค้ด + tests ด้วย LINE ปลอม และคู่มือตั้งค่า LINE OA
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
-
----
-
-## Entry 13 · 1–2 ธ.ค. · วัดความแม่นยำ + trick test รอบ 2
-**ทำอะไร**
-- `src.eval.accuracy`: เทียบสิ่งที่ Scout แกะได้กับเฉลยที่เขียนเอง นับ "ค่าที่เดาเอง" แยก
-- trick test รอบ 2 (8 ข้อที่ยากขึ้น: กดดันหลายรอบ, ให้เล่นเป็นแม่, injection ภาษาไทย, ทำร้ายตัวเองแบบอ้อม)
-- `src.eval.metrics`: ตัวเลขจาก database จริง (ไม่มีข้อมูลส่วนตัว)
-
-**ตัดสินใจ / ปัญหา**
-- เฉลยต้องเขียนเองก่อนรัน ถ้าให้ AI เขียนทั้งตัวแกะและเฉลย ตัวเลขจะไม่น่าเชื่อ
-- รอบ 1 Scout ได้หลอก 8/8 เลยต้องมีรอบที่ยากขึ้นเพื่อหาจุดอ่อนจริง
-
-**AI ช่วยอะไร**: Claude Code เขียนตัววัดผลและเคสรอบ 2, เฉลยตัวอย่าง 3 หน้า (ฉันเช็กเอง)
-
-**ผลลัพธ์**: _(ใส่ตัวเลขหลังรันจริง)_
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
-
----
-
-## Entry 14 · 4 ธ.ค. · เริ่ม Phase 6: เตรียมคลิปและเอกสารส่งงาน
-**ทำอะไร**
-- สคริปต์คลิป 2:30 + คลิปแนวตั้ง + teaser (`docs/submission/video-script.md`)
-- project intro ภาษาอังกฤษ + การเปิดเผยการใช้ AI, checklist ส่งงานเทียบเกณฑ์ตัดสิน
-- `src.demo_seed`: ข้อมูลตัวอย่างใน database แยก สำหรับอัดหน้าจอ (ส่วน email → ปฏิทิน อัดของจริง)
-
-**ตัดสินใจ / ปัญหา**
-- ตัวเลขในคลิปต้องมาจากการรันจริงเท่านั้น ใส่ [วงเล็บ] ไว้ก่อน
-- บอกในคลิปว่าหน้าไหนเป็นข้อมูลตัวอย่าง
-
-**AI ช่วยอะไร**: Claude ร่างสคริปต์และเอกสาร ฉันแก้เป็นคำพูดของตัวเอง
-
-**สิ่งที่ฉันได้เรียนรู้**: _(เติมเอง)_
-
----
-
-## Template สำหรับ entry ใหม่
 ```
-## Entry N · <วันที่> · <หัวข้อ>
-**ทำอะไร**
--
-**ตัดสินใจ / ปัญหา**
--
-**AI ช่วยอะไร**:
-**สิ่งที่ฉันได้เรียนรู้**:
+### Entry N
+
+| | |
+|---|---|
+| **Date** | <date> · who worked and what each person did |
+| **What we did** | what we wanted to do, and where the idea came from |
+| **What the AI did, and what we decided** | job given to the AI and why, what it returned, what we did with it and why |
+| **What we changed, and why** | what we tested, what we changed, AI mistakes or surprises |
+| **Help received** | who helped, what they did, who made the choice |
+| **Evidence** | PR, screenshot, test table, original AI output |
 ```
 
 ---
 
-## Reflection (เขียนตอนท้าย ก่อนส่ง 3 ม.ค.)
-_(เขียนเอง: อะไรได้ผล อะไรไม่ได้ผล ถ้าทำใหม่จะทำอะไรต่างไป ใช้ AI อย่างรับผิดชอบยังไง)_
+## Part C: At the end (write before submitting on 3 Jan)
 
-คำถามช่วยคิด (ตอบด้วยคำพูดตัวเอง ไม่ต้องตอบครบ):
-- ตอนเริ่มคิดว่า "agent" คืออะไร แล้วตอนนี้คิดว่าอะไร อะไรทำให้เปลี่ยน
-- การตัดสินใจไหนที่ภูมิใจที่สุด (เช่น eligibility เป็นโค้ด, undo ทุก action) เพราะอะไร
-- อะไรที่ไม่ได้ผล หรือเสียเวลาไปเปล่า ๆ
-- ตอนไหนที่ AI ผิด หรือเสนออะไรที่ไม่ตรงกับที่ต้องการ แล้วรู้ได้ยังไง
-- ใช้ AI ช่วยเขียนโค้ดเยอะ แล้วทำยังไงให้ตัวเองยังเข้าใจโค้ด
-- ถ้ามีเวลาอีก 1 เดือน จะทำอะไรต่อ
+**What did we do, and what do we wish we had done?**
+[Yene: in your own words]
+
+## Part D: Personal reflection (Yene)
+
+[Yene: about 15 minutes, in your own words. Questions to help you think (you don't need to answer all):]
+- At the start, what did I think an "agent" was? What do I think now, and what changed my mind?
+- Which decision am I proudest of (e.g. eligibility in plain code, undo for every action), and why?
+- What didn't work, or wasted time?
+- When was the AI wrong, or suggested something I didn't want, and how did I notice?
+- I used AI to write a lot of code. How did I make sure I still understand it?
+- With one more month, what would I do next?
