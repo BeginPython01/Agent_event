@@ -27,7 +27,7 @@ sys.path.insert(0, str(HERE))
 
 import content  # noqa: E402  (needs the path above)
 
-FORMATTER = HtmlFormatter(nowrap=True, style="github-dark")
+FORMATTER = HtmlFormatter(nowrap=True, style="default")
 
 
 def code_lines(path: Path) -> list[str]:
