@@ -15,6 +15,7 @@ import NeedsLogin from "@/components/NeedsLogin";
 import SwipeMode from "@/components/SwipeMode";
 import { EventArt, ScoutLogo, type ArtKey } from "@/components/art";
 import { EventPicture } from "@/components/art/EventPicture";
+import { Avatar, useGoogleName } from "@/components/Avatar";
 import { burstFrom, useToast } from "@/components/Feedback";
 import { ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -30,6 +31,7 @@ export default function Home() {
   const { data, error, needsLogin, reload } = useLoad(() => Promise.all([api.events(), api.watched()]));
   const [tab, setTab] = useState<TabId>("open");
   const [query, setQuery] = useState("");
+  const me = useGoogleName(); // name + photo for the profile button (top right)
   const [skipped, setSkipped] = useState<Set<number>>(new Set());
   const [history, setHistory] = useState<{ id: number; like: boolean }[]>([]); // this visit's swipes, for undo
   const [swipeTotal, setSwipeTotal] = useState<number | null>(null); // null = swipe mode closed
@@ -98,12 +100,16 @@ export default function Home() {
   return (
     <div className="px-[18px] py-5">
       <div className="flex items-center gap-2.5">
-        <label className="flex h-12 flex-1 items-center gap-2.5 rounded-[14px] bg-card px-3.5">
+        <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] bg-card px-3.5">
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="#A9AEBF" strokeWidth="2" fill="none" /><path d="M12 12l4 4" stroke="#A9AEBF" strokeWidth="2" strokeLinecap="round" /></svg>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหา event, โครงการ..."
             aria-label="ค้นหา event" className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-dim" />
         </label>
-        <Link href="/scout" aria-label="คุยกับ Scout" className="anim-bob block h-[50px] w-[46px]"><ScoutLogo face="smile" className="h-full w-full" /></Link>
+        <Link href="/scout" aria-label="คุยกับ Scout" className="anim-bob block h-[50px] w-[46px] shrink-0"><ScoutLogo face="smile" className="h-full w-full" /></Link>
+        {/* Profile is one tap away from Home (before: Scout tab -> gear -> Settings -> edit) */}
+        <Link href="/profile" aria-label="โปรไฟล์ของฉัน" className="shrink-0 rounded-full ring-2 ring-line transition-transform active:scale-90">
+          <Avatar name={me.name} src={me.avatar} size={44} />
+        </Link>
       </div>
 
       {deck.length > 0 && (

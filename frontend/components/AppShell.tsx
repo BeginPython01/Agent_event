@@ -21,7 +21,7 @@ const NAV = [
   { href: "/calendar", label: "Calendar", icon: <><rect x="3" y="5" width="16" height="14" rx="3" /><path d="M3 9h16M7 3v4M15 3v4" /></> },
 ];
 const BARE_PAGES = ["/login", "/onboarding", "/demo", "/privacy"];
-const NO_BAR = ["/events/", "/settings"];
+const NO_BAR = ["/events/", "/settings", "/profile"];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
