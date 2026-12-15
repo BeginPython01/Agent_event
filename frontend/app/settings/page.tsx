@@ -144,10 +144,10 @@ export default function Settings() {
               <h2 className="text-base font-bold">โปรไฟล์</h2>
               <p className="text-xs text-muted">อายุ ระดับชั้น สาขา ความสนใจ ใช้เช็คว่าสมัครกิจกรรมไหนได้</p>
             </div>
-            <Link href="/onboarding" className="min-h-[40px] rounded-full border border-line px-4 py-2 text-sm font-bold">แก้ไข</Link>
+            <Link href="/profile" className="min-h-[40px] rounded-full border border-line px-4 py-2 text-sm font-bold">ดู / แก้ไข</Link>
           </Card>
 
-          <LineCard />
+          <div id="line" className="scroll-mt-4"><LineCard /></div>
 
           <Card className="flex scroll-mt-4 flex-col gap-3">
             <h2 id="sites" className="scroll-mt-4 text-base font-bold">เว็บที่ให้ Scout ติดตาม</h2>

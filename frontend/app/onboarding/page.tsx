@@ -55,7 +55,9 @@ export default function Onboarding() {
     const birth = p.birth_year && p.birth_year > 2400 ? p.birth_year - 543 : p.birth_year;
     try {
       await api.saveProfile({ ...p, birth_year: birth });
-      router.push("/");
+      // Opened from the Profile page: go back there to see the change. New user: go Home.
+      const fromProfile = new URLSearchParams(window.location.search).get("from") === "profile";
+      router.push(fromProfile ? "/profile" : "/");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
