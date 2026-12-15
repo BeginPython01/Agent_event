@@ -1,26 +1,24 @@
 "use client";
-// One event as a big v3 picture card you can drag left (skip) or right (interested).
+// One event as a big picture card you can drag left (skip) or right (interested).
 //
 // How the drag works, in plain steps:
 // 1. pointer down  -> remember where the finger started
 // 2. pointer move  -> dx = how far it moved sideways; the card follows and tilts by dx.
 //                     Once it really moves (> 5 px) we call setPointerCapture, so the events
 //                     keep coming to this card even if the finger leaves it.
-//                     Why not capture right away on pointer down? A captured mouse click is
-//                     sent to the card instead of the link under it, so "ดูเพิ่ม" would do
-//                     nothing on a computer. Capturing only when dragging keeps taps working.
+//                     (Capturing only when dragging keeps taps on "ดูเพิ่ม" working with a mouse.)
 // 3. pointer up    -> past THRESHOLD? fly off and tell the parent. Not far enough? spring back.
 // Pointer events cover mouse, touch and pen with one set of handlers.
 
 import Link from "next/link";
 import { useImperativeHandle, useRef, useState } from "react";
-import { EligibilityChip } from "./ui";
-import { artFor, kicker, whenWhere } from "@/lib/eventView";
+import { EventArt, ScoutLogo } from "./art";
+import { artFor, categoryLabel, facts, scamWarning, subline } from "@/lib/eventView";
 import type { EventOut } from "@/lib/types";
 
 const THRESHOLD = 100; // px of sideways drag that counts as a decision
-const FLY = 560; // px the card travels when it leaves the screen
-const FLY_MS = 260;
+const FLY = 520; // px the card travels when it leaves the screen
+const FLY_MS = 330;
 
 /** What the parent can ask the card to do (the ✕ / ♥ buttons under the card use this). */
 export interface SwipeHandle {
@@ -36,7 +34,8 @@ export default function SwipeCard({ item, onDecide, ref }: {
   const [dragging, setDragging] = useState(false);
   const startX = useRef(0);
   const moved = useRef(false); // a drag must not also count as a tap on "ดูเพิ่ม"
-  const art = artFor(item);
+  const scam = scamWarning(item);
+  const free = item.event.fee_amount === 0;
 
   const fly = (like: boolean) => {
     setDragging(false);
@@ -70,8 +69,9 @@ export default function SwipeCard({ item, onDecide, ref }: {
   };
 
   // Stamps fade in as you drag: 0 at rest, fully visible at the threshold.
-  const likeOpacity = Math.min(1, Math.max(0, dx / THRESHOLD));
-  const skipOpacity = Math.min(1, Math.max(0, -dx / THRESHOLD));
+  const likeOpacity = Math.min(1, Math.max(0, dx / 110));
+  const skipOpacity = Math.min(1, Math.max(0, -dx / 110));
+  const gone = Math.abs(dx) >= FLY;
 
   return (
     <div
@@ -80,36 +80,47 @@ export default function SwipeCard({ item, onDecide, ref }: {
       onPointerUp={up}
       onPointerCancel={up}
       onPointerLeave={(e) => { if (!e.currentTarget.hasPointerCapture(e.pointerId)) up(); }}
-      className="anim-card-in absolute inset-0 cursor-grab touch-pan-y select-none overflow-hidden rounded-[36px] active:cursor-grabbing"
+      className="absolute inset-0 flex cursor-grab touch-pan-y select-none flex-col overflow-hidden rounded-[26px] bg-card shadow-[0_18px_40px_rgb(0_0_0/35%)] active:cursor-grabbing"
       style={{
-        background: art.bg,
-        transform: `translateX(${dx}px) rotate(${dx / 16}deg)`,
+        transform: `translateX(${dx}px) rotate(${dx / (gone ? 18 : 16)}deg)`,
+        opacity: gone ? 0 : 1,
         // No transition while the finger is down (card sticks to it); smooth when let go.
-        transition: dragging ? "none" : `transform ${FLY_MS}ms cubic-bezier(0.22,1,0.36,1)`,
+        transition: dragging ? "none" : `transform ${FLY_MS}ms cubic-bezier(.2,.8,.2,1), opacity ${FLY_MS}ms`,
       }}
     >
-      {/* 3D-looking shapes floating in the picture */}
-      <span aria-hidden="true" className="anim-drift absolute left-[12%] top-[14%] h-32 w-32 rounded-full shadow-[0_30px_50px_rgb(0_0_0/45%)]" style={{ background: art.sphere }} />
-      <span aria-hidden="true" className="anim-drift absolute right-[9%] top-[38%] h-24 w-24 rotate-[18deg] rounded-[28px] shadow-[0_24px_40px_rgb(0_0_0/40%)] [animation-delay:-2s]" style={{ background: art.cube }} />
-      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-b from-transparent to-black/90" />
+      <div className="relative min-h-0 flex-1">
+        <EventArt art={artFor(item)} className="absolute inset-0" />
+        <span className="absolute left-3.5 top-3.5 rounded-full bg-[rgb(21_23_31/55%)] px-3 py-1 text-xs font-bold text-white">{categoryLabel(item)}</span>
+        {free && !scam && <span className="absolute right-3.5 top-3.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#2A49B8]">Free</span>}
+        {scam && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[rgb(20_10_10/72%)] p-6 text-center text-white">
+            <ScoutLogo face="alarm" className="h-[86px] w-20" />
+            <b className="text-lg">Scout ว่าน่าสงสัย</b>
+            <span className="text-sm text-[#FFD0C6]">{scam}</span>
+          </div>
+        )}
+        <span aria-hidden="true" style={{ opacity: likeOpacity }}
+          className="absolute left-5 top-10 -rotate-[14deg] rounded-xl border-[3px] border-teal px-3.5 py-1 text-[22px] font-bold text-teal">สนใจ</span>
+        <span aria-hidden="true" style={{ opacity: skipOpacity }}
+          className="absolute right-5 top-10 rotate-[14deg] rounded-xl border-[3px] border-coral px-3.5 py-1 text-[22px] font-bold text-coral">ข้าม</span>
+      </div>
 
-      <div className="absolute left-4 top-4"><EligibilityChip status={item.eligibility.status} /></div>
-
-      <span aria-hidden="true" style={{ opacity: likeOpacity }}
-        className="absolute left-5 top-20 -rotate-12 rounded-xl border-[3px] border-teal px-3.5 py-1 text-2xl font-bold text-teal">สนใจ</span>
-      <span aria-hidden="true" style={{ opacity: skipOpacity }}
-        className="absolute right-5 top-20 rotate-12 rounded-xl border-[3px] border-coral px-3.5 py-1 text-2xl font-bold text-coral">ข้าม</span>
-
-      <div className="absolute inset-x-6 bottom-6">
-        <p className="text-sm font-semibold tracking-[0.12em] text-primary">— {kicker(item)}</p>
-        <h2 className="mt-1 line-clamp-2 text-3xl font-bold leading-tight text-balance">{item.event.name}</h2>
-        <div className="mt-2 flex items-center justify-between gap-3 text-sm text-[#d8d2ca]">
-          <span className="min-w-0 truncate">{whenWhere(item)}</span>
+      <div className="flex flex-col gap-2 px-[18px] pb-[18px] pt-4">
+        <h2 className="line-clamp-2 text-2xl font-semibold leading-tight">{item.event.name}</h2>
+        <p className="flex items-center justify-between gap-3 text-sm text-muted">
+          <span className="min-w-0 truncate">{subline(item)}</span>
           <Link href={`/events/${item.id}`} draggable={false}
             onClick={(e) => { if (moved.current) e.preventDefault(); }}
-            className="shrink-0 py-2 font-semibold text-primary">
+            className="shrink-0 font-semibold text-link">
             ดูเพิ่ม →
           </Link>
+        </p>
+        <div className="grid grid-cols-3 gap-2">
+          {facts(item).map((f) => (
+            <div key={f.label} className="rounded-xl bg-inner px-2.5 py-1.5 text-[11px] text-muted">
+              {f.label}<b className="block truncate text-sm text-ink">{f.value}</b>
+            </div>
+          ))}
         </div>
       </div>
     </div>

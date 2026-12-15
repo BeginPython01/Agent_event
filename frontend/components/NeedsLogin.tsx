@@ -6,5 +6,5 @@ import { useEffect } from "react";
 export default function NeedsLogin() {
   const router = useRouter();
   useEffect(() => router.replace("/login"), [router]);
-  return <p className="text-muted">กำลังไปหน้าเข้าสู่ระบบ…</p>;
+  return <p className="p-5 text-muted">กำลังไปหน้าเข้าสู่ระบบ…</p>;
 }

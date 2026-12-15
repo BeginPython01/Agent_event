@@ -1,57 +1,68 @@
 "use client";
-// Home (UI v3): swipe through events Scout found for you.
-// Top to bottom: Scout's one-line report (tap -> /scout) -> category circles -> the card deck
-// -> ✕ / Scout's reason / ♥ -> quick questions for Scout.
+// Home ("Clean" design): a LIST of events, with an optional swipe mode.
+// Top to bottom: search + Scout -> blue "N event ใหม่" banner (opens swipe mode)
+// -> websites Scout watches -> tabs (open / new / closing soon) -> event list.
 //
-// Where each swipe goes:
-// - right (♥) = "interested": saved on the server (PUT /me/applications), shows up in สมัครไว้
+// Where each swipe goes (same as before the redesign):
+// - right (♥) = "interested": saved on the server (PUT /me/applications), shows up in Saved
 // - left (✕)  = skip: kept in this browser only (localStorage), nothing sent to the server
 // Undo takes back the last swipe of this visit, including the server save.
-// The deck rules (filters, what's left to swipe, skip storage) live in lib/deck.ts.
+// The rules (what each tab shows, what's in the deck) live in lib/deck.ts.
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import NeedsLogin from "@/components/NeedsLogin";
-import SwipeCard, { type SwipeHandle } from "@/components/SwipeCard";
-import { ScoutOrb } from "@/components/Brand";
-import { HeartIcon, SparklesIcon, UndoIcon, XIcon } from "@/components/Icons";
-import { Empty, ErrorBox } from "@/components/ui";
+import SwipeMode from "@/components/SwipeMode";
+import { EventArt, ScoutLogo, type ArtKey } from "@/components/art";
+import { burstFrom, useToast } from "@/components/Feedback";
+import { ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
-import { FILTERS, buildDeck, findFilter, loadSkipped, saveSkipped } from "@/lib/deck";
-import { artFor, scoutWhy } from "@/lib/eventView";
+import { LIST_TABS, buildDeck, canSave, listRows, loadSkipped, saveSkipped, siteTiles, type TabId } from "@/lib/deck";
+import { artFor, rowChip, subline } from "@/lib/eventView";
 import type { EventOut } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
 
+const SITE_ART: ArtKey[] = ["hack", "work", "camp", "data", "talk"]; // just to give each tile a picture
+const CHIP_TONE = { warn: "bg-brick-bg text-brick", hot: "bg-coral-bg text-[#FFA597]", plain: "bg-inner text-[#C9CCD8]" };
+
 export default function Home() {
-  const { data, error, needsLogin } = useLoad(() => Promise.all([api.events(), api.report(), api.decisions()]));
-  const [filter, setFilter] = useState("all");
+  const { data, error, needsLogin, reload } = useLoad(() => Promise.all([api.events(), api.watched()]));
+  const [tab, setTab] = useState<TabId>("open");
+  const [query, setQuery] = useState("");
   const [skipped, setSkipped] = useState<Set<number>>(new Set());
   const [history, setHistory] = useState<{ id: number; like: boolean }[]>([]); // this visit's swipes, for undo
-  const [busy, setBusy] = useState(false);
+  const [swipeTotal, setSwipeTotal] = useState<number | null>(null); // null = swipe mode closed
   const [actionError, setActionError] = useState<string | null>(null);
-  const top = useRef<SwipeHandle>(null);
+  const [toast, showToast] = useToast();
 
   useEffect(() => setSkipped(loadSkipped()), []); // localStorage exists only in the browser
 
   if (needsLogin) return <NeedsLogin />;
-  if (error) return <ErrorBox message={error} />;
-  if (!data) return <p className="text-muted">กำลังโหลด…</p>;
-  const [events, report, decisions] = data;
+  if (error) return <div className="p-5"><ErrorBox message={error} /></div>;
+  if (!data) return <p className="p-5 text-muted">กำลังโหลด…</p>;
+  const [events, watched] = data;
 
   const decided = new Set(history.map((h) => h.id));
-  const liked = new Set(history.filter((h) => h.like).map((h) => h.id));
-  const deck = buildDeck(events, findFilter(filter), skipped, decided);
-  const [card, next] = deck;
+  const liked = history.filter((h) => h.like).length;
+  const deck = buildDeck(events, skipped, decided);
+  const rows = listRows(events, tab, query, skipped);
+  const tabIndex = LIST_TABS.findIndex((t) => t.id === tab);
 
-  const decide = async (item: EventOut, like: boolean) => {
-    setHistory((h) => [...h, { id: item.id, like }]);
+  const decide = async (item: EventOut, like: boolean, button: Element | null) => {
     setActionError(null);
+    if (like && !canSave(item)) {
+      // Scout won't save a suspicious event, even on a right swipe. It counts as a skip.
+      showToast("Scout ไม่เก็บอันนี้ให้ เพราะน่าสงสัย");
+      like = false;
+    }
+    setHistory((h) => [...h, { id: item.id, like }]);
     if (!like) {
       const s = new Set(skipped).add(item.id);
       setSkipped(s);
       saveSkipped(s);
       return;
     }
+    burstFrom(button);
     try {
       await api.setLane(item.id, "interested");
     } catch (e) {
@@ -62,9 +73,7 @@ export default function Home() {
 
   const undo = async () => {
     const last = history[history.length - 1];
-    if (!last || busy) return;
-    setBusy(true);
-    setActionError(null);
+    if (!last) return;
     try {
       if (last.like) await api.removeFromBoard(last.id);
       else {
@@ -76,114 +85,106 @@ export default function Home() {
       setHistory((h) => h.slice(0, -1));
     } catch (e) {
       setActionError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
     }
   };
 
-  const resetSkipped = () => {
-    setSkipped(new Set());
-    saveSkipped(new Set());
-    setHistory((h) => h.filter((x) => x.like));
+  const closeSwipe = () => {
+    setSwipeTotal(null);
+    // Saved events now have a lane on the server: refresh, then forget this visit's swipes.
+    reload().then(() => setHistory([]));
   };
 
-  const ask = (q: string) => `/scout?ask=${encodeURIComponent(q)}`;
-  const roundButton = "flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition-transform duration-300 active:scale-[0.98] disabled:opacity-40";
-
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-4">
-      {/* Scout's report in one line: the agent-first page is one tap away */}
-      <Link href="/scout" className="flex items-center gap-3 rounded-2xl border border-line bg-card px-3 py-2.5 transition-colors duration-300 hover:bg-inner">
-        <ScoutOrb size={30} />
-        <span className="min-w-0 flex-1 truncate text-sm text-[#d8d2ca]">
-          Scout อ่าน {report.pages_read} หน้า · {report.emails_read} อีเมล
-          {decisions.length > 0 && <strong className="font-semibold text-ochre"> · รอคุณ {decisions.length} เรื่อง</strong>}
-        </span>
-        <span aria-hidden="true" className="text-primary">→</span>
-      </Link>
-
-      {/* Category circles */}
-      <div role="group" aria-label="หมวดกิจกรรม" className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-        {FILTERS.map((f) => {
-          const on = f.id === filter;
-          return (
-            <button key={f.id} type="button" aria-pressed={on} onClick={() => setFilter(f.id)}
-              className={`flex w-[60px] shrink-0 flex-col items-center gap-1 text-xs ${on ? "text-white" : "text-muted"}`}>
-              <span className={`block h-14 w-14 rounded-full border-2 p-[3px] ${on ? "border-[#f5d06a]" : "border-[#e79a7a]/70"}`}>
-                <span className="block h-full w-full rounded-full" style={{ background: f.color }} />
-              </span>
-              {f.label}
-            </button>
-          );
-        })}
+    <div className="px-[18px] py-5">
+      <div className="flex items-center gap-2.5">
+        <label className="flex h-12 flex-1 items-center gap-2.5 rounded-[14px] bg-card px-3.5">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="#A9AEBF" strokeWidth="2" fill="none" /><path d="M12 12l4 4" stroke="#A9AEBF" strokeWidth="2" strokeLinecap="round" /></svg>
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหา event, โครงการ..."
+            aria-label="ค้นหา event" className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-dim" />
+        </label>
+        <Link href="/scout" aria-label="คุยกับ Scout" className="anim-bob block h-[50px] w-[46px]"><ScoutLogo face="smile" className="h-full w-full" /></Link>
       </div>
 
-      {actionError && <ErrorBox message={actionError} />}
-
-      {/* The deck: the next card peeks out behind the top one. The heading is for screen
-          readers only: the cards already say what this is, and phone height is precious. */}
-      <h1 className="sr-only">ปัดหากิจกรรม เหลือ {deck.length} ใบ</h1>
-      <section aria-label="การ์ดกิจกรรม" className="relative h-[46dvh] max-h-[420px] min-h-[300px]">
-        {next && (
-          <div aria-hidden="true" className="absolute inset-x-4 inset-y-0 translate-y-3 rotate-[4deg] rounded-[36px] opacity-45" style={{ background: artFor(next).bg }} />
-        )}
-        {card && <SwipeCard key={card.id} ref={top} item={card} onDecide={(like) => decide(card, like)} />}
-        {/* Undo sits on the picture's top-right corner, above the card (z-10) */}
-        <button type="button" onClick={undo} disabled={history.length === 0 || busy} aria-label="ย้อนการปัดล่าสุด" title="ย้อนการปัดล่าสุด"
-          className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/45 text-white disabled:hidden">
-          <UndoIcon />
+      {deck.length > 0 && (
+        <button type="button" onClick={() => setSwipeTotal(deck.length)}
+          className="relative mt-3.5 flex w-full items-center gap-3.5 overflow-hidden rounded-[18px] bg-primary px-4 py-3.5 text-start text-white transition-transform active:scale-[0.98]">
+          <span aria-hidden="true" className="anim-shine absolute inset-0 bg-[linear-gradient(110deg,transparent_30%,rgb(255_255_255/25%)_50%,transparent_70%)]" />
+          {/* 3 small cards fanning out = "a stack of cards to swipe" */}
+          <span aria-hidden="true" className="relative h-12 w-16 shrink-0">
+            {deck.slice(0, 3).map((e, i) => (
+              <span key={e.id} className="anim-fan absolute top-1 h-11 w-[34px] overflow-hidden rounded-lg border-2 border-white"
+                style={{ left: i * 14, "--r": `${(i - 1) * 14}deg`, animationDelay: `${i * 0.15}s` } as React.CSSProperties}>
+                <EventArt art={artFor(e)} className="h-full w-full" />
+              </span>
+            ))}
+          </span>
+          <span className="relative">
+            <b className="block text-[17px]">{deck.length} event ใหม่</b>
+            <em className="text-[13px] not-italic opacity-90">ปัดเลือกเร็วๆ แบบการ์ด</em>
+          </span>
+          <span className="relative ms-auto shrink-0 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#2A49B8]">ปัดเลย</span>
         </button>
-
-        {!card && events.length > 0 && (
-          <div className="anim-card-in absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[36px] border border-line bg-card p-7 text-center">
-            <p className="text-sm font-semibold tracking-[0.12em] text-primary">— ดูครบแล้ว</p>
-            <p className="text-2xl font-bold">
-              {liked.size > 0 ? `วันนี้คุณสนใจ ${liked.size} กิจกรรม` : filter === "all" ? "ไม่มีการ์ดเหลือแล้ว" : "หมวดนี้ไม่มีการ์ดเหลือ"}
-            </p>
-            <Link href="/applied" className="flex min-h-[48px] items-center rounded-2xl bg-primary px-6 font-semibold text-primary-ink">ดูที่สมัครไว้</Link>
-            {skipped.size > 0 && (
-              <button type="button" onClick={resetSkipped} className="min-h-[44px] rounded-2xl border border-line bg-inner px-5 text-sm">
-                ดูใบที่ข้ามไปอีกครั้ง ({skipped.size})
-              </button>
-            )}
-          </div>
-        )}
-        {events.length === 0 && (
-          <div className="absolute inset-0 flex items-center">
-            <Empty>Scout ยังไม่เจอกิจกรรม ลองเพิ่มเว็บที่ติดตามใน<Link href="/settings" className="font-semibold text-link"> ตั้งค่า</Link></Empty>
-          </div>
-        )}
-      </section>
-
-      {/* ✕ · Scout's reason · ♥ (buttons for people who can't or don't want to drag) */}
-      {card && (
-        <div className="flex items-center gap-3">
-          <button type="button" onClick={() => top.current?.fly(false)} aria-label={`ข้าม ${card.event.name}`}
-            className={`${roundButton} border-2 border-coral text-coral`}>
-            <XIcon />
-          </button>
-          <p className="flex min-w-0 flex-1 items-start gap-2 text-sm leading-relaxed text-[#d8d2ca]">
-            <ScoutOrb size={26} />
-            <span className="line-clamp-3">{scoutWhy(card)}</span>
-          </p>
-          <button type="button" onClick={() => top.current?.fly(true)} aria-label={`สนใจ ${card.event.name}`}
-            className={`${roundButton} bg-teal text-black`}>
-            <HeartIcon filled />
-          </button>
-        </div>
       )}
 
-      {/* Quick questions: open Scout's chat with the question already asked */}
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
-        {card && (
-          <Link href={ask(`ทำไมแนะนำ "${card.event.name}"`)}
-            className="flex min-h-[44px] shrink-0 items-center gap-2 rounded-2xl border border-line bg-card px-4 text-sm">
-            <span className="text-primary"><SparklesIcon size={16} /></span>ทำไมแนะนำใบนี้?
-          </Link>
-        )}
-        <Link href={ask("อะไรใกล้ปิดรับบ้าง")} className="flex min-h-[44px] shrink-0 items-center rounded-2xl border border-line bg-card px-4 text-sm">ใกล้ปิดรับ</Link>
-        <Link href={ask("มีกิจกรรมที่ได้ชั่วโมงบ้างไหม")} className="flex min-h-[44px] shrink-0 items-center rounded-2xl border border-line bg-card px-4 text-sm">ได้ชั่วโมงกิจกรรม</Link>
+      <h2 className="mb-2 mt-[18px] flex items-baseline justify-between text-[15px] font-semibold">
+        เว็บที่ติดตาม <Link href="/settings#sites" className="text-[13px] font-medium text-link">+ เพิ่มเว็บ</Link>
+      </h2>
+      <div className="no-scrollbar -mx-[18px] flex gap-2 overflow-x-auto px-[18px]">
+        {siteTiles(watched, events).map((s, i) => (
+          <div key={s.key} className="w-[116px] shrink-0 overflow-hidden rounded-[14px] bg-card">
+            <EventArt art={SITE_ART[i % SITE_ART.length]} className="h-[46px]" />
+            <div className="px-2.5 pb-2 pt-1.5 text-[13px] font-semibold">
+              <span className="block truncate">{s.name}</span>
+              <small className="block text-xs font-normal text-muted">{s.count} เปิดรับ</small>
+            </div>
+          </div>
+        ))}
+        {watched.length === 0 && <p className="text-sm text-muted">ยังไม่มีเว็บ กด “+ เพิ่มเว็บ” ให้ Scout เฝ้าให้</p>}
       </div>
+
+      {/* Tabs. The blue line under the active tab slides (each tab is 1/3 wide). */}
+      <div role="tablist" aria-label="กรอง event" className="relative mt-4 grid grid-cols-3 border-b border-line">
+        {LIST_TABS.map((t) => (
+          <button key={t.id} type="button" role="tab" aria-selected={t.id === tab} onClick={() => setTab(t.id)}
+            className={`pb-2.5 text-sm transition-colors ${t.id === tab ? "font-semibold text-ink" : "text-muted"}`}>
+            {t.label}
+          </button>
+        ))}
+        <span aria-hidden="true" className="absolute -bottom-px left-0 h-0.5 w-1/3 bg-primary transition-transform duration-[350ms] ease-[cubic-bezier(.3,1.3,.5,1)]"
+          style={{ transform: `translateX(${tabIndex * 100}%)` }} />
+      </div>
+
+      {actionError && <div className="mt-3"><ErrorBox message={actionError} /></div>}
+
+      {/* key = tab + search: the list plays its "rise" animation again when it changes */}
+      <div key={`${tab}-${query}`} className="mt-3 flex flex-col gap-2.5">
+        {rows.map((e, i) => {
+          const chip = rowChip(e);
+          return (
+            <Link key={e.id} href={`/events/${e.id}`} style={{ animationDelay: `${i * 0.06}s` }}
+              className="anim-rise flex items-center gap-3 rounded-[18px] bg-card p-2 transition-transform active:scale-[0.97]">
+              <EventArt art={artFor(e)} className="h-16 w-16 shrink-0 rounded-[14px]" />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <strong className="truncate text-[15px] font-semibold">{e.event.name}</strong>
+                <small className="truncate text-xs text-muted">{subline(e)}{e.lane ? " · เก็บไว้แล้ว" : ""}</small>
+              </span>
+              <span className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${CHIP_TONE[chip.tone]}`}>{chip.text}</span>
+            </Link>
+          );
+        })}
+        {rows.length === 0 && (
+          <p className="py-8 text-center text-sm text-muted">
+            {query ? "ไม่เจอ event ที่ค้นหา" : events.length === 0 ? "Scout ยังไม่เจอ event ลองเพิ่มเว็บที่ติดตามดูนะ" : "ไม่มี event ในแท็บนี้"}
+          </p>
+        )}
+      </div>
+      <p className="mb-1 mt-3.5 text-center text-xs text-dim">Scout เป็น AI อาจอ่านผิดได้ เช็กกับเว็บผู้จัดก่อนสมัคร</p>
+
+      {swipeTotal !== null && (
+        <SwipeMode deck={deck} total={swipeTotal} liked={liked} canUndo={history.length > 0}
+          onDecide={decide} onUndo={undo} onClose={closeSwipe} />
+      )}
+      {toast}
     </div>
   );
 }

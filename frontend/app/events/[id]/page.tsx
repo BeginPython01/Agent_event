@@ -1,47 +1,50 @@
 "use client";
-// Event detail (UI v3): full picture on top, big title, peach main button, 4 facts in a row.
-// There is no "one event" API yet, so we load the user's feed and pick the event by id
-// (the feed is small, and it already has eligibility worked out for this user).
+// Event detail ("Clean" design): big picture on top, a sheet slides over it with the
+// category chip, title, 3 facts, Scout's reason (with the mascot), and the buttons.
+// Suspicious events show only Scout's warning, no "apply" button.
+// There is no "one event" API yet, so we load the user's feed and pick the event by id.
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useRef, useState } from "react";
 import NeedsLogin from "@/components/NeedsLogin";
-import { ScoutOrb } from "@/components/Brand";
-import { BackIcon, HeartIcon, LinkIcon, SparklesIcon } from "@/components/Icons";
-import { Empty, ErrorBox } from "@/components/ui";
+import { EventArt, ScoutLogo } from "@/components/art";
+import { burstFrom } from "@/components/Feedback";
+import { EligibilityChip, ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
-import { artFor, deadlineDays, kicker, scoutWhy } from "@/lib/eventView";
-import { CATEGORY_TH, thaiDate } from "@/lib/format";
+import { artFor, categoryLabel, colorFor, facts, scamWarning, scoutWhy, subline } from "@/lib/eventView";
 import { useLoad } from "@/lib/useLoad";
-
-const ELIGIBILITY_TH = { eligible: "สมัครได้", unsure: "ไม่แน่ใจ", not_eligible: "สมัครไม่ได้" };
-const ELIGIBILITY_COLOR = { eligible: "text-teal", unsure: "text-ochre", not_eligible: "text-coral" };
 
 export default function EventDetail() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const { data, error, needsLogin, reload } = useLoad(api.events);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const saveButton = useRef<HTMLButtonElement>(null);
 
   if (needsLogin) return <NeedsLogin />;
-  if (error) return <ErrorBox message={error} />;
-  if (!data) return <p className="text-muted">กำลังโหลด…</p>;
+  if (error) return <div className="p-5"><ErrorBox message={error} /></div>;
+  if (!data) return <p className="p-5 text-muted">กำลังโหลด…</p>;
 
   const item = data.find((e) => e.id === Number(id));
-  if (!item) return <Empty>ไม่เจอกิจกรรมนี้ อาจถูกลบไปแล้ว <Link href="/" className="font-semibold text-link">กลับหน้าแรก</Link></Empty>;
+  if (!item) return <p className="p-5 text-muted">ไม่เจอ event นี้ อาจถูกลบไปแล้ว <Link href="/" className="font-semibold text-link">กลับหน้า Home</Link></p>;
 
   const ev = item.event;
-  const art = artFor(item);
-  const left = deadlineDays(item);
+  const scam = scamWarning(item);
   const onBoard = item.lane !== null;
+  // Back = the page you came from; opened from a shared link (no history) = Home.
+  const back = () => (window.history.length > 1 ? router.back() : router.push("/"));
 
-  const toggleBoard = async () => {
+  const toggleSave = async () => {
     setBusy(true);
     setActionError(null);
     try {
       if (onBoard) await api.removeFromBoard(item.id);
-      else await api.setLane(item.id, "interested");
+      else {
+        await api.setLane(item.id, "interested");
+        burstFrom(saveButton.current);
+      }
       await reload();
     } catch (e) {
       setActionError(e instanceof Error ? e.message : String(e));
@@ -50,83 +53,67 @@ export default function EventDetail() {
     }
   };
 
-  // Facts row. A value the page didn't give stays "ไม่ระบุ": we never fill in a guess.
-  const facts = [
-    { label: "สิทธิ์", value: ELIGIBILITY_TH[item.eligibility.status], tone: ELIGIBILITY_COLOR[item.eligibility.status] },
-    { label: "วันงาน", value: thaiDate(ev.event_start), tone: "" },
-    { label: "ปิดรับ", value: ev.registration_deadline ? thaiDate(ev.registration_deadline) : "ไม่ระบุ", tone: left !== null && left <= 3 ? "text-coral" : "" },
-    {
-      label: ev.activity_hours ? "ชั่วโมง" : "ค่าสมัคร",
-      value: ev.activity_hours ? `${ev.activity_hours} ชม.` : ev.fee_amount === 0 ? "ฟรี" : ev.fee_amount ? `${ev.fee_amount} ${ev.fee_currency ?? ""}` : "ไม่ระบุ",
-      tone: "",
-    },
-  ];
-  const pill = "flex min-h-[50px] shrink-0 items-center gap-2 rounded-[18px] px-5 font-semibold transition-transform duration-300 active:scale-[0.98] disabled:opacity-50";
+  const btn = "flex h-[50px] items-center justify-center rounded-[14px] px-5 font-semibold transition-transform active:scale-[0.96] disabled:opacity-50";
 
   return (
-    <article className="mx-auto flex max-w-md flex-col">
-      {/* Picture with the back / board buttons on top of it */}
-      <div className="relative -mx-4 -mt-4 h-[46dvh] max-h-[440px] min-h-[300px] overflow-hidden md:mx-0 md:rounded-[36px]" style={{ background: art.bg }}>
-        <span aria-hidden="true" className="anim-drift absolute left-[12%] top-[22%] h-40 w-40 rounded-full shadow-[0_40px_60px_rgb(0_0_0/50%)]" style={{ background: art.sphere }} />
-        <span aria-hidden="true" className="anim-drift absolute right-[9%] top-[40%] h-28 w-28 rotate-[18deg] rounded-[32px] shadow-[0_30px_50px_rgb(0_0_0/45%)] [animation-delay:-3s]" style={{ background: art.cube }} />
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-b from-transparent to-black" />
-        <Link href="/" aria-label="กลับไปหน้าปัด" className="absolute left-3 top-3 flex h-12 w-12 items-center justify-center rounded-2xl text-white">
-          <BackIcon />
-        </Link>
-        <button type="button" onClick={toggleBoard} disabled={busy} aria-pressed={onBoard}
-          aria-label={onBoard ? "เอาออกจากที่สนใจ" : "เก็บไว้ในที่สนใจ"}
-          className={`absolute right-3 top-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[rgb(40_32_24/60%)] ${onBoard ? "text-teal" : "text-white"}`}>
-          <HeartIcon filled={onBoard} />
+    <article className="flex flex-col">
+      <div className="relative h-[300px] shrink-0">
+        <EventArt art={artFor(item)} className="absolute inset-0" />
+        <button type="button" onClick={back} aria-label="กลับ"
+          className="absolute left-4 top-[18px] flex h-11 w-11 items-center justify-center rounded-full bg-[rgb(21_23_31/60%)] text-white backdrop-blur-md">
+          <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
         </button>
       </div>
 
-      <div className="relative -mt-24 flex flex-col gap-4">
-        <div>
-          <p className="text-sm font-semibold tracking-[0.12em] text-primary">— {kicker(item)}</p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight text-balance">{ev.name}</h1>
-          <p className="mt-2 text-sm text-[#d8d2ca]">
-            {CATEGORY_TH[ev.category] ?? ev.category}
-            {ev.organizer ? ` · ${ev.organizer}` : ""}
-            {" · "}
-            {ev.is_online ? "ออนไลน์" : ev.location ?? "ไม่ระบุสถานที่"}
-          </p>
+      <div className="relative -mt-[26px] flex flex-col gap-3 rounded-t-[26px] bg-bg px-[18px] pb-8 pt-[22px]">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-lg px-2.5 py-1 text-xs font-semibold text-[#15171F]" style={{ background: colorFor(item) }}>{categoryLabel(item)}</span>
+          {!scam && <EligibilityChip status={item.eligibility.status} />}
         </div>
+        <h1 className="text-[26px] font-semibold leading-tight">{ev.name}</h1>
+        <p className="text-sm text-muted">{subline(item)}</p>
 
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
-          {ev.register_url ? (
-            <a href={ev.register_url} target="_blank" rel="noopener noreferrer" className={`${pill} bg-primary text-primary-ink`}>
-              <LinkIcon size={18} /> สมัคร
-            </a>
-          ) : (
-            <span className={`${pill} bg-inner text-muted`}>ไม่มีลิงก์สมัคร</span>
-          )}
-          <button type="button" onClick={toggleBoard} disabled={busy} className={`${pill} border border-line bg-inner`}>
-            {onBoard ? "✓ อยู่ในที่สนใจ" : "+ สนใจ"}
-          </button>
-          <Link href={`/scout?ask=${encodeURIComponent(`เล่าเรื่อง "${ev.name}" ให้ฟังหน่อย`)}`} className={`${pill} border border-line bg-inner`}>
-            <span className="text-primary"><SparklesIcon size={16} /></span> ถาม Scout
-          </Link>
-        </div>
-
-        {actionError && <ErrorBox message={actionError} />}
-
-        <p className="flex items-start gap-2 text-sm leading-relaxed text-[#d8d2ca]">
-          <ScoutOrb size={26} />
-          <span>{scoutWhy(item)}</span>
-        </p>
-
-        <div className="h-px bg-line" />
-        <dl className="grid grid-cols-4 gap-2">
-          {facts.map((f) => (
-            <div key={f.label}>
-              <dt className="text-xs text-muted">{f.label}</dt>
-              <dd className={`text-sm font-semibold ${f.tone}`}>{f.value}</dd>
+        {scam ? (
+          <>
+            <div className="flex items-center gap-2.5 rounded-2xl bg-brick-bg p-3">
+              <ScoutLogo face="alarm" className="h-14 w-[52px]" />
+              <p className="text-sm"><b className="text-brick">ระวัง!</b> {scam} Scout เลยไม่แนะนำ event นี้</p>
             </div>
-          ))}
-        </dl>
+            <button type="button" onClick={back} className={`${btn} bg-card`}>ปิดหน้านี้</button>
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-3 gap-2">
+              {facts(item).map((f) => (
+                <div key={f.label} className="rounded-xl bg-inner px-2.5 py-1.5 text-[11px] text-muted">
+                  {f.label}<b className="block truncate text-sm text-ink">{f.value}</b>
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center gap-2.5 rounded-2xl bg-card p-3">
+              <ScoutLogo face={item.eligibility.status === "unsure" ? "unsure" : "grin"} className="h-14 w-[52px]" />
+              <p className="text-sm"><b>ทำไม Scout แนะนำ:</b> {scoutWhy(item)}</p>
+            </div>
 
-        <p className="text-xs text-muted">
-          Scout เป็น AI อาจอ่านผิดได้ ความมั่นใจเรื่องสิทธิ์ {Math.round(ev.confidence.eligibility * 100)}%
+            {actionError && <ErrorBox message={actionError} />}
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {ev.register_url ? (
+                <a href={ev.register_url} target="_blank" rel="noopener noreferrer" className={`${btn} bg-primary text-white`}>เปิดหน้าสมัคร</a>
+              ) : (
+                <span className={`${btn} bg-card text-muted`}>ไม่มีลิงก์สมัคร</span>
+              )}
+              <Link href={`/scout?ask=${encodeURIComponent(`เล่าเรื่อง "${ev.name}" ให้ฟังหน่อย`)}`} className={`${btn} bg-card`}>ถาม Scout</Link>
+            </div>
+            <button ref={saveButton} type="button" onClick={toggleSave} disabled={busy} aria-pressed={onBoard} className={`${btn} bg-card`}>
+              {onBoard ? "✓ เก็บไว้ใน Saved แล้ว" : "เก็บไว้ใน Saved"}
+            </button>
+            {onBoard && <p className="text-center text-xs text-muted">เก็บแล้วจะขึ้นในหน้า Calendar ด้วย</p>}
+          </>
+        )}
+
+        <p className="text-xs text-dim">
+          Scout เป็น AI อาจอ่านผิดได้ · ความมั่นใจเรื่องสิทธิ์ {Math.round(ev.confidence.eligibility * 100)}%
           {ev.source_ref?.startsWith("http") && (
             <> · <a href={ev.source_ref} target="_blank" rel="noopener noreferrer" className="font-semibold text-link">ดูประกาศต้นฉบับ</a></>
           )}

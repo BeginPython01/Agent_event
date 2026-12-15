@@ -1,19 +1,24 @@
 "use client";
-// สมัครไว้: the application board. Lanes go left to right; one button moves a card on.
+// Saved ("Clean" design): the events you kept, grouped by step (interested -> applied -> ...).
+// One button moves an event to the next step. Tap a row to open the event.
 
+import Link from "next/link";
 import NeedsLogin from "@/components/NeedsLogin";
-import { Button, Card, Empty, ErrorBox } from "@/components/ui";
+import { EventArt, ScoutMascot } from "@/components/art";
+import { ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
+import { artFor, rowChip } from "@/lib/eventView";
 import { LANES } from "@/lib/format";
 import type { Application } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
 
-export default function Applied() {
-  const { data, error, needsLogin, reload } = useLoad(api.applications);
+export default function Saved() {
+  const { data, error, needsLogin, reload } = useLoad(() => Promise.all([api.applications(), api.events()]));
 
   if (needsLogin) return <NeedsLogin />;
-  if (error) return <ErrorBox message={error} />;
-  if (!data) return <p className="text-muted">กำลังโหลด…</p>;
+  if (error) return <div className="p-5"><ErrorBox message={error} /></div>;
+  if (!data) return <p className="p-5 text-muted">กำลังโหลด…</p>;
+  const [apps, events] = data;
 
   const moveNext = async (a: Application) => {
     const i = LANES.findIndex((l) => l.id === a.lane);
@@ -23,31 +28,53 @@ export default function Applied() {
     await reload();
   };
 
+  let row = 0; // for the staggered "rise" animation across all sections
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="px-1 text-2xl font-bold">ใบสมัครของฉัน</h1>
-      {data.length === 0 && <Empty>ยังไม่มี กด “สนใจ” ในหน้าค้นพบ แล้วงานจะมาอยู่ที่นี่</Empty>}
-      {/* Phone: lanes stack. Desktop: side by side, scroll sideways if needed. */}
-      <div className="flex flex-col gap-3 md:grid md:grid-cols-5 md:overflow-x-auto">
-        {LANES.map((lane) => {
-          const cards = data.filter((a) => a.lane === lane.id);
-          return (
-            <section key={lane.id} aria-label={lane.label} className="flex min-w-0 flex-col gap-2">
-              <h2 className="px-1 text-sm font-bold">
-                {lane.label} <span className="text-muted">({cards.length})</span>
-              </h2>
-              {cards.map((a) => (
-                <Card key={a.id} className="flex flex-col gap-2 p-3">
-                  <h3 className="text-[13px] font-bold">{a.event_name}</h3>
-                  {lane.id !== "done" && (
-                    <Button variant="ghost" onClick={() => moveNext(a)}>ย้ายไปขั้นถัดไป</Button>
-                  )}
-                </Card>
-              ))}
-            </section>
-          );
-        })}
-      </div>
+    <div className="px-[18px] py-5">
+      <h1 className="text-[26px] font-semibold">Saved</h1>
+      <p className="text-[13px] text-muted">event ที่เก็บไว้ เรียงตามขั้นการสมัคร</p>
+
+      {apps.length === 0 && (
+        <div className="anim-pop flex flex-col items-center gap-2 py-10 text-center">
+          <ScoutMascot face="smile" className="waving h-[120px] w-[108px]" />
+          <p className="text-sm text-muted">ยังไม่มี event ที่เก็บไว้ ลองปัดขวาในโหมดการ์ดที่หน้า Home ดูนะ</p>
+          <Link href="/" className="mt-1 rounded-[14px] bg-primary px-5 py-3 font-semibold text-white">ไปหน้า Home</Link>
+        </div>
+      )}
+
+      {LANES.map((lane, li) => {
+        const cards = apps.filter((a) => a.lane === lane.id);
+        if (cards.length === 0) return null;
+        const next = LANES[li + 1];
+        return (
+          <section key={lane.id} aria-label={lane.label} className="mt-[18px]">
+            <h2 className="mb-2 text-[15px] font-semibold">{lane.label} <span className="font-normal text-muted">({cards.length})</span></h2>
+            <div className="flex flex-col gap-2.5">
+              {cards.map((a) => {
+                const ev = events.find((e) => e.id === a.event_id);
+                const chip = ev ? rowChip(ev) : null;
+                return (
+                  <div key={a.id} style={{ animationDelay: `${row++ * 0.06}s` }} className="anim-rise flex items-center gap-3 rounded-[18px] bg-card p-2">
+                    <Link href={`/events/${a.event_id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                      {ev && <EventArt art={artFor(ev)} className="h-14 w-14 shrink-0 rounded-[14px]" />}
+                      <span className="min-w-0 flex-1">
+                        <strong className="block truncate text-[15px] font-semibold">{a.event_name}</strong>
+                        {chip && <small className="text-xs text-muted">{chip.text}</small>}
+                      </span>
+                    </Link>
+                    {next && (
+                      <button type="button" onClick={() => moveNext(a)} aria-label={`ย้าย ${a.event_name} ไป ${next.label}`}
+                        className="shrink-0 rounded-[10px] bg-inner px-3 py-2 text-xs font-semibold transition-transform active:scale-95">
+                        {next.label} →
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
