@@ -11,6 +11,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CheckIcon, SparkIcon } from "@/components/Icons";
+import { ScoutMascot } from "@/components/art";
 import { ErrorBox } from "@/components/ui";
 import { api, setUserId } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
@@ -116,9 +117,9 @@ export default function Login() {
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-2rem)] max-w-md flex-col gap-6 py-4">
       <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="h-11 w-11 rounded-full shadow-[0_2px_10px_rgba(129,90,221,0.45)]"
-          style={{ background: "radial-gradient(ellipse at 32% 24%, #faf7fe 5%, #72ecf1 25%, transparent 58%), radial-gradient(ellipse at 67% 54%, #e1b7f9, #815add 55%, #353467 79%)" }} />
-        <span className="text-lg font-extrabold">Scout</span>
+        <ScoutMascot face="grin" className="waving h-[72px] w-[64px]" />
+        <span className="text-xl font-bold">Scout</span>
+        <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-[#15171F]">AI</span>
       </div>
 
       <div className="flex flex-col gap-2">

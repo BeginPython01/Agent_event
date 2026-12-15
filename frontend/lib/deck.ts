@@ -1,42 +1,59 @@
-// The rules of the home swipe deck, kept out of the page so a future redesign
-// can swap the UI without touching what goes into the deck.
+// The rules of the home screen, kept out of the page so a future redesign can swap the UI
+// without touching what each tab or the swipe deck shows.
 //
-// - FILTERS: the category circles and which events each one shows
+// - LIST_TABS + listRows: the 3 tabs above the event list (open / new / closing soon) and search
 // - buildDeck: which events are still waiting to be swiped, in order
 // - loadSkipped / saveSkipped: left swipes, kept in this browser only (localStorage)
 
-import { deadlineDays } from "./eventView";
-import type { EventOut } from "./types";
-
-export interface DeckFilter {
-  id: string;
-  label: string;
-  color: string; // the circle's picture (a CSS gradient)
-  test: (e: EventOut) => boolean;
-}
-
-export const FILTERS: DeckFilter[] = [
-  { id: "all", label: "ทั้งหมด", color: "radial-gradient(circle at 30% 30%,#ffe2c2,#ffc58a 50%,#b86a2a)", test: () => true },
-  { id: "hours", label: "ได้ชั่วโมง", color: "radial-gradient(circle at 30% 30%,#e0dbff,#7b6cf6 55%,#2a2160)", test: (e) => !!e.event.activity_hours },
-  { id: "soon", label: "ใกล้ปิดรับ", color: "radial-gradient(circle at 30% 30%,#ffe0a3,#ff5e62 55%,#3a1410)", test: (e) => { const d = deadlineDays(e); return d !== null && d >= 0 && d <= 7; } },
-  { id: "free", label: "ฟรี", color: "radial-gradient(circle at 30% 30%,#c9ffe3,#2bb673 55%,#0b2a1a)", test: (e) => e.event.fee_amount === 0 },
-  { id: "workshop", label: "Workshop", color: "radial-gradient(circle at 30% 30%,#bfe3ff,#2f80ed 55%,#0b1a3a)", test: (e) => e.event.category === "workshop" },
-  { id: "hackathon", label: "Hackathon", color: "radial-gradient(circle at 30% 30%,#ffc2e2,#e84393 55%,#2a0f2a)", test: (e) => e.event.category === "hackathon" },
-  { id: "competition", label: "แข่งขัน", color: "radial-gradient(circle at 30% 30%,#ffe0a3,#ff9a3c 55%,#3a1410)", test: (e) => e.event.category === "competition" },
-];
-
-export function findFilter(id: string): DeckFilter {
-  return FILTERS.find((f) => f.id === id) ?? FILTERS[0];
-}
+import { CATEGORY_TH } from "./format";
+import { deadlineDays, scamWarning } from "./eventView";
+import type { EventOut, WatchedUrl } from "./types";
 
 /**
- * Cards still waiting to be swiped. An event is left out when it is already on the
- * board (lane set), can't be joined, was skipped before, or was swiped this visit.
+ * Cards still waiting to be swiped (= "new for you"). An event is left out when it is already
+ * saved (lane set), can't be joined, was skipped before, or was swiped this visit.
  * The backend already sorts by soonest deadline, so the most urgent card comes first.
+ * Suspicious events go last: they stay in the deck (with Scout's warning) but never lead it.
  */
-export function buildDeck(events: EventOut[], filter: DeckFilter, skipped: Set<number>, decided: Set<number>): EventOut[] {
-  return events.filter((e) =>
-    e.lane === null && e.eligibility.status !== "not_eligible" && !skipped.has(e.id) && !decided.has(e.id) && filter.test(e));
+export function buildDeck(events: EventOut[], skipped: Set<number>, decided: Set<number>): EventOut[] {
+  const left = events.filter((e) =>
+    e.lane === null && e.eligibility.status !== "not_eligible" && !skipped.has(e.id) && !decided.has(e.id));
+  return [...left.filter((e) => !scamWarning(e)), ...left.filter((e) => scamWarning(e))];
+}
+
+/** Registration still open (or the page didn't say when it closes). */
+function isOpen(e: EventOut): boolean {
+  const left = deadlineDays(e);
+  return e.eligibility.status !== "not_eligible" && (left === null || left >= 0);
+}
+
+export type TabId = "open" | "new" | "soon";
+
+export const LIST_TABS: { id: TabId; label: string }[] = [
+  { id: "open", label: "เปิดรับอยู่" },
+  { id: "new", label: "เข้ามาใหม่" },
+  { id: "soon", label: "ใกล้ปิด" },
+];
+
+/**
+ * The rows under the tabs.
+ * - open: everything still open; suspicious events go to the bottom (still shown, with a warning)
+ * - new:  not saved and not skipped yet (the same events as the swipe deck)
+ * - soon: closes in 7 days or less
+ * Search matches the name, organizer or category, in Thai or English.
+ */
+export function listRows(events: EventOut[], tab: TabId, query: string, skipped: Set<number>): EventOut[] {
+  const q = query.trim().toLowerCase();
+  let rows = events.filter(isOpen).filter((e) =>
+    !q || [e.event.name, e.event.organizer, e.event.category, CATEGORY_TH[e.event.category]].join(" ").toLowerCase().includes(q));
+  if (tab === "new") rows = buildDeck(rows, skipped, new Set());
+  if (tab === "soon") rows = rows.filter((e) => { const d = deadlineDays(e); return d !== null && d <= 7; });
+  return [...rows.filter((e) => !scamWarning(e)), ...rows.filter((e) => scamWarning(e))];
+}
+
+/** Right swipe on a suspicious card: Scout refuses to save it (and says why). */
+export function canSave(e: EventOut): boolean {
+  return scamWarning(e) === null;
 }
 
 const SKIPPED_KEY = "scout-skipped";
@@ -55,4 +72,19 @@ export function saveSkipped(ids: Set<number>) {
   } catch {
     /* storage blocked: skips last for this visit only */
   }
+}
+
+/**
+ * The "เว็บที่ติดตาม" row: one tile per watched website, with how many open events came
+ * from it. Events from email (source_ref "email:...") get a Gmail tile.
+ */
+export function siteTiles(watched: WatchedUrl[], events: EventOut[]): { key: string; name: string; count: number }[] {
+  const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
+  const open = events.filter(isOpen);
+  const tiles = watched.map((w) => {
+    const h = host(w.url);
+    return { key: `w${w.id}`, name: h, count: open.filter((e) => e.event.source_ref?.startsWith("http") && host(e.event.source_ref) === h).length };
+  });
+  const fromEmail = open.filter((e) => e.event.source_ref?.startsWith("email:")).length;
+  return fromEmail ? [...tiles, { key: "gmail", name: "Gmail", count: fromEmail }] : tiles;
 }

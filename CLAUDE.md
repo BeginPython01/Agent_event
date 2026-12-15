@@ -58,7 +58,7 @@ npx tsc --noEmit && npm run lint && npm run build    # checks before a PR
 - `src/api/`: FastAPI app + request/response schemas
 - `src/main.py`: CLI for trying extraction on one URL
 - `tests/`, `data/` (sample pages for tests)
-- Repo root: `PROJECT_BRIEF.md`, `docs/submission/` (video script, project intro, checklist), `docs/process-log.md`, `docs/prompts/` (frontend prompt), `frontend/` (Next.js app: `app/` pages (`/` swipe deck, `/scout` agent report + chat, `/events/[id]` detail), `components/` (`Brand.tsx` 3D wordmark + orb, `SwipeCard.tsx`), `lib/api.ts` talks to the backend, `lib/eventView.ts` card text/colors, `lib/deck.ts` swipe deck rules), `scripts/make_icons.py`
+- Repo root: `PROJECT_BRIEF.md`, `docs/submission/` (video script, project intro, checklist), `docs/process-log.md`, `docs/prompts/` (frontend prompt), `frontend/` (Next.js app, "Clean" design: `app/` pages (`/` event list + swipe mode, `/applied` Saved, `/scout` chat with Scout, `/calendar`, `/events/[id]` detail, `/settings`), `components/` (`art/` mascot + event SVG pictures, `SwipeMode.tsx`, `SwipeCard.tsx`, `ScoutWalker.tsx`, `Feedback.tsx` confirm sheet/toast/confetti), `lib/api.ts` talks to the backend, `lib/demo.ts` /demo mock API, `lib/eventView.ts` card text/colors/scam check, `lib/deck.ts` list tabs + swipe deck rules, `lib/useChat.ts` chat state, `lib/calendar.ts` month grid + Google Calendar link), `scripts/make_icons.py`
 
 ## Deploy
 Steps in `docs/deploy.md` (Supabase Postgres + Render backend + Vercel frontend). Ask before changing anything on those accounts.

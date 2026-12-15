@@ -1,52 +1,51 @@
-// How an event LOOKS on a v3 card: its picture colors, the small peach line above the
-// title (kicker), and Scout's one-line reason. Shared by the home deck and the detail page,
-// so both always say the same thing.
+// How an event LOOKS ("Clean" design): its picture and color, the small chip on the right of
+// a list row, the facts row, the scam check and Scout's one-line reason.
+// Shared by the home list, the swipe cards, the detail page and the calendar, so every
+// screen always says the same thing. No React here: a redesign can reuse all of it.
 
+import type { ArtKey } from "@/components/art/svg";
 import { CATEGORY_TH, daysUntil, thaiDate } from "./format";
 import type { EventOut } from "./types";
 
-/** Events have no photo yet, so each category gets its own colors + 3D shapes. */
-export interface Art {
-  bg: string; // the card's background
-  sphere: string; // the floating ball
-  cube: string; // the floating rounded square
+/** Category colors from the design: blue, coral, mint, pink (+ violet for talks). */
+const LOOK: Record<string, { art: ArtKey; color: string }> = {
+  hackathon: { art: "hack", color: "#5B84FF" },
+  workshop: { art: "work", color: "#FF8A7A" },
+  camp: { art: "camp", color: "#4FD1A5" },
+  competition: { art: "data", color: "#F5A3C7" },
+  talk: { art: "talk", color: "#9B8CFF" },
+  other: { art: "hack", color: "#5B84FF" },
+};
+
+/**
+ * Scam check in plain code (no LLM), on what the page said about the event.
+ * Real events never ask for a password, an ID card number, or money sent to a personal
+ * account, so any of these words makes Scout warn instead of recommend.
+ * Returns the reason in Thai, or null when nothing looks wrong.
+ */
+const SCAM_SIGNS: [RegExp, string][] = [
+  [/รหัสผ่าน|password/i, "ขอรหัสผ่าน"],
+  [/เลขบัตร|บัตรประชาชน|card number|เลขบัญชี/i, "ขอเลขบัตรหรือเลขบัญชี"],
+  [/บัญชีส่วนตัว|โอน(เงิน|ค่า)?.{0,20}ก่อน|personal account/i, "ให้โอนเงินเข้าบัญชีส่วนตัวก่อน"],
+];
+
+export function scamWarning(e: EventOut): string | null {
+  const ev = e.event;
+  const text = [ev.name, ev.organizer, ev.location, ev.register_url].filter(Boolean).join(" ");
+  const found = SCAM_SIGNS.filter(([re]) => re.test(text)).map(([, why]) => why);
+  return found.length ? `${found.join(" และ")} ซึ่งกิจกรรมจริงไม่ทำแบบนี้` : null;
 }
 
-const ART: Record<string, Art> = {
-  workshop: {
-    bg: "radial-gradient(circle at 25% 20%, #7b6cf6 0%, transparent 45%), radial-gradient(circle at 85% 60%, #19b5c4 0%, transparent 50%), linear-gradient(160deg,#2a2160,#0b1e2a)",
-    sphere: "radial-gradient(circle at 32% 28%,#ffffff,#c6beff 25%,#6c5ce7 65%,#2a1f80)",
-    cube: "linear-gradient(140deg,#7ff3ff,#13909c)",
-  },
-  hackathon: {
-    bg: "radial-gradient(circle at 75% 25%, #e84393 0%, transparent 45%), radial-gradient(circle at 20% 70%, #6c5ce7 0%, transparent 45%), linear-gradient(160deg,#2a0f2a,#0a0614)",
-    sphere: "radial-gradient(circle at 32% 28%,#ffffff,#ffc2e2 25%,#e84393 65%,#6b0f3f)",
-    cube: "linear-gradient(140deg,#c7b8ff,#5b47d6)",
-  },
-  competition: {
-    bg: "radial-gradient(circle at 70% 18%, #ffb547 0%, transparent 40%), radial-gradient(circle at 20% 55%, #ff5e62 0%, transparent 45%), linear-gradient(170deg,#3a1410,#120808)",
-    sphere: "radial-gradient(circle at 32% 28%,#ffffff,#ffe0a3 25%,#ff9a3c 65%,#8a3a0a)",
-    cube: "linear-gradient(140deg,#ff8fa3,#b3263e)",
-  },
-  camp: {
-    bg: "radial-gradient(circle at 30% 25%, #2bb673 0%, transparent 45%), radial-gradient(circle at 80% 70%, #f5d06a 0%, transparent 40%), linear-gradient(160deg,#0b2a1a,#050f0a)",
-    sphere: "radial-gradient(circle at 32% 28%,#ffffff,#c9ffe3 25%,#2bb673 65%,#0b4a2a)",
-    cube: "linear-gradient(140deg,#ffe8a3,#c99a1c)",
-  },
-  talk: {
-    bg: "radial-gradient(circle at 30% 30%, #2f80ed 0%, transparent 45%), radial-gradient(circle at 80% 75%, #56ccf2 0%, transparent 40%), linear-gradient(160deg,#0b1a3a,#050a14)",
-    sphere: "radial-gradient(circle at 32% 28%,#ffffff,#bfe3ff 25%,#2f80ed 65%,#0b2e6b)",
-    cube: "linear-gradient(140deg,#b6f0ff,#3a8fb7)",
-  },
-};
-const OTHER_ART: Art = {
-  bg: "radial-gradient(circle at 30% 25%, #ffc58a 0%, transparent 42%), radial-gradient(circle at 80% 70%, #b86a2a 0%, transparent 45%), linear-gradient(160deg,#2a1a0e,#0a0705)",
-  sphere: "radial-gradient(circle at 32% 28%,#ffffff,#ffe2c2 25%,#ffc58a 65%,#8a4a14)",
-  cube: "linear-gradient(140deg,#ffd9b0,#b86a2a)",
-};
+export function artFor(e: EventOut): ArtKey {
+  return scamWarning(e) ? "scam" : (LOOK[e.event.category] ?? LOOK.other).art;
+}
 
-export function artFor(e: EventOut): Art {
-  return ART[e.event.category] ?? OTHER_ART;
+export function colorFor(e: EventOut): string {
+  return scamWarning(e) ? "#FF8E78" : (LOOK[e.event.category] ?? LOOK.other).color;
+}
+
+export function categoryLabel(e: EventOut): string {
+  return scamWarning(e) ? "น่าสงสัย" : CATEGORY_TH[e.event.category] ?? "กิจกรรม";
 }
 
 /** Days until the registration deadline, or null if the page didn't say. */
@@ -54,28 +53,43 @@ export function deadlineDays(e: EventOut): number | null {
   return e.event.registration_deadline ? daysUntil(e.event.registration_deadline) : null;
 }
 
-/** The short peach line above the title: the single most useful fact, in priority order. */
-export function kicker(e: EventOut): string {
+/** The chip on the right of a list row: scam first, then "อีก N วัน" when it's close. */
+export function rowChip(e: EventOut): { text: string; tone: "warn" | "hot" | "plain" } {
+  if (scamWarning(e)) return { text: "⚠ น่าสงสัย", tone: "warn" };
   const left = deadlineDays(e);
-  if (e.eligibility.status === "unsure") return "ต้องเช็กก่อน";
-  if (left !== null && left >= 0 && left <= 3) return left === 0 ? "ปิดรับวันนี้" : `ปิดรับใน ${left} วัน`;
-  if (e.event.activity_hours) return `ได้ ${e.event.activity_hours} ชั่วโมง`;
-  if (e.event.fee_amount === 0) return "ฟรี";
-  return CATEGORY_TH[e.event.category] ?? "กิจกรรม";
+  if (left !== null && left >= 0 && left <= 7) return { text: left === 0 ? "ปิดวันนี้" : `อีก ${left} วัน`, tone: "hot" };
+  if (e.eligibility.status === "unsure") return { text: "ต้องเช็ก", tone: "plain" };
+  return { text: e.event.registration_deadline ? thaiDate(e.event.registration_deadline) : "ไม่ระบุวันปิด", tone: "plain" };
 }
 
-/** "ศ. 12 ธ.ค. · อาคาร E-Park" style line. Missing values are left out, never guessed. */
+/** The grey line under the title: organizer and where. Missing values are left out, never guessed. */
+export function subline(e: EventOut): string {
+  const ev = e.event;
+  return [ev.organizer, ev.is_online ? "ออนไลน์" : ev.location].filter(Boolean).join(" · ") || "ไม่ระบุผู้จัด";
+}
+
+/** The 3 small boxes on cards and the detail page. A value the page didn't give stays "ไม่ระบุ". */
+export function facts(e: EventOut): { label: string; value: string }[] {
+  const ev = e.event;
+  const fee = ev.fee_amount === 0 ? "ฟรี" : ev.fee_amount ? `${ev.fee_amount} ${ev.fee_currency ?? ""}`.trim() : "ไม่ระบุ";
+  return [
+    { label: "ปิดรับ", value: ev.registration_deadline ? thaiDate(ev.registration_deadline) : "ไม่ระบุ" },
+    { label: "วันงาน", value: ev.event_start ? thaiDate(ev.event_start) : "ไม่ระบุ" },
+    ev.activity_hours ? { label: "ชั่วโมง", value: `${ev.activity_hours} ชม.` } : { label: "ค่าสมัคร", value: fee },
+  ];
+}
+
+/** "ศ. 12 ธ.ค. · อาคาร E-Park" style line. */
 export function whenWhere(e: EventOut): string {
   const ev = e.event;
-  const parts = [
-    ev.event_start ? thaiDate(ev.event_start) : "ไม่ระบุวันงาน",
-    ev.is_online ? "ออนไลน์" : ev.location,
-  ];
+  const parts = [ev.event_start ? thaiDate(ev.event_start) : "ไม่ระบุวันงาน", ev.is_online ? "ออนไลน์" : ev.location];
   return parts.filter(Boolean).join(" · ");
 }
 
 /** Scout's one-line reason. Uses the eligibility reasons from the backend (plain code, no LLM). */
 export function scoutWhy(e: EventOut): string {
+  const scam = scamWarning(e);
+  if (scam) return `Scout ไม่แนะนำ: ${scam} อย่ากรอกข้อมูลนะ`;
   const reasons = e.eligibility.reasons.join(" · ");
   const left = deadlineDays(e);
   const rush = left !== null && left >= 0 && left <= 3 ? " รีบหน่อยนะ ใกล้ปิดรับแล้ว" : "";

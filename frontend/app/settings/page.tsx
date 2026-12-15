@@ -1,8 +1,10 @@
 "use client";
-// ตั้งค่า: account (Google or test login), profile, LINE, watched websites, delete account (PDPA).
+// Settings ("Clean" design, opened from the gear on Scout's page): account, profile, LINE,
+// websites Scout watches, privacy, and "delete my data" (PDPA) behind a confirm sheet.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ConfirmSheet } from "@/components/Feedback";
 import LineCard from "@/components/LineCard";
 import { Button, Card, ErrorBox } from "@/components/ui";
 import { useRouter } from "next/navigation";
@@ -20,6 +22,7 @@ export default function Settings() {
   const [pattern, setPattern] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [demo, setDemo] = useState(false);
+  const [askDelete, setAskDelete] = useState(false);
 
   const refresh = async () => {
     try {
@@ -79,16 +82,26 @@ export default function Settings() {
   };
 
   const deleteMe = async () => {
-    if (!window.confirm("ลบบัญชีและข้อมูลทั้งหมดจริงไหม? ย้อนกลับไม่ได้")) return;
-    await api.deleteMe();
-    await signOut();
+    try {
+      await api.deleteMe();
+      await signOut();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
   };
 
-  const input = "min-h-[44px] w-full rounded-xl border border-line bg-inner px-3 text-sm";
+  const input = "min-h-[44px] w-full rounded-xl bg-inner px-3 text-base outline-none focus:ring-2 focus:ring-primary";
+  const back = () => (window.history.length > 1 ? router.back() : router.push("/scout"));
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="px-1 text-2xl font-bold">ตั้งค่า</h1>
+    <div className="flex flex-col gap-3 px-[18px] pb-8">
+      <div className="-mx-[18px] flex items-center justify-between px-[18px] pb-2 pt-5">
+        <button type="button" onClick={back} aria-label="ปิด" className="flex h-11 w-11 items-center justify-center rounded-full bg-card">
+          <svg viewBox="0 0 16 16" width="18" height="18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+        </button>
+        <h1 className="text-xl font-semibold">Settings</h1>
+        <span className="w-11" />
+      </div>
       {error && <ErrorBox message={error} />}
 
       {demo ? (
@@ -136,8 +149,8 @@ export default function Settings() {
 
           <LineCard />
 
-          <Card className="flex flex-col gap-3">
-            <h2 className="text-base font-bold">เว็บที่ให้ Scout ติดตาม</h2>
+          <Card className="flex scroll-mt-4 flex-col gap-3">
+            <h2 id="sites" className="scroll-mt-4 text-base font-bold">เว็บที่ให้ Scout ติดตาม</h2>
             <ul className="flex flex-col gap-2">
               {watched.map((w) => (
                 <li key={w.id} className="flex items-center gap-2 text-sm">
@@ -160,13 +173,21 @@ export default function Settings() {
             </form>
           </Card>
 
-          <Card className="flex flex-col gap-3">
-            <h2 className="text-base font-bold">ข้อมูลส่วนตัว (PDPA)</h2>
-            <p className="text-sm text-muted">ลบบัญชีจะลบทุกอย่างที่ Scout เก็บไว้เกี่ยวกับคุณทันที</p>
-            <div><Button variant="ghost" onClick={deleteMe}>ลบบัญชีและข้อมูลทั้งหมด</Button></div>
-          </Card>
+          <div className="flex flex-col rounded-[18px] bg-card px-4 py-1">
+            <Link href="/privacy" className="flex min-h-[52px] items-center justify-between border-b border-line text-[15px]">
+              Privacy policy <span aria-hidden="true">›</span>
+            </Link>
+            <button type="button" onClick={() => setAskDelete(true)} className="min-h-[52px] text-start text-[15px] font-semibold text-brick">
+              ลบข้อมูลของฉันทั้งหมด
+            </button>
+          </div>
         </>
       )}
+      <p className="mt-2 text-center text-xs text-dim">Scout is an AI assistant, not a person</p>
+
+      <ConfirmSheet open={askDelete} danger title="ลบข้อมูลทั้งหมด?"
+        text="Scout จะลบบัญชี, event ที่เก็บไว้, เว็บที่ติดตาม และการเชื่อม LINE ทั้งหมดทันที ย้อนกลับไม่ได้"
+        ok="ลบทั้งหมด" onOk={deleteMe} onClose={() => setAskDelete(false)} />
     </div>
   );
 }

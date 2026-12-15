@@ -4,19 +4,20 @@ import { CheckIcon, QuestionIcon } from "./Icons";
 import type { EligibilityStatus } from "@/lib/types";
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-[20px] border border-line bg-card p-4 ${className}`}>{children}</div>;
+  return <div className={`rounded-[18px] bg-card p-4 ${className}`}>{children}</div>;
 }
 
-export function Chip({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "teal" | "ochre" | "coral" | "link" }) {
+export function Chip({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "teal" | "ochre" | "coral" | "link" | "warn" }) {
   const tones = {
-    plain: "bg-inner text-ink",
+    plain: "bg-inner text-[#C9CCD8]",
+    warn: "bg-brick-bg text-brick",
     teal: "bg-teal-bg text-teal",
     ochre: "bg-ochre-bg text-ochre",
     coral: "bg-coral-bg text-coral",
     link: "bg-reason-bg text-link",
   };
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tones[tone]}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold ${tones[tone]}`}>
       {children}
     </span>
   );
@@ -40,13 +41,13 @@ export function Button({
 }) {
   const style = variant === "primary"
     ? "bg-primary text-primary-ink border-transparent"
-    : "bg-transparent text-ink border-rim";
+    : "bg-card text-ink border-transparent";
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`min-h-[44px] rounded-full border px-4 text-[13px] font-bold disabled:opacity-50 ${style}`}
+      className={`min-h-[46px] rounded-[14px] border px-5 text-[15px] font-semibold transition-transform active:scale-[0.96] disabled:opacity-50 ${style}`}
     >
       {children}
     </button>
@@ -62,5 +63,5 @@ export function ErrorBox({ message }: { message: string }) {
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">{children}</p>;
+  return <p className="px-4 py-8 text-center text-sm text-muted">{children}</p>;
 }

@@ -1,16 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Kanit } from "next/font/google";
+import { IBM_Plex_Sans_Thai } from "next/font/google";
 import AppShell from "@/components/AppShell";
 import "./globals.css";
 
-// Kanit has Thai AND Latin letters in one family, so Thai and English look like they
-// belong together (UI v3). It's sharp and has heavy weights for the bold, punchy look.
-// next/font downloads it at build time: no request to Google when a user opens the app.
-const kanit = Kanit({
+// IBM Plex Sans Thai ("Clean" design, 14 Dec): Thai AND Latin letters in one family, calm and
+// easy to read in small sizes. next/font downloads it at build time, so opening the app
+// sends no request to Google.
+const plex = IBM_Plex_Sans_Thai({
   subsets: ["thai", "latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-  style: ["normal", "italic"],
-  variable: "--font-kanit",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex",
 });
 
 export const metadata: Metadata = {
@@ -21,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#1b1c22",
   width: "device-width",
   initialScale: 1,
 };
@@ -29,7 +28,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="th">
-      <body className={`${kanit.variable} antialiased`}>
+      <body className={`${plex.variable} antialiased`}>
         <AppShell>{children}</AppShell>
       </body>
     </html>
