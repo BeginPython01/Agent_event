@@ -144,6 +144,7 @@ class _Run:
         saved = self.session.scalar(select(SourceDocument).where(SourceDocument.source_ref == doc.source_ref))
         if saved and saved.content_hash == page_hash:
             saved.last_checked_at = utcnow()
+            self.add_missing_picture(saved, doc)
             self.summary.pages_skipped += 1
             return "unchanged"
 
@@ -202,6 +203,20 @@ class _Run:
         return "new"
 
     # -- helpers -------------------------------------------------------------
+    def add_missing_picture(self, saved: SourceDocument, doc: RawDocument) -> None:
+        """Give an event saved before we read pictures its page's og:image.
+
+        Unchanged pages skip Claude, so without this, events found before this
+        feature would never get a picture. Plain code, no LLM call. Same rule as
+        extract.py: only when the page holds exactly one event.
+        """
+        if not doc.image_url:
+            return
+        rows = list(self.session.scalars(select(EventRow).where(EventRow.document_id == saved.id)))
+        if len(rows) == 1 and not rows[0].data.get("image_url"):
+            # Assign a new dict: SQLAlchemy only notices a JSON change when the value is replaced.
+            rows[0].data = {**rows[0].data, "image_url": doc.image_url}
+
     def log_filtered(self, new_events: list[EventRow], watchers: list[int]) -> None:
         """Tell each user how many of the NEW events they can't join, and why."""
         if not new_events:

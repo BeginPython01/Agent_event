@@ -11,12 +11,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import NeedsLogin from "@/components/NeedsLogin";
 import ScoutWalker from "@/components/ScoutWalker";
-import { EventArt } from "@/components/art";
+import { EventPicture } from "@/components/art/EventPicture";
 import { burstFrom, useToast } from "@/components/Feedback";
 import { ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
 import { ACTION_TH, thaiTime } from "@/lib/format";
-import { artFor } from "@/lib/eventView";
 import { useChat } from "@/lib/useChat";
 import type { BriefingItem } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
@@ -133,7 +132,7 @@ export default function ScoutPage() {
           {/* ONE urgent task, as a card with a picture */}
           {intro >= 2 && task && (
             <div className={`anim-msg w-[84%] self-start overflow-hidden rounded-[18px] bg-card transition-opacity ${taskDone ? "opacity-45" : ""}`}>
-              {taskEvent && <EventArt art={artFor(taskEvent)} className="h-[86px]" />}
+              {taskEvent && <EventPicture item={taskEvent} className="h-[86px]" />}
               <div className="flex flex-col gap-2 px-3 py-2.5">
                 <span className="flex items-center gap-2">
                   <span className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${task.urgent ? "bg-coral-bg text-[#FFA597]" : "bg-inner text-[#C9CCD8]"}`}>

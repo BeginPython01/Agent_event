@@ -8,11 +8,12 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import NeedsLogin from "@/components/NeedsLogin";
-import { EventArt, ScoutLogo } from "@/components/art";
+import { ScoutLogo } from "@/components/art";
+import { EventPicture } from "@/components/art/EventPicture";
 import { burstFrom } from "@/components/Feedback";
 import { EligibilityChip, ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
-import { artFor, categoryLabel, colorFor, facts, scamWarning, scoutWhy, subline } from "@/lib/eventView";
+import { categoryLabel, colorFor, facts, scamWarning, scoutWhy, subline } from "@/lib/eventView";
 import { useLoad } from "@/lib/useLoad";
 
 export default function EventDetail() {
@@ -58,7 +59,7 @@ export default function EventDetail() {
   return (
     <article className="flex flex-col">
       <div className="relative h-[300px] shrink-0">
-        <EventArt art={artFor(item)} className="absolute inset-0" />
+        <EventPicture item={item} className="absolute inset-0" />
         <button type="button" onClick={back} aria-label="กลับ"
           className="absolute left-4 top-[18px] flex h-11 w-11 items-center justify-center rounded-full bg-[rgb(21_23_31/60%)] text-white backdrop-blur-md">
           <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>

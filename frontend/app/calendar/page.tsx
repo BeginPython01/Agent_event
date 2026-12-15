@@ -7,12 +7,13 @@
 
 import { useState } from "react";
 import NeedsLogin from "@/components/NeedsLogin";
-import { EventArt, ScoutLogo } from "@/components/art";
+import { ScoutLogo } from "@/components/art";
+import { EventPicture } from "@/components/art/EventPicture";
 import { ConfirmSheet, useToast } from "@/components/Feedback";
 import { ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
 import { WEEKDAYS_TH, googleCalendarUrl, isoDay, itemsOn, monthCells, monthTitle } from "@/lib/calendar";
-import { artFor, colorFor } from "@/lib/eventView";
+import { colorFor } from "@/lib/eventView";
 import { thaiDate } from "@/lib/format";
 import type { CalendarItem } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
@@ -81,7 +82,7 @@ export default function CalendarPage() {
           const ev = eventOf(item);
           return (
             <div key={`${item.event_id}-${item.kind}`} className="anim-rise flex items-center gap-2.5 rounded-[14px] bg-card p-2">
-              {ev && <EventArt art={artFor(ev)} className="h-11 w-11 shrink-0 rounded-[10px]" />}
+              {ev && <EventPicture item={ev} className="h-11 w-11 shrink-0 rounded-[10px]" />}
               <div className="min-w-0 flex-1 text-sm">
                 <span className="block truncate">{item.name}</span>
                 <small className="block text-xs text-muted">{thaiDate(item.date)} · {item.kind === "deadline" ? "วันปิดรับสมัคร" : "วันงาน"}</small>
