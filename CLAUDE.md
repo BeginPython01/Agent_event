@@ -23,6 +23,7 @@ python -m src.morning_run                            # send today's LINE morning
 python -m src.eval.metrics                           # live numbers from the database -> metrics/live/<date>.md
 python -m src.demo_seed                              # example data in a separate demo.db, for recording the video
 python -m src.main --url https://mfu.ac.th/news/news-seminar.html --follow news-detail --max 3
+python ../docs/guide/build.py                        # rebuild docs/guide.html (the guide to every file) after code changes
 ```
 
 ## Frontend (run from `frontend/`, needs the API running)
