@@ -102,6 +102,11 @@ def extract_events(
     all_events = response.parsed_output.events
     for event in all_events:
         event.source_ref = doc.source_ref  # set by code, not by the LLM, so it's always right
+        event.image_url = None  # never trust a picture URL written by the LLM
+    # The page's cover picture belongs to the event only when the page is about ONE
+    # event. A page with many events (a news list) usually shows a site-wide banner.
+    if doc.image_url and len(all_events) == 1:
+        all_events[0].image_url = doc.image_url
     upcoming = [e for e in all_events if not is_past(e, today)]
 
     return ExtractOutput(

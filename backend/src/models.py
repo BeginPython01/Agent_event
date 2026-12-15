@@ -22,6 +22,7 @@ class RawDocument(BaseModel):
     sender: str | None = None  # email only
     text: str
     links: list[str] = []
+    image_url: str | None = None  # the page's own cover picture (og:image), web only
     fetched_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
@@ -100,6 +101,7 @@ class Event(BaseModel):
         None, description="Student activity hours (ชั่วโมงกิจกรรม) given, only if stated"
     )
     source_ref: str | None = Field(None, description="Leave null; filled in by the program")
+    image_url: str | None = Field(None, description="Leave null; filled in by the program")
     confidence: FieldConfidence
 
 

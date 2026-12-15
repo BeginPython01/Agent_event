@@ -18,6 +18,8 @@ export interface ScoutEvent {
   organizer: string | null;
   activity_hours: number | null;
   source_ref: string | null;
+  /** The page's own cover picture (og:image). Missing on events saved before 16 Dec. */
+  image_url?: string | null;
   confidence: { registration_deadline: number; event_dates: number; eligibility: number };
 }
 

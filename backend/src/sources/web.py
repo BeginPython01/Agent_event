@@ -86,6 +86,34 @@ def _main_content(soup: BeautifulSoup):
     return soup.body or soup
 
 
+# Meta tags a page uses to say "this is my cover picture" (for link previews).
+IMAGE_META = [("property", "og:image"), ("property", "og:image:url"), ("name", "twitter:image")]
+# Words that mean the picture is the site's logo, not a picture of this event.
+NOT_EVENT_IMAGE = ("logo", "favicon")
+
+
+def find_image_url(html: str, base_url: str) -> str | None:
+    """Return the page's cover picture from its og:image meta tag, or None.
+
+    We only take a URL the page itself declares (never guess one), make it
+    absolute, and keep it only if it is http(s). A site logo is not a picture
+    of the event, so URLs that look like a logo are skipped.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    for attr, value in IMAGE_META:
+        tag = soup.find("meta", attrs={attr: value})
+        content = (tag.get("content") or "").strip() if tag else ""
+        if not content:
+            continue
+        url = urljoin(base_url, content)
+        if urlparse(url).scheme not in ("http", "https"):
+            return None
+        if any(word in urlparse(url).path.lower() for word in NOT_EVENT_IMAGE):
+            return None
+        return url
+    return None
+
+
 def html_to_text(html: str, base_url: str) -> tuple[str | None, str, list[str]]:
     """Turn raw HTML into (title, clean_text, links).
 
@@ -148,7 +176,8 @@ def fetch_url(url: str) -> RawDocument:
         print(f"[warn] Page text is {len(text):,} chars; only the first {MAX_TEXT_CHARS:,} are used.")
         text = text[:MAX_TEXT_CHARS]
 
-    return RawDocument(source_type="web", source_ref=url, title=title, text=text, links=links)
+    image_url = find_image_url(resp.text, base_url=resp.url)
+    return RawDocument(source_type="web", source_ref=url, title=title, text=text, links=links, image_url=image_url)
 
 
 def find_detail_links(listing: RawDocument, pattern: str, limit: int) -> list[str]:

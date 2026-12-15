@@ -90,3 +90,22 @@ def test_past_events_are_dropped_by_code():
     names = [e.name for e in out.events]
     assert names == ["MFU Hackathon 2027", "No dates"]  # unknown dates are kept, not dropped
     assert out.skipped_past == 1
+
+
+def test_page_picture_goes_to_the_only_event():
+    doc = DOC.model_copy(update={"image_url": "https://example.com/poster.jpg"})
+    out = extract_events(doc, client=fake_client(ExtractionResult(events=[sample_event()])), today=date(2026, 11, 23))
+    assert out.events[0].image_url == "https://example.com/poster.jpg"
+
+
+def test_page_picture_is_not_used_when_page_has_many_events():
+    doc = DOC.model_copy(update={"image_url": "https://example.com/banner.jpg"})
+    events = [sample_event(), sample_event().model_copy(update={"name": "Another camp"})]
+    out = extract_events(doc, client=fake_client(ExtractionResult(events=events)), today=date(2026, 11, 23))
+    assert all(e.image_url is None for e in out.events)
+
+
+def test_picture_url_written_by_claude_is_ignored():
+    event = sample_event().model_copy(update={"image_url": "https://evil.example/x.jpg"})
+    out = extract_events(DOC, client=fake_client(ExtractionResult(events=[event])), today=date(2026, 11, 23))
+    assert out.events[0].image_url is None

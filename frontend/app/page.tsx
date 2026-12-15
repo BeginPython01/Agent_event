@@ -14,11 +14,12 @@ import { useEffect, useState } from "react";
 import NeedsLogin from "@/components/NeedsLogin";
 import SwipeMode from "@/components/SwipeMode";
 import { EventArt, ScoutLogo, type ArtKey } from "@/components/art";
+import { EventPicture } from "@/components/art/EventPicture";
 import { burstFrom, useToast } from "@/components/Feedback";
 import { ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
 import { LIST_TABS, buildDeck, canSave, listRows, loadSkipped, saveSkipped, siteTiles, type TabId } from "@/lib/deck";
-import { artFor, rowChip, subline } from "@/lib/eventView";
+import { rowChip, subline } from "@/lib/eventView";
 import type { EventOut } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
 
@@ -114,7 +115,7 @@ export default function Home() {
             {deck.slice(0, 3).map((e, i) => (
               <span key={e.id} className="anim-fan absolute top-1 h-11 w-[34px] overflow-hidden rounded-lg border-2 border-white"
                 style={{ left: i * 14, "--r": `${(i - 1) * 14}deg`, animationDelay: `${i * 0.15}s` } as React.CSSProperties}>
-                <EventArt art={artFor(e)} className="h-full w-full" />
+                <EventPicture item={e} className="h-full w-full" />
               </span>
             ))}
           </span>
@@ -163,7 +164,7 @@ export default function Home() {
           return (
             <Link key={e.id} href={`/events/${e.id}`} style={{ animationDelay: `${i * 0.06}s` }}
               className="anim-rise flex items-center gap-3 rounded-[18px] bg-card p-2 transition-transform active:scale-[0.97]">
-              <EventArt art={artFor(e)} className="h-16 w-16 shrink-0 rounded-[14px]" />
+              <EventPicture item={e} className="h-16 w-16 shrink-0 rounded-[14px]" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <strong className="truncate text-[15px] font-semibold">{e.event.name}</strong>
                 <small className="truncate text-xs text-muted">{subline(e)}{e.lane ? " · เก็บไว้แล้ว" : ""}</small>

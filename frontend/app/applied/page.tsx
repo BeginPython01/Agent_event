@@ -4,10 +4,11 @@
 
 import Link from "next/link";
 import NeedsLogin from "@/components/NeedsLogin";
-import { EventArt, ScoutMascot } from "@/components/art";
+import { ScoutMascot } from "@/components/art";
+import { EventPicture } from "@/components/art/EventPicture";
 import { ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
-import { artFor, rowChip } from "@/lib/eventView";
+import { rowChip } from "@/lib/eventView";
 import { LANES } from "@/lib/format";
 import type { Application } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
@@ -56,7 +57,7 @@ export default function Saved() {
                 return (
                   <div key={a.id} style={{ animationDelay: `${row++ * 0.06}s` }} className="anim-rise flex items-center gap-3 rounded-[18px] bg-card p-2">
                     <Link href={`/events/${a.event_id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                      {ev && <EventArt art={artFor(ev)} className="h-14 w-14 shrink-0 rounded-[14px]" />}
+                      {ev && <EventPicture item={ev} className="h-14 w-14 shrink-0 rounded-[14px]" />}
                       <span className="min-w-0 flex-1">
                         <strong className="block truncate text-[15px] font-semibold">{a.event_name}</strong>
                         {chip && <small className="text-xs text-muted">{chip.text}</small>}

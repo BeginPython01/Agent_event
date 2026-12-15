@@ -40,6 +40,16 @@ export function artFor(e: EventOut): ArtKey {
   return scamWarning(e) ? "scam" : (LOOK[e.event.category] ?? LOOK.other).art;
 }
 
+/**
+ * The real picture to show, or null to show the drawn picture instead.
+ * A suspicious event never shows its own picture: a nice photo would make a scam look trustworthy.
+ */
+export function photoFor(e: EventOut): string | null {
+  const url = e.event.image_url;
+  if (!url || scamWarning(e) || !/^https?:\/\//.test(url)) return null;
+  return url;
+}
+
 export function colorFor(e: EventOut): string {
   return scamWarning(e) ? "#FF8E78" : (LOOK[e.event.category] ?? LOOK.other).color;
 }

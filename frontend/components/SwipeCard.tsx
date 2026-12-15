@@ -12,8 +12,9 @@
 
 import Link from "next/link";
 import { useImperativeHandle, useRef, useState } from "react";
-import { EventArt, ScoutLogo } from "./art";
-import { artFor, categoryLabel, facts, scamWarning, subline } from "@/lib/eventView";
+import { ScoutLogo } from "./art";
+import { EventPicture } from "./art/EventPicture";
+import { categoryLabel, facts, scamWarning, subline } from "@/lib/eventView";
 import type { EventOut } from "@/lib/types";
 
 const THRESHOLD = 100; // px of sideways drag that counts as a decision
@@ -89,7 +90,7 @@ export default function SwipeCard({ item, onDecide, ref }: {
       }}
     >
       <div className="relative min-h-0 flex-1">
-        <EventArt art={artFor(item)} className="absolute inset-0" />
+        <EventPicture item={item} className="absolute inset-0" />
         <span className="absolute left-3.5 top-3.5 rounded-full bg-[rgb(21_23_31/55%)] px-3 py-1 text-xs font-bold text-white">{categoryLabel(item)}</span>
         {free && !scam && <span className="absolute right-3.5 top-3.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#2A49B8]">Free</span>}
         {scam && (

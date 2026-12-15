@@ -28,12 +28,14 @@ class FakeWeb:
             "https://uni.example/detail/2": ("หลักสูตรพยาบาล", []),
         }
         self.body = {url: f"เนื้อหาของ {url}" for url in self.pages}
+        self.images: dict[str, str] = {}
 
     def fetch(self, url: str) -> RawDocument:
         if url not in self.pages:
             raise FetchError(f"404 {url}")
         title, links = self.pages[url]
-        return RawDocument(source_type="web", source_ref=url, title=title, text=self.body[url], links=links)
+        return RawDocument(source_type="web", source_ref=url, title=title, text=self.body[url], links=links,
+                           image_url=self.images.get(url))
 
 
 class FakeClaude:
@@ -175,3 +177,21 @@ def test_same_event_on_two_pages_is_saved_once(setup):
     assert summary.events_saved == 1
     assert summary.duplicates_skipped == 1
     assert "dedupe" in kinds(Session)
+
+
+def test_old_event_gets_its_page_picture_without_calling_claude(setup):
+    Session, web, claude = setup
+    run(Session, web, claude)  # first run: pages had no picture yet
+    web.images["https://uni.example/detail/1"] = "https://uni.example/img/git.jpg"
+    web.pages[LISTING] = ("ข่าวกิจกรรม", web.pages[LISTING][1] + ["https://uni.example/detail/3"])
+    web.pages["https://uni.example/detail/3"] = ("Workshop Docker", [])
+    web.body["https://uni.example/detail/3"] = "docker"
+    web.body[LISTING] += " (มีข่าวใหม่)"
+    claude.calls.clear()
+
+    run(Session, web, claude)
+
+    assert "https://uni.example/detail/1" not in claude.calls  # unchanged page: still no LLM call
+    with Session() as db:
+        row = db.scalar(select(EventRow).where(EventRow.name == "Workshop Git"))
+    assert row.data["image_url"] == "https://uni.example/img/git.jpg"
