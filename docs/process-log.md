@@ -15,8 +15,8 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 | | |
 |---|---|
 | **Team** | Scour (YAI-SBBC). Solo: Yene, first-year Software Engineering student, Mae Fah Luang University. I do everything: planning, product decisions, testing, accounts and deploy settings, video. |
-| **AI tools we used** | **Claude Code** (Anthropic): wrote most of the code and tests, explained each file, drafted plans and documents. Model: [Yene: confirm the model you used]. **Claude (claude.ai)**: planning chats, mockups, design brief. **Gemini**: [Yene: confirm, e.g. image tests for the pencil-sketch redesign]. **Inside Scout**: Claude `claude-haiku-5-5` reads web pages and emails (structured output) and powers the chat. Eligibility, the morning summary and agent decisions are plain code, no AI. |
-| **People who helped** (by role) | [Yene: e.g. friends who tried the app, teachers. Write "None yet" if nobody.] |
+| **AI tools we used** | **Claude Code** (Anthropic): wrote most of the code and tests, explained each file, drafted plans and documents. Model: Claude Opus 5.5. **Claude (claude.ai)**: planning chats, mockups, design brief. **Inside Scout**: Claude `claude-haiku-5-5` reads web pages and emails (structured output) and powers the chat. Eligibility, the morning summary and agent decisions are plain code, no AI. |
+| **People who helped** (by role) | None yet. I did all the work myself so far. |
 | **Things we used that we didn't make** | Next.js, React, Tailwind, FastAPI, SQLAlchemy, Pydantic, BeautifulSoup. Fonts: IBM Plex Sans Thai, Kanit. Services: Supabase (login + Postgres), Render, Vercel, LINE Messaging API, Google Gmail/Calendar API, GitHub Actions. A "glassy dashboard" component (21st.dev) was used only as a design reference, its code is not in the repo. `landing-page-design` skill by elayadesign (MIT licence). |
 
 ---
@@ -28,7 +28,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 | | |
 |---|---|
 | **Date** | 23 Nov 2026 · Yene (solo): wrote the project brief, tested the first extractor. |
-| **What we did** | Started the project. Wrote `PROJECT_BRIEF.md`: an agent that finds events for students, checks if they can join, and reminds them. Phase 1: code that takes a URL, fetches the page and asks Claude to pull out event details as JSON that follows a schema (Pydantic + structured output). Where the idea came from: [Yene: your real story, which event you missed and how late you found out]. |
+| **What we did** | Started the project. Wrote `PROJECT_BRIEF.md`: an agent that finds events for students, checks if they can join, and reminds them. Phase 1: code that takes a URL, fetches the page and asks Claude to pull out event details as JSON that follows a schema (Pydantic + structured output). Where the idea came from: when I was applying to university, I had to pay the fee for the A-Level, TGAT and TPAT exams before a deadline. I was in Finland at the time and the internet was slow, so I planned to pay after I got back to Thailand. Then I forgot, the deadline passed, and I could not take those exams, so I applied through the Portfolio round instead. One missed deadline changed my whole plan, and that is the problem Scout tries to stop. |
 | **What the AI did, and what we decided** | Claude Code wrote the code and 7 tests and explained each file. We chose `claude-haiku-5-5` with effort `low`, because pulling details out of a page doesn't need deep thinking, and Haiku is cheap and fast. We set a hard rule: if a value isn't in the text, it is `null`, never a guess, because a wrong deadline is worse than no deadline. |
 | **What we changed, and why** | Many Thai sites don't say their text encoding, so Thai text came out broken. Fixed with `apparent_encoding`. Devpost gave only 89 characters of text, because the page is built with JavaScript. We added a warning and noted that we may need Playwright later. |
 | **Help received** | None. Solo session. |
