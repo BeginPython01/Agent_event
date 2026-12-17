@@ -24,7 +24,10 @@ export default function SwipeMode({ deck, total, liked, canUndo, onDecide, onUnd
   const cards = deck.slice(0, 3); // only 3 are drawn: the top one + 2 peeking behind it
 
   return (
-    <section aria-label="โหมดปัดการ์ด" className="anim-screen fixed inset-0 z-30 mx-auto flex max-w-md flex-col bg-bg">
+    <>
+    {/* Big screens: dim the page behind, and show the deck as a phone-sized panel in the middle. */}
+    <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 hidden bg-black/60 backdrop-blur-sm lg:block" />
+    <section aria-label="โหมดปัดการ์ด" className="anim-screen fixed inset-0 z-30 mx-auto flex max-w-md flex-col bg-bg lg:inset-y-6 lg:rounded-[28px] lg:border lg:border-line lg:shadow-2xl">
       <div className="flex items-center justify-between px-[18px] pb-2.5 pt-5">
         <button type="button" onClick={onClose} aria-label="ปิดโหมดปัด" className="flex h-11 w-11 items-center justify-center rounded-full bg-card">
           <svg viewBox="0 0 16 16" width="18" height="18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
@@ -76,5 +79,6 @@ export default function SwipeMode({ deck, total, liked, canUndo, onDecide, onUnd
         </button>
       </div>
     </section>
+    </>
   );
 }

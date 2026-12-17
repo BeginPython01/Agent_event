@@ -163,3 +163,9 @@ h1, h2, h3 {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .anim-rise { opacity: 1; }
 }
+
+/* desktop chart: the drawing is revealed from left to right */
+@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes fill-x { from { transform: scaleX(0); } }
+.anim-reveal { animation: reveal 1.2s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.anim-fill { transform-origin: left; animation: fill-x 1s ease both; }
