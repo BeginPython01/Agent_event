@@ -16,6 +16,7 @@ import SwipeMode from "@/components/SwipeMode";
 import { EventArt, ScoutLogo, type ArtKey } from "@/components/art";
 import { EventPicture } from "@/components/art/EventPicture";
 import { Avatar, useGoogleName } from "@/components/Avatar";
+import DesktopHome from "@/components/DesktopHome";
 import { burstFrom, useToast } from "@/components/Feedback";
 import { ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -97,8 +98,33 @@ export default function Home() {
     reload().then(() => setHistory([]));
   };
 
+  // Heart on the desktop list: same server calls as a right swipe / undo.
+  const toggleSave = async (item: EventOut, button: Element) => {
+    setActionError(null);
+    try {
+      if (item.lane) {
+        await api.removeFromBoard(item.id);
+        showToast("เอาออกจาก Saved แล้ว");
+      } else if (!canSave(item)) {
+        showToast("Scout ไม่เก็บอันนี้ให้ เพราะน่าสงสัย");
+        return;
+      } else {
+        burstFrom(button);
+        await api.setLane(item.id, "interested");
+        showToast("เก็บไว้ใน Saved แล้ว");
+      }
+      await reload();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   return (
-    <div className="px-[18px] py-5">
+    <>
+    <DesktopHome events={events} query={query} setQuery={setQuery} newCount={deck.length}
+      onSwipe={() => setSwipeTotal(deck.length)} onToggleSave={toggleSave} />
+    {actionError && <div className="hidden px-6 lg:block"><ErrorBox message={actionError} /></div>}
+    <div className="px-[18px] py-5 lg:hidden">
       <div className="flex items-center gap-2.5">
         <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] bg-card px-3.5">
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="#A9AEBF" strokeWidth="2" fill="none" /><path d="M12 12l4 4" stroke="#A9AEBF" strokeWidth="2" strokeLinecap="round" /></svg>
@@ -187,11 +213,12 @@ export default function Home() {
       </div>
       <p className="mb-1 mt-3.5 text-center text-xs text-dim">Scout เป็น AI อาจอ่านผิดได้ เช็กกับเว็บผู้จัดก่อนสมัคร</p>
 
+    </div>
       {swipeTotal !== null && (
         <SwipeMode deck={deck} total={swipeTotal} liked={liked} canUndo={history.length > 0}
           onDecide={decide} onUndo={undo} onClose={closeSwipe} />
       )}
       {toast}
-    </div>
+    </>
   );
 }

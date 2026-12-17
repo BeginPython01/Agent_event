@@ -4,12 +4,17 @@
 // - a 4-tab bar at the bottom: Home, Saved, Scout, Calendar. A blue pill slides to the
 //   active tab. Settings opens from the gear on Scout's page, like the design.
 // - full-screen pages (event detail, settings) hide the bar, like the design demo.
+// - on a big screen (lg, 1024px+) the bottom bar becomes a sidebar on the left, like the
+//   desktop design; Home gets the full width, other pages stay a readable column.
 // Login / onboarding / demo pages show only the content.
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ScoutLogo } from "@/components/art";
+import { Avatar, useGoogleName } from "@/components/Avatar";
 import { exitDemo, isDemo } from "@/lib/demo";
+import { nextRun } from "@/lib/desktopView";
 
 const NAV = [
   { href: "/", label: "Home", icon: <path d="M3 10 11 3l8 7v9H3Z" /> },
@@ -38,21 +43,28 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const active = NAV.findIndex((n) => (n.href === "/" ? pathname === "/" : pathname.startsWith(n.href)));
   const showBar = !NO_BAR.some((p) => pathname.startsWith(p));
 
-  return (
-    <div className="relative mx-auto flex min-h-dvh max-w-md flex-col bg-bg md:border-x md:border-line">
-      {demo && (
-        <div role="status" className="flex items-center gap-3 bg-card px-4 py-1.5 text-xs text-muted">
-          <span className="flex-1">โหมดตัวอย่าง: ข้อมูลทั้งหมดเป็นตัวอย่าง รีเฟรชแล้วเริ่มใหม่</span>
-          <button type="button" onClick={leaveDemo} className="font-semibold text-link">ออก</button>
-        </div>
-      )}
+  const wide = pathname === "/";
 
-      {/* key = path: each page slides in a little when you change tab */}
-      <main key={pathname} className={`anim-screen flex min-w-0 flex-1 flex-col ${showBar ? "pb-24" : ""}`}>{children}</main>
+  return (
+    <div className="relative mx-auto flex min-h-dvh max-w-md flex-col bg-bg md:border-x md:border-line lg:max-w-none lg:flex-row lg:border-0">
+      <Sidebar active={active} pathname={pathname} />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {demo && (
+          <div role="status" className="flex items-center gap-3 bg-card px-4 py-1.5 text-xs text-muted">
+            <span className="flex-1">โหมดตัวอย่าง: ข้อมูลทั้งหมดเป็นตัวอย่าง รีเฟรชแล้วเริ่มใหม่</span>
+            <button type="button" onClick={leaveDemo} className="font-semibold text-link">ออก</button>
+          </div>
+        )}
+
+        {/* key = path: each page slides in a little when you change tab */}
+        <main key={pathname} className={`anim-screen flex min-w-0 flex-1 flex-col ${showBar ? "pb-24 lg:pb-0" : ""} ${
+          wide ? "" : "lg:mx-auto lg:w-full lg:max-w-2xl"}`}>{children}</main>
+      </div>
 
       {showBar && (
         <nav aria-label="เมนูหลัก"
-          className="fixed inset-x-0 bottom-0 z-20 mx-auto grid h-[76px] max-w-md grid-cols-4 border-t border-line bg-bg px-3 pb-3 pt-2">
+          className="fixed inset-x-0 bottom-0 z-20 mx-auto grid h-[76px] max-w-md grid-cols-4 border-t border-line bg-bg px-3 pb-3 pt-2 lg:hidden">
           {/* The pill: 1/4 of the bar wide, moved by (tab number x its own width). */}
           {active >= 0 && (
             <span aria-hidden="true"
@@ -71,5 +83,52 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       )}
     </div>
+  );
+}
+
+const SIDE_LINK = "relative flex h-[42px] items-center gap-3 rounded-[10px] px-3 text-[15px] font-medium transition-colors";
+
+/** Big screens only (hidden below lg): the same 4 places as the bottom bar, plus shortcuts. */
+function Sidebar({ active, pathname }: { active: number; pathname: string }) {
+  const me = useGoogleName();
+  const [run, setRun] = useState<{ label: string; pct: number } | null>(null);
+  useEffect(() => setRun(nextRun()), [pathname]); // read the clock in the browser, not on the server
+
+  return (
+    <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col gap-1 border-r border-line bg-[#16171C] px-3 py-4 lg:flex">
+      <Link href="/" className="mb-3 flex items-center gap-2 px-1.5">
+        <ScoutLogo face="grin" className="anim-bob h-9 w-9" />
+        <b className="text-lg font-bold">Scout</b>
+      </Link>
+      {NAV.map((n, i) => (
+        <Link key={n.href} href={n.href} aria-current={i === active ? "page" : undefined}
+          className={`${SIDE_LINK} ${i === active ? "bg-inner text-ink" : "text-muted hover:bg-card hover:text-ink"}`}>
+          {i === active && <span aria-hidden="true" className="absolute -left-3 bottom-2.5 top-2.5 w-[3px] rounded-r bg-primary" />}
+          <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2"
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{n.icon}</svg>
+          {n.label}
+        </Link>
+      ))}
+      <Link href="/settings#sites" className={`${SIDE_LINK} text-muted hover:bg-card hover:text-ink`}>
+        <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M3 11h16M11 3c3 3 3 13 0 16M11 3c-3 3-3 13 0 16" /></svg>
+        เว็บที่ติดตาม
+      </Link>
+
+      <div className="flex-1" />
+      {run && (
+        <div className="my-2 rounded-[14px] border border-line bg-card px-3.5 py-3">
+          <div className="flex justify-between text-[13px] font-semibold">Scout อ่านเว็บรอบถัดไป <span className="font-normal text-muted">{run.label}</span></div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-inner"><i className="block h-full rounded-full bg-[#4FD1A5]" style={{ width: `${run.pct}%` }} /></div>
+        </div>
+      )}
+      <Link href="/scout" className={`${SIDE_LINK} text-[#ECC24E] hover:bg-card`}>
+        <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M11 2l2.2 6.3L19.5 11l-6.3 2.2L11 19.5l-2.2-6.3L2.5 11l6.3-2.7Z" /></svg>
+        ถาม Scout <span className="ms-auto rounded border border-current px-1 text-[10px] font-bold">AI</span>
+      </Link>
+      <Link href="/profile" className={`${SIDE_LINK} gap-2.5 ${pathname === "/profile" ? "bg-inner" : "hover:bg-card"}`}>
+        <Avatar name={me.name} src={me.avatar} size={30} />
+        <span className="truncate font-semibold">{me.name ?? "โปรไฟล์"}</span>
+      </Link>
+    </aside>
   );
 }
