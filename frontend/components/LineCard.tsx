@@ -1,11 +1,13 @@
 "use client";
-// Settings card: link LINE so Scout can send the morning summary there.
+// Settings card: add Scout as a LINE friend (always shown), then link the account so Scout
+// can send the morning summary there.
 // All the rules (codes, expiry, who gets messages) live in the backend; this card only shows
 // the status and the code, so a UI redesign can't break the linking.
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { api } from "@/lib/api";
+import { addFriendUrl } from "@/lib/line";
 import type { LineCode, LineStatus } from "@/lib/types";
 
 const CHECK_EVERY_MS = 3000; // while a code is showing, ask the backend every 3 s if it got used
@@ -40,50 +42,69 @@ export default function LineCard() {
 
   if (!status) return null;
   const time = code && new Date(code.expires_at).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+  const friendUrl = addFriendUrl(code?.add_friend_url ?? status.add_friend_url);
 
   return (
-    <Card className="flex flex-col gap-3">
-      <div className="flex flex-col gap-0.5">
-        <h2 className="text-base font-bold">LINE</h2>
-        <p className="text-xs text-muted">Scout ส่งสรุปตอนเช้าทาง LINE เฉพาะวันที่มีเรื่องใกล้ deadline</p>
+    <div className="flex flex-col gap-3 rounded-[18px] border border-[#06C755]/30 bg-card p-4">
+      <div className="flex items-center gap-3">
+        <LineBubble />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h2 className="text-base font-bold">Scout ใน LINE</h2>
+          <p className="text-[13px] leading-snug text-muted">สรุปตอนเช้า เฉพาะวันที่มีเรื่องใกล้ deadline</p>
+        </div>
       </div>
 
-      {!status.available && <p className="text-sm text-muted">ยังไม่เปิดใช้บน server นี้</p>}
+      {/* Step 1, always here: add Scout as a friend. A plain link, so it opens the LINE app on a phone. */}
+      <a href={friendUrl} target="_blank" rel="noopener noreferrer"
+        className="flex min-h-[48px] items-center justify-center gap-2 rounded-[14px] bg-[#06C755] text-[15px] font-bold text-white transition-transform active:scale-[0.97]">
+        <span aria-hidden="true" className="text-lg leading-none">+</span> เพิ่มเพื่อน Scout ใน LINE
+      </a>
+
+      {/* Step 2: link this account, so Scout knows which LINE chat is yours. */}
+      {!status.available && <p className="text-[13px] text-muted">การเชื่อมบัญชียังไม่เปิดบน server นี้</p>}
 
       {status.available && status.linked && (
-        <div className="flex items-center gap-2">
-          <span className="flex-1 text-sm font-semibold text-teal">เชื่อมแล้ว ✓</span>
-          <Button variant="ghost" onClick={() => run(async () => { await api.lineUnlink(); setCode(null); await load(); })}>
+        <div className="flex min-h-[44px] items-center gap-2 border-t border-line pt-3">
+          <span className="flex-1 text-sm font-semibold text-teal">✓ เชื่อมบัญชีแล้ว</span>
+          <button type="button" className="min-h-[40px] px-2 text-sm text-muted underline-offset-2 hover:underline"
+            onClick={() => run(async () => { await api.lineUnlink(); setCode(null); await load(); })}>
             เลิกเชื่อม
-          </Button>
+          </button>
         </div>
       )}
 
       {status.available && !status.linked && !code && (
-        <div><Button onClick={() => run(async () => setCode(await api.lineCode()))}>เชื่อม LINE</Button></div>
+        <div className="flex items-center gap-3 border-t border-line pt-3">
+          <p className="flex-1 text-[13px] leading-snug text-muted">เพิ่มเพื่อนแล้ว? เชื่อมบัญชีเพื่อเริ่มรับข้อความ</p>
+          <Button variant="ghost" onClick={() => run(async () => setCode(await api.lineCode()))}>เชื่อมบัญชี</Button>
+        </div>
       )}
 
       {status.available && !status.linked && code && (
-        <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
-          <li>
-            เพิ่ม Scout เป็นเพื่อนใน LINE
-            {code.add_friend_url && (
-              <> {" "}<a href={code.add_friend_url} target="_blank" rel="noopener noreferrer" className="font-bold text-link">เพิ่มเพื่อน</a></>
-            )}
-          </li>
-          <li>
-            ส่งรหัสนี้ในแชท Scout:{" "}
-            <span className="rounded-lg bg-inner px-2 py-0.5 font-mono text-lg font-bold tracking-widest">{code.code}</span>
-            {code.send_url && (
-              <> {" "}<a href={code.send_url} target="_blank" rel="noopener noreferrer" className="font-bold text-link">เปิด LINE พร้อมรหัส</a></>
-            )}
-            <span className="block text-xs text-muted">ใช้ได้ถึง {time} น. ใช้ได้ครั้งเดียว</span>
-          </li>
-          <li className="text-muted">รอสักครู่ หน้านี้จะเปลี่ยนเป็น &quot;เชื่อมแล้ว ✓&quot; เอง</li>
-        </ol>
+        <div className="flex flex-col items-center gap-2 rounded-[14px] bg-inner p-4 text-center">
+          <p className="text-sm">ส่งรหัสนี้ในแชท Scout</p>
+          <span className="font-mono text-3xl font-bold tracking-[0.3em]">{code.code}</span>
+          {code.send_url && (
+            <a href={code.send_url} target="_blank" rel="noopener noreferrer" className="min-h-[40px] py-2 text-sm font-bold text-link">
+              เปิด LINE พร้อมรหัส ›
+            </a>
+          )}
+          <p className="text-xs text-muted">ใช้ได้ถึง {time} น. ครั้งเดียว · ส่งแล้วหน้านี้จะขึ้น &quot;เชื่อมบัญชีแล้ว&quot; เอง</p>
+        </div>
       )}
 
       {error && <p className="text-xs text-coral">{error}</p>}
-    </Card>
+    </div>
+  );
+}
+
+/** A green chat bubble, the colour people know from LINE (our own drawing, not LINE's logo file). */
+function LineBubble() {
+  return (
+    <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#06C755]">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="white">
+        <path d="M12 3.5c-5 0-9 3.2-9 7.2 0 3.6 3.2 6.6 7.5 7.1.3.1.7.2.8.5.1.2 0 .6 0 .9l-.1.8c0 .2-.2.9.8.5s5.4-3.2 7.4-5.5c1.4-1.5 2-3 2-4.3 0-4-4-7.2-9-7.2Z" />
+      </svg>
+    </span>
   );
 }

@@ -28,7 +28,7 @@ GitHub Actions 07:30 ──> POST /jobs/pipeline, then /jobs/morning (Render) �
 | `LINE_CHANNEL_SECRET` | from step 2.2 |
 | `LINE_CHANNEL_ACCESS_TOKEN` | from step 2.3 |
 | `LINE_ADD_FRIEND_URL` | from step 1.5 |
-| `LINE_BOT_BASIC_ID` | optional: Scout's basic ID (starts with `@`, top of the LINE OA Manager home page). Adds a "เปิด LINE พร้อมรหัส" link so students only tap Send |
+| `LINE_BOT_BASIC_ID` | optional: Scout's basic ID (starts with `@`, top of the LINE OA Manager home page). Adds a "เปิด LINE พร้อมรหัส" link so students only tap Send. If `LINE_ADD_FRIEND_URL` is empty, the add-friend link is built from this too |
 | `APP_URL` | your Vercel URL |
 | `JOB_SECRET` | random text: `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
 

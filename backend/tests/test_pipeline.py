@@ -3,12 +3,12 @@
 The main thing we prove: a page that didn't change is NOT sent to the LLM.
 """
 
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy import select
 
-from src.db import AgentAction, EventRow, User, WatchedUrl, make_session_factory
+from src.db import AgentAction, EventRow, SourceDocument, User, WatchedUrl, make_session_factory
 from src.extract import ExtractError, ExtractOutput
 from src.models import Eligibility, Event, FieldConfidence, RawDocument
 from src.pipeline import run_pipeline
@@ -195,3 +195,26 @@ def test_old_event_gets_its_page_picture_without_calling_claude(setup):
     with Session() as db:
         row = db.scalar(select(EventRow).where(EventRow.name == "Workshop Git"))
     assert row.data["image_url"] == "https://uni.example/img/git.jpg"
+
+
+def test_unchanged_listing_still_finds_old_pictures_once_a_week(setup):
+    Session, web, claude = setup
+    run(Session, web, claude)  # first run: pages had no picture yet
+    web.images["https://uni.example/detail/1"] = "https://uni.example/img/git.jpg"
+    # Pretend that run was 8 days ago.
+    with Session() as db:
+        for doc in db.scalars(select(SourceDocument)):
+            doc.last_checked_at = datetime.now(timezone.utc) - timedelta(days=8)
+        db.commit()
+    claude.calls.clear()
+
+    run(Session, web, claude)  # the listing didn't change
+
+    assert claude.calls == []  # pictures are plain code, never an LLM call
+    with Session() as db:
+        row = db.scalar(select(EventRow).where(EventRow.name == "Workshop Git"))
+        assert row.data["image_url"] == "https://uni.example/img/git.jpg"
+        # Page 2 still has no picture, but was just tried: the next run leaves it alone.
+        page2 = db.scalar(select(SourceDocument).where(SourceDocument.source_ref == "https://uni.example/detail/2"))
+        tried = page2.last_checked_at.replace(tzinfo=timezone.utc)
+    assert datetime.now(timezone.utc) - tried < timedelta(minutes=1)

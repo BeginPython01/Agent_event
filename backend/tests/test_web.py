@@ -109,3 +109,24 @@ def test_find_image_url_skips_missing_logo_and_non_http():
     assert web.find_image_url(_page(""), BASE) is None
     assert web.find_image_url(_page('<meta property="og:image" content="/assets/site-logo.png">'), BASE) is None
     assert web.find_image_url(_page('<meta property="og:image" content="javascript:alert(1)">'), BASE) is None
+
+
+def test_find_image_url_skips_template_text_and_tries_the_next_tag():
+    html = _page('<meta name="twitter:image" content="{$og_image}">'
+                 '<meta property="og:image" content="/img/logo.png">'
+                 '<meta property="og:image" content="/img/poster.jpg">')
+    assert web.find_image_url(html, BASE) == "https://example.com/img/poster.jpg"
+
+
+def test_find_image_url_asks_for_https_on_an_https_page():
+    # MFU's pages are https but their og:image says http: the browser would block it.
+    html = _page('<meta property="og:image" content="http://example.com/poster.jpg">')
+    assert web.find_image_url(html, "https://example.com/news/1.html") == "https://example.com/poster.jpg"
+    assert web.find_image_url(html, "http://example.com/news/1.html") == "http://example.com/poster.jpg"
+
+
+def test_find_image_url_falls_back_to_big_picture_in_the_article():
+    html = ("<html><body><nav><img src='/menu.jpg'></nav><main><p>Camp</p>"
+            "<img src='/icons/pin.png'><img src='/tiny.jpg' width='40'>"
+            "<img src='/files/camp-poster.jpg' width='1414' height='2000'></main></body></html>")
+    assert web.find_image_url(html, BASE) == "https://example.com/files/camp-poster.jpg"
