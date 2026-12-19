@@ -28,13 +28,13 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 | | |
 |---|---|
 | **Date** | 23 Nov 2026 · Yene (solo): wrote the project brief, tested the first extractor. |
-| **What we did** | Started the project. Wrote `PROJECT_BRIEF.md`: an agent that finds events for students, checks if they can join, and reminds them. Phase 1: code that takes a URL, fetches the page and asks Claude to pull out event details as JSON that follows a schema (Pydantic + structured output). Where the idea came from: when I was applying to university, I had to pay the fee for the A-Level, TGAT and TPAT exams before a deadline. I was in Finland at the time and the internet was slow, so I planned to pay after I got back to Thailand. Then I forgot, the deadline passed, and I could not take those exams, so I applied through the Portfolio round instead. One missed deadline changed my whole plan, and that is the problem Scout tries to stop. |
+| **What we did** | Started the project. Wrote `PROJECT_BRIEF.md`: an agent that finds events for students, checks if they can join, and reminds them. Phase 1: code that takes a URL, fetches the page and asks Claude to pull out event details as JSON that follows a schema (Pydantic + structured output). Where the idea came from: I rarely turn on notifications and almost never check the news, only once in a while, so I often miss things. I once missed an exam because I forgot to pay the exam fee: I never put it in my calendar. So I wanted something that reminds me. The idea came from my mom. She nags me about small things, but those are exactly the small things I forget. I thought: what if I had an app that reminds me like my mom does, and also watches the websites I want news from? |
 | **What the AI did, and what we decided** | Claude Code wrote the code and 7 tests and explained each file. We chose `claude-haiku-5-5` with effort `low`, because pulling details out of a page doesn't need deep thinking, and Haiku is cheap and fast. We set a hard rule: if a value isn't in the text, it is `null`, never a guess, because a wrong deadline is worse than no deadline. |
 | **What we changed, and why** | Many Thai sites don't say their text encoding, so Thai text came out broken. Fixed with `apparent_encoding`. Devpost gave only 89 characters of text, because the page is built with JavaScript. We added a warning and noted that we may need Playwright later. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #1](https://github.com/BeginPython01/Agent_event/pull/1), `backend/src/extract.py`, `backend/tests/` |
 
-**What I learned:** [Yene: in your own words]
+**What I learned:** At first I had a problem with planning. I changed the plan a lot and lost time. I learned that planning the project well at the start is better than changing it after I have started building. Now I write the plan in the project brief first and follow it.
 
 ### Entry 2
 
