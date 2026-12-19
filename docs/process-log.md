@@ -41,28 +41,15 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 | | |
 |---|---|
 | **Date** | 23 Nov 2026 · Yene (solo) |
-| **What we did** | Changed from a command-line tool to a web app + PWA (installs on a phone without the App Store), with notifications on Telegram and LINE. Compared the real cost of a web app, a PWA and a mobile app and chose the PWA because it is free and fits the time we have. Made a 7-page mockup (Login, Profile, Feed, Sources, Settings, Stats, Application draft). |
-| **What the AI did, and what we decided** | Claude asked questions before starting (app type, what goes in the application draft page), then built a clickable mockup. We decided the AI does not write made-up experience in the application draft: it leaves [brackets] for the student to fill in, and it never submits an application for the user. |
-| **What we changed, and why** | LINE Notify has shut down, so we must use the LINE Messaging API, whose free plan limits push messages. So LINE only sends important things. |
+| **What we did** | Changed from a command-line tool to a web app + PWA (installs on a phone without the App Store), with notifications on Telegram and LINE. Compared the real cost of a web app, a PWA and a mobile app and chose the PWA because it is free and fits the time we have. Made a 7-page mockup (Login, Profile, Feed, Sources, Settings, Stats, Application draft). Then picked a dark glass theme: used a "glassy dashboard" component as a starting point and changed the prompt (dark mode first, gradient background, keep only the board, animation and the AI orb). Made mockup v2 (desktop + mobile). |
+| **What the AI did, and what we decided** | Claude asked questions before starting (app type, what goes in the application draft page, colours, which features to keep), then built a clickable mockup and wrote the adapted prompt (`docs/prompts/frontend-glassy-dashboard.md`). We decided the AI does not write made-up experience in the application draft: it leaves [brackets] for the student to fill in, and it never submits an application for the user. We also decided not to keep other people's code in the repo, and to check the licence before using any. |
+| **What we changed, and why** | LINE Notify has shut down, so we must use the LINE Messaging API, whose free plan limits push messages. So LINE only sends important things. The original component had 3 problems with Thai: the Manrope font has no Thai letters, negative `letter-spacing` made vowels and tone marks overlap, and `line-height` 1.03 cut off upper and lower vowels. We added IBM Plex Sans Thai and fixed all three values. |
 | **Help received** | None. Solo session. |
-| **Evidence** | `PROJECT_BRIEF.md` section 10 (23 Nov lines) |
+| **Evidence** | `PROJECT_BRIEF.md` section 10 (23 Nov lines), `docs/prompts/frontend-glassy-dashboard.md` |
 
 **What I learned:** [Yene: in your own words]
 
 ### Entry 3
-
-| | |
-|---|---|
-| **Date** | 23 Nov 2026 · Yene (solo) |
-| **What we did** | Picked a dark glass theme. Used a "glassy dashboard" component as a starting point and changed the prompt: dark mode first, gradient background, keep only the board, animation and the AI orb. Made mockup v2 (desktop + mobile). |
-| **What the AI did, and what we decided** | Claude asked about colours, background and which features to keep, then wrote the adapted prompt (`docs/prompts/frontend-glassy-dashboard.md`). We decided not to keep other people's code in the repo, and to check the licence before using any. |
-| **What we changed, and why** | The original component had 3 problems with Thai: the Manrope font has no Thai letters, negative `letter-spacing` made vowels and tone marks overlap, and `line-height` 1.03 cut off upper and lower vowels. We added IBM Plex Sans Thai and fixed all three values. |
-| **Help received** | None. Solo session. |
-| **Evidence** | `docs/prompts/frontend-glassy-dashboard.md` |
-
-**What I learned:** [Yene: in your own words]
-
-### Entry 4
 
 | | |
 |---|---|
@@ -75,7 +62,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 5
+### Entry 4
 
 | | |
 |---|---|
@@ -88,7 +75,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 6
+### Entry 5
 
 | | |
 |---|---|
@@ -101,7 +88,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 7
+### Entry 6
 
 | | |
 |---|---|
@@ -114,7 +101,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 8
+### Entry 7
 
 | | |
 |---|---|
@@ -127,7 +114,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 9
+### Entry 8
 
 | | |
 |---|---|
@@ -140,7 +127,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 10
+### Entry 9
 
 | | |
 |---|---|
@@ -153,7 +140,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 11
+### Entry 10
 
 | | |
 |---|---|
@@ -166,7 +153,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 12
+### Entry 11
 
 | | |
 |---|---|
@@ -179,7 +166,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 13
+### Entry 12
 
 | | |
 |---|---|
@@ -192,7 +179,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 14
+### Entry 13
 
 | | |
 |---|---|
@@ -205,7 +192,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 15 (new draft)
+### Entry 14
 
 | | |
 |---|---|
@@ -218,7 +205,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 16 (new draft)
+### Entry 15
 
 | | |
 |---|---|
@@ -228,6 +215,19 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 | **What we changed, and why** | No event pictures yet, so cards use gradients + 3D shapes by category. A review found bugs (mouse tap on "see more"), fixed in the same PR. [Yene: why you chose a swipe deck]. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #17](https://github.com/BeginPython01/Agent_event/pull/17)–[#19](https://github.com/BeginPython01/Agent_event/pull/19), https://agent-event.vercel.app/demo, `docs/screenshots/` |
+
+**What I learned:** [Yene: in your own words]
+
+### Entry 16
+
+| | |
+|---|---|
+| **Date** | 10–17 Dec 2026 · Yene (solo): [Yene: what you did yourself, e.g. chose the design, tried it on your phone] |
+| **What we did** | Redesigned the app into the "Clean" design (dark grey + blue, yellow only on the Scout mascot). Home became a list (search, watched sites, open / new / closing tabs) with swipe mode as an option; Scout's page became a real chat; month calendar that asks before adding; Settings with a "delete my data" confirm. Added real event pictures from each page's `og:image`, a Profile page (what Scout uses to check eligibility, with a completeness bar), and a desktop layout (sidebar, chart of events I can still apply to). Also made `docs/guide.html`, one page that explains every part of Scout, so I can study my own code. Why I redesigned again: [Yene: your reason]. |
+| **What the AI did, and what we decided** | Claude Code built the pages and kept the logic in `lib/` (`deck.ts`, `eventView.ts`, `profileView.ts`, `desktopView.ts`), not in the UI, so a future redesign doesn't break the rules. Event pictures come only from the page itself, never from the LLM, and suspicious (scam-looking) events get a drawing instead of their picture. Adding to the calendar still needs my confirm: Scout opens a Google Calendar link and I save it there. |
+| **What we changed, and why** | [Yene: what you checked or changed yourself, e.g. tested /demo on your phone, found something to fix]. Result: [Yene: one number, e.g. tests passing (the backend has 153 test functions), or how many events showed a real picture]. |
+| **Help received** | None. Solo session. |
+| **Evidence** | [PR #21](https://github.com/BeginPython01/Agent_event/pull/21)–[#25](https://github.com/BeginPython01/Agent_event/pull/25), https://agent-event.vercel.app/demo, `docs/guide.html` |
 
 **What I learned:** [Yene: in your own words]
 
