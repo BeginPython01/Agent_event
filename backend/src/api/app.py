@@ -85,6 +85,16 @@ def line_send_url(basic_id: str | None, code: str) -> str | None:
     return f"https://line.me/R/oaMessage/{quote(basic_id)}/?{quote(code)}"
 
 
+def line_add_friend_url(basic_id: str | None) -> str | None:
+    """LINE's own "add friend" link for an Official Account: https://line.me/R/ti/p/{basic id}.
+
+    Used when LINE_ADD_FRIEND_URL isn't set, so one setting (the basic id) is enough for both links.
+    """
+    if not basic_id:
+        return None
+    return f"https://line.me/R/ti/p/{quote(basic_id)}"
+
+
 def create_app(database_url: str | None = None, calendar_factory=default_calendar,
                verifier=None, allow_dev_login: bool | None = None, chat_client=None,
                line_client=None, line_secret: str | None = None, job_secret: str | None = None) -> FastAPI:
@@ -94,8 +104,8 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
     line_client = line_client or line_from_env()
     line_secret = line_secret if line_secret is not None else os.getenv("LINE_CHANNEL_SECRET", "")
     job_secret = job_secret if job_secret is not None else os.getenv("JOB_SECRET", "")
-    add_friend_url = os.getenv("LINE_ADD_FRIEND_URL") or None
     line_basic_id = os.getenv("LINE_BOT_BASIC_ID", "").strip() or None  # e.g. "@123abcde" (optional)
+    add_friend_url = os.getenv("LINE_ADD_FRIEND_URL") or line_add_friend_url(line_basic_id)
     webhook = WebhookHandler(line_client, app_url=os.getenv("APP_URL", "")) if line_client else None
     verifier = verifier or verifier_from_env()
     if allow_dev_login is None:

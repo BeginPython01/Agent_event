@@ -18,7 +18,7 @@ import time
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta, timezone
 
 import anthropic
 from dotenv import load_dotenv
@@ -47,6 +47,11 @@ class RunSummary:
     input_tokens: int = 0
     output_tokens: int = 0
     errors: list[str] = field(default_factory=list)
+
+
+# Old pages without a picture: how many to re-open per run, and how often per page.
+MAX_PICTURE_REFETCH = 5
+PICTURE_RECHECK_DAYS = 7
 
 
 def short_title(title: str | None) -> str:
@@ -100,6 +105,7 @@ class _Run:
             self.summary.pages_skipped += 1
             log_action(self.session, watchers, "skip_unchanged",
                        f"หน้า “{short_title(doc.title)}” ไม่มีอะไรเปลี่ยน ข้ามการเรียก AI", source_ref=url)
+            self.refresh_missing_pictures(url)
             return
 
         detail_urls = find_detail_links(doc, pattern, max_items)
@@ -216,6 +222,37 @@ class _Run:
         if len(rows) == 1 and not rows[0].data.get("image_url"):
             # Assign a new dict: SQLAlchemy only notices a JSON change when the value is replaced.
             rows[0].data = {**rows[0].data, "image_url": doc.image_url}
+
+    def refresh_missing_pictures(self, listing_url: str) -> None:
+        """Re-open a few old detail pages whose event still has no picture.
+
+        When a listing page doesn't change, we never open its detail pages again,
+        so events saved before we read pictures would keep the drawing forever.
+        Plain code, no LLM. Polite limits: at most MAX_PICTURE_REFETCH pages per
+        run, and each page at most once every PICTURE_RECHECK_DAYS days.
+        """
+        cutoff = utcnow() - timedelta(days=PICTURE_RECHECK_DAYS)
+        docs = self.session.scalars(select(SourceDocument).where(
+            SourceDocument.found_via == listing_url, SourceDocument.is_listing.is_(False)))
+        opened = 0
+        for saved in docs:
+            if opened >= MAX_PICTURE_REFETCH:
+                break
+            checked = saved.last_checked_at
+            if checked.tzinfo is None:  # SQLite forgets the timezone; our times are UTC
+                checked = checked.replace(tzinfo=timezone.utc)
+            rows = list(self.session.scalars(select(EventRow).where(EventRow.document_id == saved.id)))
+            if checked > cutoff or len(rows) != 1 or rows[0].data.get("image_url"):
+                continue
+            opened += 1
+            saved.last_checked_at = utcnow()  # count the try even if it fails, so we don't retry every run
+            time.sleep(self.delay)
+            try:
+                detail = self.fetch(saved.source_ref)
+            except FetchError:
+                continue
+            self.summary.pages_read += 1
+            self.add_missing_picture(saved, detail)
 
     def log_filtered(self, new_events: list[EventRow], watchers: list[int]) -> None:
         """Tell each user how many of the NEW events they can't join, and why."""

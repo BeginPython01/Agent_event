@@ -218,3 +218,9 @@ def test_send_url_opens_chat_with_code():
     from src.api.app import line_send_url
     assert line_send_url(None, "123456") is None  # no basic id: the web app shows the code only
     assert line_send_url("@123abcd", "123456") == "https://line.me/R/oaMessage/%40123abcd/?123456"
+
+
+def test_add_friend_link_from_basic_id():
+    from src.api.app import line_add_friend_url
+    assert line_add_friend_url(None) is None  # nothing set: the web app uses its own fallback link
+    assert line_add_friend_url("@847abcd") == "https://line.me/R/ti/p/%40847abcd"  # LINE's documented form

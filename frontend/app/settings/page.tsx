@@ -1,16 +1,19 @@
 "use client";
 // Settings ("Clean" design, opened from the gear on Scout's page): account, profile, LINE,
 // websites Scout watches, privacy, and "delete my data" (PDPA) behind a confirm sheet.
+// Laid out like a phone's own Settings app (grey section labels + rows) so it is easy to scan.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ConfirmSheet } from "@/components/Feedback";
 import LineCard from "@/components/LineCard";
+import { Avatar, useGoogleName } from "@/components/Avatar";
 import { Button, Card, ErrorBox } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { api, getUserId, setUserId } from "@/lib/api";
 import { exitDemo, isDemo } from "@/lib/demo";
 import { supabase } from "@/lib/supabase";
+import { siteParts } from "@/lib/settingsView";
 import type { WatchedUrl } from "@/lib/types";
 
 export default function Settings() {
@@ -23,6 +26,8 @@ export default function Settings() {
   const [error, setError] = useState<string | null>(null);
   const [demo, setDemo] = useState(false);
   const [askDelete, setAskDelete] = useState(false);
+  const [adding, setAdding] = useState(false); // is the "add a website" form open?
+  const who = useGoogleName();
 
   const refresh = async () => {
     try {
@@ -75,6 +80,7 @@ export default function Settings() {
       await api.addWatched(url, pattern || null);
       setUrl("");
       setPattern("");
+      setAdding(false);
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -90,11 +96,11 @@ export default function Settings() {
     }
   };
 
-  const input = "min-h-[44px] w-full rounded-xl bg-inner px-3 text-base outline-none focus:ring-2 focus:ring-primary";
+  const input = "min-h-[46px] w-full rounded-xl bg-inner px-3 text-base outline-none focus:ring-2 focus:ring-primary";
   const back = () => (window.history.length > 1 ? router.back() : router.push("/scout"));
 
   return (
-    <div className="flex flex-col gap-3 px-[18px] pb-8">
+    <div className="flex flex-col gap-2 px-[18px] pb-10">
       <div className="-mx-[18px] flex items-center justify-between px-[18px] pb-2 pt-5">
         <button type="button" onClick={back} aria-label="ปิด" className="flex h-11 w-11 items-center justify-center rounded-full bg-card">
           <svg viewBox="0 0 16 16" width="18" height="18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
@@ -104,90 +110,135 @@ export default function Settings() {
       </div>
       {error && <ErrorBox message={error} />}
 
-      {demo ? (
-        <Card className="flex flex-col gap-3">
-          <h2 className="text-base font-bold">บัญชี (โหมดตัวอย่าง)</h2>
-          <p className="text-sm text-muted">ตอนนี้ดูข้อมูลตัวอย่างอยู่ ยังไม่ได้ login</p>
-          <div><Button onClick={signOut}>ออกจากโหมดตัวอย่าง แล้ว login จริง</Button></div>
-        </Card>
-      ) : supabase ? (
-        <Card className="flex flex-col gap-3">
-          <h2 className="text-base font-bold">บัญชี</h2>
-          <p className="text-sm">
-            เข้าสู่ระบบด้วย Google แล้ว {userId && <span className="text-muted">(Scout user #{userId} ใช้กับคำสั่ง email_run)</span>}
-          </p>
-          <div><Button variant="ghost" onClick={signOut}>ออกจากระบบ</Button></div>
-        </Card>
+      {/* Account: one short row. The long buttons only appear in the old id-login mode. */}
+      {demo || supabase ? (
+        <Group>
+          <div className="flex min-h-[64px] items-center gap-3 py-2">
+            <Avatar name={who.name} src={who.avatar} size={44} />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-[15px] font-semibold">{demo ? "โหมดตัวอย่าง" : who.name ?? "บัญชี Google"}</span>
+              <span className="text-[13px] text-muted">{demo ? "ข้อมูลทั้งหมดเป็นตัวอย่าง" : "เข้าสู่ระบบด้วย Google แล้ว"}</span>
+            </div>
+          </div>
+        </Group>
       ) : (
-      <Card className="flex flex-col gap-3">
-        <h2 className="text-base font-bold">บัญชี (โหมดทดลอง)</h2>
-        {userId ? (
-          <p className="text-sm">เข้าสู่ระบบเป็น user <strong>#{userId}</strong></p>
-        ) : (
-          <p className="text-sm text-muted">ยังไม่ได้เข้าสู่ระบบ Google login จะมาแทนส่วนนี้</p>
-        )}
-        <div className="flex flex-wrap items-end gap-2">
-          <Button onClick={createUser}>สร้างบัญชีใหม่</Button>
-          <label className="flex flex-col gap-1 text-xs text-muted">
-            หรือใส่ user id ที่มีอยู่
-            <input value={typedId} onChange={(e) => setTypedId(e.target.value)} inputMode="numeric" className={`${input} w-28`} />
-          </label>
-          <Button variant="ghost" disabled={!typedId} onClick={() => login(typedId)}>ใช้ id นี้</Button>
-        </div>
-      </Card>
+        <Card className="flex flex-col gap-3">
+          <h2 className="text-base font-bold">บัญชี (โหมดทดลอง)</h2>
+          {userId ? (
+            <p className="text-sm">เข้าสู่ระบบเป็น user <strong>#{userId}</strong></p>
+          ) : (
+            <p className="text-sm text-muted">ยังไม่ได้เข้าสู่ระบบ Google login จะมาแทนส่วนนี้</p>
+          )}
+          <div className="flex flex-wrap items-end gap-2">
+            <Button onClick={createUser}>สร้างบัญชีใหม่</Button>
+            <label className="flex flex-col gap-1 text-xs text-muted">
+              หรือใส่ user id ที่มีอยู่
+              <input value={typedId} onChange={(e) => setTypedId(e.target.value)} inputMode="numeric" className={`${input} w-28`} />
+            </label>
+            <Button variant="ghost" disabled={!typedId} onClick={() => login(typedId)}>ใช้ id นี้</Button>
+          </div>
+        </Card>
       )}
 
       {userId && (
         <>
-          <Card className="flex items-center gap-3">
-            <div className="flex flex-1 flex-col gap-0.5">
-              <h2 className="text-base font-bold">โปรไฟล์</h2>
-              <p className="text-xs text-muted">อายุ ระดับชั้น สาขา ความสนใจ ใช้เช็คว่าสมัครกิจกรรมไหนได้</p>
-            </div>
-            <Link href="/profile" className="min-h-[40px] rounded-full border border-line px-4 py-2 text-sm font-bold">ดู / แก้ไข</Link>
-          </Card>
+          <div id="line" className="mt-3 scroll-mt-4"><LineCard /></div>
 
-          <div id="line" className="scroll-mt-4"><LineCard /></div>
+          <SectionLabel>ข้อมูลของฉัน</SectionLabel>
+          <Group>
+            <RowLink href="/profile" title="โปรไฟล์" sub="อายุ ระดับชั้น สาขา ใช้เช็คว่าสมัครได้ไหม" />
+          </Group>
 
-          <Card className="flex scroll-mt-4 flex-col gap-3">
-            <h2 id="sites" className="scroll-mt-4 text-base font-bold">เว็บที่ให้ Scout ติดตาม</h2>
-            <ul className="flex flex-col gap-2">
-              {watched.map((w) => (
-                <li key={w.id} className="flex items-center gap-2 text-sm">
-                  <span className="min-w-0 flex-1 truncate">{w.url}</span>
-                  <Button variant="ghost" onClick={async () => { await api.removeWatched(w.id); refresh(); }}>ลบ</Button>
-                </li>
-              ))}
-              {watched.length === 0 && <li className="text-sm text-muted">ยังไม่มี</li>}
-            </ul>
-            <form onSubmit={add} className="flex flex-col gap-2">
-              <label className="flex flex-col gap-1 text-xs text-muted">
-                URL หน้ารวมข่าว หรือหน้ากิจกรรม
-                <input required type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://mfu.ac.th/news/news-seminar.html" className={input} />
-              </label>
-              <label className="flex flex-col gap-1 text-xs text-muted">
-                คำในลิงก์หน้าข่าว (ถ้าเป็นหน้ารวม) เช่น news-detail
-                <input value={pattern} onChange={(e) => setPattern(e.target.value)} className={input} />
-              </label>
-              <div><Button type="submit">เพิ่มเว็บ</Button></div>
-            </form>
-          </Card>
+          <SectionLabel id="sites">เว็บที่ Scout ติดตาม{watched.length > 0 && ` (${watched.length})`}</SectionLabel>
+          <Group>
+            {watched.map((w) => {
+              const site = siteParts(w.url);
+              return (
+                <div key={w.id} className="flex min-h-[60px] items-center gap-3 border-b border-line py-2">
+                  <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-inner text-sm font-bold text-link">{site.letter}</span>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[15px] font-semibold">{site.host}</span>
+                    {site.path && <span className="truncate text-[12px] text-muted">{site.path}</span>}
+                  </div>
+                  <button type="button" aria-label={`เลิกติดตาม ${site.host}`}
+                    onClick={async () => { await api.removeWatched(w.id); refresh(); }}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-inner">
+                    <svg viewBox="0 0 16 16" width="14" height="14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+                  </button>
+                </div>
+              );
+            })}
+            {watched.length === 0 && <p className="border-b border-line py-4 text-sm text-muted">ยังไม่มีเว็บที่ติดตาม</p>}
 
-          <div className="flex flex-col rounded-[18px] bg-card px-4 py-1">
-            <Link href="/privacy" className="flex min-h-[52px] items-center justify-between border-b border-line text-[15px]">
-              Privacy policy <span aria-hidden="true">›</span>
-            </Link>
-            <button type="button" onClick={() => setAskDelete(true)} className="min-h-[52px] text-start text-[15px] font-semibold text-brick">
+            {/* The add form stays folded until asked for: a long form is the hardest part to read on a phone. */}
+            {!adding ? (
+              <button type="button" onClick={() => setAdding(true)} className="flex min-h-[52px] w-full items-center gap-3 text-[15px] font-semibold text-link">
+                <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-inner text-lg">+</span> เพิ่มเว็บ
+              </button>
+            ) : (
+              <form onSubmit={add} className="flex flex-col gap-3 py-3">
+                <label className="flex flex-col gap-1.5 text-[13px] text-muted">
+                  ลิงก์หน้ารวมข่าว หรือหน้ากิจกรรม
+                  <input required type="url" autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://mfu.ac.th/news/news-seminar.html" className={input} />
+                </label>
+                <details className="text-[13px] text-muted">
+                  <summary className="min-h-[36px] cursor-pointer py-2">ตั้งค่าเพิ่มเติม (ไม่ใส่ก็ได้)</summary>
+                  <label className="flex flex-col gap-1.5">
+                    คำที่อยู่ในลิงก์ของแต่ละข่าว เช่น news-detail
+                    <input value={pattern} onChange={(e) => setPattern(e.target.value)} className={input} />
+                  </label>
+                </details>
+                <div className="flex gap-2">
+                  <Button type="submit">เพิ่มเว็บ</Button>
+                  <Button variant="ghost" onClick={() => { setAdding(false); setUrl(""); setPattern(""); }}>ยกเลิก</Button>
+                </div>
+              </form>
+            )}
+          </Group>
+
+          <SectionLabel>ความเป็นส่วนตัว</SectionLabel>
+          <Group>
+            <RowLink href="/privacy" title="Privacy policy" />
+            <button type="button" onClick={() => setAskDelete(true)} className="min-h-[52px] w-full text-start text-[15px] font-semibold text-brick">
               ลบข้อมูลของฉันทั้งหมด
             </button>
-          </div>
+          </Group>
         </>
       )}
-      <p className="mt-2 text-center text-xs text-dim">Scout is an AI assistant, not a person</p>
+
+      {(demo || supabase) && (
+        <button type="button" onClick={signOut} className="mt-4 min-h-[50px] rounded-[18px] bg-card text-[15px] font-semibold">
+          {demo ? "ออกจากโหมดตัวอย่าง แล้ว login จริง" : "ออกจากระบบ"}
+        </button>
+      )}
+      <p className="mt-3 text-center text-xs text-dim">Scout is an AI assistant, not a person</p>
 
       <ConfirmSheet open={askDelete} danger title="ลบข้อมูลทั้งหมด?"
         text="Scout จะลบบัญชี, event ที่เก็บไว้, เว็บที่ติดตาม และการเชื่อม LINE ทั้งหมดทันที ย้อนกลับไม่ได้"
         ok="ลบทั้งหมด" onOk={deleteMe} onClose={() => setAskDelete(false)} />
     </div>
+  );
+}
+
+// Small layout pieces, like a phone's own Settings app: grey label, then a card of rows.
+
+function SectionLabel({ children, id }: { children: React.ReactNode; id?: string }) {
+  return <h2 id={id} className="mt-4 scroll-mt-4 px-1 text-[13px] font-semibold text-muted">{children}</h2>;
+}
+
+function Group({ children }: { children: React.ReactNode }) {
+  // [&>*:last-child]:border-b-0 = no divider under the last row.
+  return <div className="flex flex-col rounded-[18px] bg-card px-4 [&>*:last-child]:border-b-0">{children}</div>;
+}
+
+function RowLink({ href, title, sub }: { href: string; title: string; sub?: string }) {
+  return (
+    <Link href={href} className="flex min-h-[56px] items-center gap-3 border-b border-line py-2">
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[15px]">{title}</span>
+        {sub && <span className="text-[12px] text-muted">{sub}</span>}
+      </span>
+      <span aria-hidden="true" className="text-lg text-muted">›</span>
+    </Link>
   );
 }

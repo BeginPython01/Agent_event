@@ -47,7 +47,9 @@ export function artFor(e: EventOut): ArtKey {
 export function photoFor(e: EventOut): string | null {
   const url = e.event.image_url;
   if (!url || scamWarning(e) || !/^https?:\/\//.test(url)) return null;
-  return url;
+  // Our site is https, and browsers block http pictures on it ("mixed content").
+  // Older events saved "http://..." (MFU's og:image does this), so ask for https.
+  return url.replace(/^http:\/\//, "https://");
 }
 
 export function colorFor(e: EventOut): string {
