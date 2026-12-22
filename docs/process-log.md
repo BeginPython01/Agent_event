@@ -47,7 +47,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 | **Help received** | None. Solo session. |
 | **Evidence** | `PROJECT_BRIEF.md` section 10 (23 Nov lines), `docs/prompts/frontend-glassy-dashboard.md` |
 
-**What I learned:** **[Draft]** A PWA was the right size for a solo student: free, works on a phone, no App Store. I also learned to test a design with Thai text early, because a font that looks fine in English can break Thai vowels and tone marks.
+**What I learned:** When I give the AI a short, vague prompt for UX/UI, the result looks like every other AI-made website. When my prompt is detailed (colours, what to keep, who uses it), I get an app that fits what I actually need, instead of the AI guessing for me. I also changed the app's design many times, which taught me to decide what I want before asking the AI to build it.
 
 ### Entry 3
 
