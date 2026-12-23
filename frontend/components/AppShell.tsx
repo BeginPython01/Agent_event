@@ -15,6 +15,7 @@ import { ScoutLogo } from "@/components/art";
 import { Avatar, useGoogleName } from "@/components/Avatar";
 import { exitDemo, isDemo } from "@/lib/demo";
 import { nextRun } from "@/lib/desktopView";
+import { markLangReady, tr } from "@/lib/lang";
 
 const NAV = [
   { href: "/", label: "Home", icon: <path d="M3 10 11 3l8 7v9H3Z" /> },
@@ -33,11 +34,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   // Read after the first render: sessionStorage doesn't exist on the server.
   const [demo, setDemo] = useState(false);
-  useEffect(() => setDemo(isDemo()), [pathname]);
+  useEffect(() => {
+    markLangReady(); // from now on tr() may answer in English (lib/lang.ts)
+    setDemo(isDemo());
+    document.documentElement.lang = isDemo() ? "en" : "th"; // screen readers and browser translate use this
+  }, [pathname]);
   const leaveDemo = () => { exitDemo(); setDemo(false); router.replace("/login"); };
 
   if (BARE_PAGES.includes(pathname)) {
-    return <main className="mx-auto min-h-dvh max-w-md bg-bg px-5 py-6">{children}</main>;
+    return <main key={demo ? "en" : "th"} className="mx-auto min-h-dvh max-w-md bg-bg px-5 py-6">{children}</main>;
   }
 
   const active = NAV.findIndex((n) => (n.href === "/" ? pathname === "/" : pathname.startsWith(n.href)));
@@ -52,18 +57,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {demo && (
           <div role="status" className="flex items-center gap-3 bg-card px-4 py-1.5 text-xs text-muted">
-            <span className="flex-1">โหมดตัวอย่าง: ข้อมูลทั้งหมดเป็นตัวอย่าง รีเฟรชแล้วเริ่มใหม่</span>
-            <button type="button" onClick={leaveDemo} className="font-semibold text-link">ออก</button>
+            <span className="flex-1">{tr("โหมดตัวอย่าง: ข้อมูลทั้งหมดเป็นตัวอย่าง รีเฟรชแล้วเริ่มใหม่", "Demo: a made-up student and real public events (items marked \"example\" are made up). Refresh to start over.")}</span>
+            <button type="button" onClick={leaveDemo} className="font-semibold text-link">{tr("ออก", "Exit")}</button>
           </div>
         )}
 
-        {/* key = path: each page slides in a little when you change tab */}
-        <main key={pathname} className={`anim-screen flex min-w-0 flex-1 flex-col ${showBar ? "pb-24 lg:pb-0" : ""} ${
+        {/* key = path: each page slides in a little when you change tab. The language is in the key
+            too: after a refresh in the demo, the page is drawn again in English. */}
+        <main key={`${pathname}-${demo ? "en" : "th"}`} className={`anim-screen flex min-w-0 flex-1 flex-col ${showBar ? "pb-24 lg:pb-0" : ""} ${
           wide ? "" : "lg:mx-auto lg:w-full lg:max-w-2xl"}`}>{children}</main>
       </div>
 
       {showBar && (
-        <nav aria-label="เมนูหลัก"
+        <nav aria-label={tr("เมนูหลัก", "Main menu")}
           className="fixed inset-x-0 bottom-0 z-20 mx-auto grid h-[76px] max-w-md grid-cols-4 border-t border-line bg-bg px-3 pb-3 pt-2 lg:hidden">
           {/* The pill: 1/4 of the bar wide, moved by (tab number x its own width). */}
           {active >= 0 && (
@@ -111,23 +117,23 @@ function Sidebar({ active, pathname }: { active: number; pathname: string }) {
       ))}
       <Link href="/settings#sites" className={`${SIDE_LINK} text-muted hover:bg-card hover:text-ink`}>
         <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M3 11h16M11 3c3 3 3 13 0 16M11 3c-3 3-3 13 0 16" /></svg>
-        เว็บที่ติดตาม
+        {tr("เว็บที่ติดตาม", "Watched sites")}
       </Link>
 
       <div className="flex-1" />
       {run && (
         <div className="my-2 rounded-[14px] border border-line bg-card px-3.5 py-3">
-          <div className="flex justify-between text-[13px] font-semibold">Scout อ่านเว็บรอบถัดไป <span className="font-normal text-muted">{run.label}</span></div>
+          <div className="flex justify-between text-[13px] font-semibold">{tr("Scout อ่านเว็บรอบถัดไป", "Scout's next run")} <span className="font-normal text-muted">{run.label}</span></div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-inner"><i className="block h-full rounded-full bg-[#4FD1A5]" style={{ width: `${run.pct}%` }} /></div>
         </div>
       )}
       <Link href="/scout" className={`${SIDE_LINK} text-[#ECC24E] hover:bg-card`}>
         <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M11 2l2.2 6.3L19.5 11l-6.3 2.2L11 19.5l-2.2-6.3L2.5 11l6.3-2.7Z" /></svg>
-        ถาม Scout <span className="ms-auto rounded border border-current px-1 text-[10px] font-bold">AI</span>
+        {tr("ถาม Scout", "Ask Scout")} <span className="ms-auto rounded border border-current px-1 text-[10px] font-bold">AI</span>
       </Link>
       <Link href="/profile" className={`${SIDE_LINK} gap-2.5 ${pathname === "/profile" ? "bg-inner" : "hover:bg-card"}`}>
         <Avatar name={me.name} src={me.avatar} size={30} />
-        <span className="truncate font-semibold">{me.name ?? "โปรไฟล์"}</span>
+        <span className="truncate font-semibold">{me.name ?? tr("โปรไฟล์", "Profile")}</span>
       </Link>
     </aside>
   );

@@ -9,21 +9,22 @@ import { EventPicture } from "@/components/art/EventPicture";
 import { ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
 import { rowChip } from "@/lib/eventView";
-import { LANES } from "@/lib/format";
+import { lanes } from "@/lib/format";
 import type { Application } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
+import { tr } from "@/lib/lang";
 
 export default function Saved() {
   const { data, error, needsLogin, reload } = useLoad(() => Promise.all([api.applications(), api.events()]));
 
   if (needsLogin) return <NeedsLogin />;
   if (error) return <div className="p-5"><ErrorBox message={error} /></div>;
-  if (!data) return <p className="p-5 text-muted">กำลังโหลด…</p>;
+  if (!data) return <p className="p-5 text-muted">{tr("กำลังโหลด…", "Loading…")}</p>;
   const [apps, events] = data;
 
   const moveNext = async (a: Application) => {
-    const i = LANES.findIndex((l) => l.id === a.lane);
-    const next = LANES[i + 1];
+    const i = lanes().findIndex((l) => l.id === a.lane);
+    const next = lanes()[i + 1];
     if (!next) return;
     await api.setLane(a.event_id, next.id);
     await reload();
@@ -33,20 +34,20 @@ export default function Saved() {
   return (
     <div className="px-[18px] py-5">
       <h1 className="text-[26px] font-semibold">Saved</h1>
-      <p className="text-[13px] text-muted">event ที่เก็บไว้ เรียงตามขั้นการสมัคร</p>
+      <p className="text-[13px] text-muted">{tr("event ที่เก็บไว้ เรียงตามขั้นการสมัคร", "Events you saved, by application step")}</p>
 
       {apps.length === 0 && (
         <div className="anim-pop flex flex-col items-center gap-2 py-10 text-center">
           <ScoutMascot face="smile" className="waving h-[120px] w-[108px]" />
-          <p className="text-sm text-muted">ยังไม่มี event ที่เก็บไว้ ลองปัดขวาในโหมดการ์ดที่หน้า Home ดูนะ</p>
-          <Link href="/" className="mt-1 rounded-[14px] bg-primary px-5 py-3 font-semibold text-white">ไปหน้า Home</Link>
+          <p className="text-sm text-muted">{tr("ยังไม่มี event ที่เก็บไว้ ลองปัดขวาในโหมดการ์ดที่หน้า Home ดูนะ", "Nothing saved yet. Try swiping right on a card from Home.")}</p>
+          <Link href="/" className="mt-1 rounded-[14px] bg-primary px-5 py-3 font-semibold text-white">{tr("ไปหน้า Home", "Go to Home")}</Link>
         </div>
       )}
 
-      {LANES.map((lane, li) => {
+      {lanes().map((lane, li) => {
         const cards = apps.filter((a) => a.lane === lane.id);
         if (cards.length === 0) return null;
-        const next = LANES[li + 1];
+        const next = lanes()[li + 1];
         return (
           <section key={lane.id} aria-label={lane.label} className="mt-[18px]">
             <h2 className="mb-2 text-[15px] font-semibold">{lane.label} <span className="font-normal text-muted">({cards.length})</span></h2>
@@ -64,7 +65,7 @@ export default function Saved() {
                       </span>
                     </Link>
                     {next && (
-                      <button type="button" onClick={() => moveNext(a)} aria-label={`ย้าย ${a.event_name} ไป ${next.label}`}
+                      <button type="button" onClick={() => moveNext(a)} aria-label={tr(`ย้าย ${a.event_name} ไป ${next.label}`, `Move ${a.event_name} to ${next.label}`)}
                         className="shrink-0 rounded-[10px] bg-inner px-3 py-2 text-xs font-semibold transition-transform active:scale-95">
                         {next.label} →
                       </button>

@@ -2,6 +2,7 @@
 
 import { CheckIcon, QuestionIcon } from "./Icons";
 import type { EligibilityStatus } from "@/lib/types";
+import { tr } from "@/lib/lang";
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <div className={`rounded-[18px] bg-card p-4 ${className}`}>{children}</div>;
@@ -25,9 +26,9 @@ export function Chip({ children, tone = "plain" }: { children: React.ReactNode; 
 
 /** Eligibility shown with an icon AND a word, never color alone (color-blind users). */
 export function EligibilityChip({ status }: { status: EligibilityStatus }) {
-  if (status === "eligible") return <Chip tone="teal"><CheckIcon />สมัครได้</Chip>;
-  if (status === "unsure") return <Chip tone="ochre"><QuestionIcon />ไม่แน่ใจ</Chip>;
-  return <Chip tone="coral">สมัครไม่ได้</Chip>;
+  if (status === "eligible") return <Chip tone="teal"><CheckIcon />{tr("สมัครได้", "You can join")}</Chip>;
+  if (status === "unsure") return <Chip tone="ochre"><QuestionIcon />{tr("ไม่แน่ใจ", "Not sure")}</Chip>;
+  return <Chip tone="coral">{tr("สมัครไม่ได้", "You can't join")}</Chip>;
 }
 
 export function Button({

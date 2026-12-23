@@ -1,13 +1,14 @@
 // The rules of the home screen, kept out of the page so a future redesign can swap the UI
 // without touching what each tab or the swipe deck shows.
 //
-// - LIST_TABS + listRows: the 3 tabs above the event list (open / new / closing soon) and search
+// - listTabs + listRows: the 3 tabs above the event list (open / new / closing soon) and search
 // - buildDeck: which events are still waiting to be swiped, in order
 // - loadSkipped / saveSkipped: left swipes, kept in this browser only (localStorage)
 
-import { CATEGORY_TH } from "./format";
+import { categoryName } from "./format";
 import { deadlineDays, scamWarning } from "./eventView";
 import type { EventOut, WatchedUrl } from "./types";
+import { tr } from "./lang";
 
 /**
  * Cards still waiting to be swiped (= "new for you"). An event is left out when it is already
@@ -29,10 +30,10 @@ function isOpen(e: EventOut): boolean {
 
 export type TabId = "open" | "new" | "soon";
 
-export const LIST_TABS: { id: TabId; label: string }[] = [
-  { id: "open", label: "เปิดรับอยู่" },
-  { id: "new", label: "เข้ามาใหม่" },
-  { id: "soon", label: "ใกล้ปิด" },
+export const listTabs = (): { id: TabId; label: string }[] => [
+  { id: "open", label: tr("เปิดรับอยู่", "Open") },
+  { id: "new", label: tr("เข้ามาใหม่", "New") },
+  { id: "soon", label: tr("ใกล้ปิด", "Closing soon") },
 ];
 
 /**
@@ -45,7 +46,7 @@ export const LIST_TABS: { id: TabId; label: string }[] = [
 export function listRows(events: EventOut[], tab: TabId, query: string, skipped: Set<number>): EventOut[] {
   const q = query.trim().toLowerCase();
   let rows = events.filter(isOpen).filter((e) =>
-    !q || [e.event.name, e.event.organizer, e.event.category, CATEGORY_TH[e.event.category]].join(" ").toLowerCase().includes(q));
+    !q || [e.event.name, e.event.organizer, e.event.category, categoryName(e.event.category)].join(" ").toLowerCase().includes(q));
   if (tab === "new") rows = buildDeck(rows, skipped, new Set());
   if (tab === "soon") rows = rows.filter((e) => { const d = deadlineDays(e); return d !== null && d <= 7; });
   return [...rows.filter((e) => !scamWarning(e)), ...rows.filter((e) => scamWarning(e))];
@@ -80,10 +81,15 @@ export function saveSkipped(ids: Set<number>) {
  */
 export function siteTiles(watched: WatchedUrl[], events: EventOut[]): { key: string; name: string; count: number }[] {
   const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
+  // devpost.com hosts each event on its own subdomain (burhacks.devpost.com), so those count too.
+  const isFrom = (e: EventOut, site: string) => {
+    const ref = e.event.source_ref;
+    return !!ref?.startsWith("http") && (host(ref) === site || host(ref).endsWith(`.${site}`));
+  };
   const open = events.filter(isOpen);
   const tiles = watched.map((w) => {
     const h = host(w.url);
-    return { key: `w${w.id}`, name: h, count: open.filter((e) => e.event.source_ref?.startsWith("http") && host(e.event.source_ref) === h).length };
+    return { key: `w${w.id}`, name: h, count: open.filter((e) => isFrom(e, h)).length };
   });
   const fromEmail = open.filter((e) => e.event.source_ref?.startsWith("email:")).length;
   return fromEmail ? [...tiles, { key: "gmail", name: "Gmail", count: fromEmail }] : tiles;

@@ -5,6 +5,7 @@
 // to your calendar by itself, and the website needs no extra Google permission for this.
 
 import type { CalendarItem, ScoutEvent } from "./types";
+import { locale, tr } from "./lang";
 
 /** "YYYY-MM-DD" for a local date (toISOString would shift to UTC and can change the day). */
 export function isoDay(d: Date): string {
@@ -13,7 +14,7 @@ export function isoDay(d: Date): string {
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
-export const WEEKDAYS_TH = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
+export const weekdays = () => tr(["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"], ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
 
 /**
  * The cells of one month, Sunday first. `null` = an empty cell before day 1,
@@ -28,7 +29,7 @@ export function monthCells(year: number, month: number): (string | null)[] {
 }
 
 export function monthTitle(year: number, month: number): string {
-  return new Intl.DateTimeFormat("th-TH", { month: "long", year: "numeric" }).format(new Date(year, month, 1));
+  return new Intl.DateTimeFormat(locale(), { month: "long", year: "numeric" }).format(new Date(year, month, 1));
 }
 
 export function itemsOn(items: CalendarItem[], iso: string): CalendarItem[] {
@@ -50,9 +51,9 @@ export function googleCalendarUrl(item: CalendarItem, ev?: ScoutEvent): string {
   const end = item.kind === "event" && ev?.event_end ? ev.event_end : start;
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: item.kind === "deadline" ? `ปิดรับสมัคร: ${item.name}` : item.name,
+    text: item.kind === "deadline" ? tr(`ปิดรับสมัคร: ${item.name}`, `Deadline: ${item.name}`) : item.name,
     dates: `${compact(start)}/${compact(nextDay(end))}`,
-    details: ["เพิ่มจาก Scout", ev?.register_url ? `สมัคร: ${ev.register_url}` : null].filter(Boolean).join("\n"),
+    details: [tr("เพิ่มจาก Scout", "Added from Scout"), ev?.register_url ? tr(`สมัคร: ${ev.register_url}`, `Apply: ${ev.register_url}`) : null].filter(Boolean).join("\n"),
   });
   if (ev?.location) params.set("location", ev.location);
   return `https://calendar.google.com/calendar/render?${params.toString()}`;

@@ -11,5 +11,5 @@ export default function Demo() {
     startDemo();
     router.replace("/");
   }, [router]);
-  return <p className="text-muted">กำลังเปิดโหมดตัวอย่าง…</p>;
+  return <p className="text-muted">Opening the demo…</p>;
 }

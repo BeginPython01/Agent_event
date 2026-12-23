@@ -6,6 +6,7 @@
 // phones, and keeps the rule "Scout never does a real-world action until you confirm" visible.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { tr } from "@/lib/lang";
 
 export function ConfirmSheet({ open, title, text, ok, danger, onOk, onClose }: {
   open: boolean;
@@ -40,7 +41,7 @@ export function ConfirmSheet({ open, title, text, ok, danger, onOk, onClose }: {
           </button>
           <button type="button" tabIndex={open ? 0 : -1} onClick={onClose}
             className="h-[50px] rounded-[14px] bg-card font-semibold transition-transform active:scale-[0.96]">
-            ยกเลิก
+            {tr("ยกเลิก", "Cancel")}
           </button>
         </div>
       </div>

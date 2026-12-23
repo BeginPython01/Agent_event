@@ -4,7 +4,8 @@
 // The numbers come from lib/desktopView.ts (openOverTime).
 
 import { useRef, useState } from "react";
-import { thaiDate } from "@/lib/format";
+import { shortDate } from "@/lib/format";
+import { tr } from "@/lib/lang";
 
 const W = 1000, H = 260, L = 40, B = 26, T = 10; // drawing size; the SVG scales to its box
 
@@ -30,7 +31,7 @@ export default function DeadlineChart({ points }: { points: { date: Date; count:
 
   return (
     <div ref={box} className="relative h-[260px] w-full" onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="anim-reveal h-full w-full overflow-visible" aria-label="กราฟจำนวน event ที่ยังเปิดรับในแต่ละวัน" role="img">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="anim-reveal h-full w-full overflow-visible" aria-label={tr("กราฟจำนวน event ที่ยังเปิดรับในแต่ละวัน", "Chart: how many events are still open each day")} role="img">
         <defs>
           <linearGradient id="chart-area" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#5B84FF" stopOpacity=".4" />
@@ -51,7 +52,7 @@ export default function DeadlineChart({ points }: { points: { date: Date; count:
       ))}
       {points.map((p, i) => (i % step === 0 && points.length - 1 - i >= step / 2) || i === points.length - 1 ? (
         <span key={i} className={`absolute bottom-0 whitespace-nowrap text-[11px] text-dim ${i === points.length - 1 ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: `${(x(i) / W) * 100}%` }}>
-          {thaiDate(iso(p.date))}
+          {shortDate(iso(p.date))}
         </span>
       ) : null)}
       {hp && hover !== null && (
@@ -61,7 +62,7 @@ export default function DeadlineChart({ points }: { points: { date: Date; count:
             style={{ left: `${(x(hover) / W) * 100}%`, top: `${(y(hp.count) / H) * 100}%` }} />
           <span className="pointer-events-none absolute -translate-x-1/2 -translate-y-[115%] whitespace-nowrap rounded-[10px] border border-line bg-[#101115] px-2.5 py-1.5 text-xs"
             style={{ left: `${(x(hover) / W) * 100}%`, top: `${(y(hp.count) / H) * 100}%` }}>
-            {thaiDate(iso(hp.date))}<b className="block text-sm">{hp.count} งานที่ยังสมัครได้</b>
+            {shortDate(iso(hp.date))}<b className="block text-sm">{hp.count} {tr("งานที่ยังสมัครได้", "still open")}</b>
           </span>
         </>
       )}
