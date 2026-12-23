@@ -20,10 +20,11 @@ import DesktopHome from "@/components/DesktopHome";
 import { burstFrom, useToast } from "@/components/Feedback";
 import { ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
-import { LIST_TABS, buildDeck, canSave, listRows, loadSkipped, saveSkipped, siteTiles, type TabId } from "@/lib/deck";
+import { listTabs, buildDeck, canSave, listRows, loadSkipped, saveSkipped, siteTiles, type TabId } from "@/lib/deck";
 import { rowChip, subline } from "@/lib/eventView";
 import type { EventOut } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
+import { tr } from "@/lib/lang";
 
 const SITE_ART: ArtKey[] = ["hack", "work", "camp", "data", "talk"]; // just to give each tile a picture
 const CHIP_TONE = { warn: "bg-brick-bg text-brick", hot: "bg-coral-bg text-[#FFA597]", plain: "bg-inner text-[#C9CCD8]" };
@@ -43,20 +44,20 @@ export default function Home() {
 
   if (needsLogin) return <NeedsLogin />;
   if (error) return <div className="p-5"><ErrorBox message={error} /></div>;
-  if (!data) return <p className="p-5 text-muted">กำลังโหลด…</p>;
+  if (!data) return <p className="p-5 text-muted">{tr("กำลังโหลด…", "Loading…")}</p>;
   const [events, watched] = data;
 
   const decided = new Set(history.map((h) => h.id));
   const liked = history.filter((h) => h.like).length;
   const deck = buildDeck(events, skipped, decided);
   const rows = listRows(events, tab, query, skipped);
-  const tabIndex = LIST_TABS.findIndex((t) => t.id === tab);
+  const tabIndex = listTabs().findIndex((t) => t.id === tab);
 
   const decide = async (item: EventOut, like: boolean, button: Element | null) => {
     setActionError(null);
     if (like && !canSave(item)) {
       // Scout won't save a suspicious event, even on a right swipe. It counts as a skip.
-      showToast("Scout ไม่เก็บอันนี้ให้ เพราะน่าสงสัย");
+      showToast(tr("Scout ไม่เก็บอันนี้ให้ เพราะน่าสงสัย", "Scout won't save this one: it looks suspicious"));
       like = false;
     }
     setHistory((h) => [...h, { id: item.id, like }]);
@@ -104,14 +105,14 @@ export default function Home() {
     try {
       if (item.lane) {
         await api.removeFromBoard(item.id);
-        showToast("เอาออกจาก Saved แล้ว");
+        showToast(tr("เอาออกจาก Saved แล้ว", "Removed from Saved"));
       } else if (!canSave(item)) {
-        showToast("Scout ไม่เก็บอันนี้ให้ เพราะน่าสงสัย");
+        showToast(tr("Scout ไม่เก็บอันนี้ให้ เพราะน่าสงสัย", "Scout won't save this one: it looks suspicious"));
         return;
       } else {
         burstFrom(button);
         await api.setLane(item.id, "interested");
-        showToast("เก็บไว้ใน Saved แล้ว");
+        showToast(tr("เก็บไว้ใน Saved แล้ว", "Saved"));
       }
       await reload();
     } catch (e) {
@@ -128,12 +129,12 @@ export default function Home() {
       <div className="flex items-center gap-2.5">
         <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] bg-card px-3.5">
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="#A9AEBF" strokeWidth="2" fill="none" /><path d="M12 12l4 4" stroke="#A9AEBF" strokeWidth="2" strokeLinecap="round" /></svg>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหา event, โครงการ..."
-            aria-label="ค้นหา event" className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-dim" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("ค้นหา event, โครงการ...", "Search events...")}
+            aria-label={tr("ค้นหา event", "Search events")} className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-dim" />
         </label>
-        <Link href="/scout" aria-label="คุยกับ Scout" className="anim-bob block h-[50px] w-[46px] shrink-0"><ScoutLogo face="smile" className="h-full w-full" /></Link>
+        <Link href="/scout" aria-label={tr("คุยกับ Scout", "Chat with Scout")} className="anim-bob block h-[50px] w-[46px] shrink-0"><ScoutLogo face="smile" className="h-full w-full" /></Link>
         {/* Profile is one tap away from Home (before: Scout tab -> gear -> Settings -> edit) */}
-        <Link href="/profile" aria-label="โปรไฟล์ของฉัน" className="shrink-0 rounded-full ring-2 ring-line transition-transform active:scale-90">
+        <Link href="/profile" aria-label={tr("โปรไฟล์ของฉัน", "My profile")} className="shrink-0 rounded-full ring-2 ring-line transition-transform active:scale-90">
           <Avatar name={me.name} src={me.avatar} size={44} />
         </Link>
       </div>
@@ -152,15 +153,15 @@ export default function Home() {
             ))}
           </span>
           <span className="relative">
-            <b className="block text-[17px]">{deck.length} event ใหม่</b>
-            <em className="text-[13px] not-italic opacity-90">ปัดเลือกเร็วๆ แบบการ์ด</em>
+            <b className="block text-[17px]">{tr(`${deck.length} event ใหม่`, `${deck.length} new event${deck.length === 1 ? "" : "s"}`)}</b>
+            <em className="text-[13px] not-italic opacity-90">{tr("ปัดเลือกเร็วๆ แบบการ์ด", "Swipe through them as cards")}</em>
           </span>
-          <span className="relative ms-auto shrink-0 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#2A49B8]">ปัดเลย</span>
+          <span className="relative ms-auto shrink-0 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#2A49B8]">{tr("ปัดเลย", "Swipe")}</span>
         </button>
       )}
 
       <h2 className="mb-2 mt-[18px] flex items-baseline justify-between text-[15px] font-semibold">
-        เว็บที่ติดตาม <Link href="/settings#sites" className="text-[13px] font-medium text-link">+ เพิ่มเว็บ</Link>
+        {tr("เว็บที่ติดตาม", "Watched sites")} <Link href="/settings#sites" className="text-[13px] font-medium text-link">{tr("+ เพิ่มเว็บ", "+ Add a site")}</Link>
       </h2>
       <div className="no-scrollbar -mx-[18px] flex gap-2 overflow-x-auto px-[18px]">
         {siteTiles(watched, events).map((s, i) => (
@@ -168,16 +169,16 @@ export default function Home() {
             <EventArt art={SITE_ART[i % SITE_ART.length]} className="h-[46px]" />
             <div className="px-2.5 pb-2 pt-1.5 text-[13px] font-semibold">
               <span className="block truncate">{s.name}</span>
-              <small className="block text-xs font-normal text-muted">{s.count} เปิดรับ</small>
+              <small className="block text-xs font-normal text-muted">{s.count} {tr("เปิดรับ", "open")}</small>
             </div>
           </div>
         ))}
-        {watched.length === 0 && <p className="text-sm text-muted">ยังไม่มีเว็บ กด “+ เพิ่มเว็บ” ให้ Scout เฝ้าให้</p>}
+        {watched.length === 0 && <p className="text-sm text-muted">{tr("ยังไม่มีเว็บ กด “+ เพิ่มเว็บ” ให้ Scout เฝ้าให้", "No sites yet. Tap “+ Add a site” and Scout will watch it.")}</p>}
       </div>
 
       {/* Tabs. The blue line under the active tab slides (each tab is 1/3 wide). */}
-      <div role="tablist" aria-label="กรอง event" className="relative mt-4 grid grid-cols-3 border-b border-line">
-        {LIST_TABS.map((t) => (
+      <div role="tablist" aria-label={tr("กรอง event", "Filter events")} className="relative mt-4 grid grid-cols-3 border-b border-line">
+        {listTabs().map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={t.id === tab} onClick={() => setTab(t.id)}
             className={`pb-2.5 text-sm transition-colors ${t.id === tab ? "font-semibold text-ink" : "text-muted"}`}>
             {t.label}
@@ -199,7 +200,7 @@ export default function Home() {
               <EventPicture item={e} className="h-16 w-16 shrink-0 rounded-[14px]" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <strong className="truncate text-[15px] font-semibold">{e.event.name}</strong>
-                <small className="truncate text-xs text-muted">{subline(e)}{e.lane ? " · เก็บไว้แล้ว" : ""}</small>
+                <small className="truncate text-xs text-muted">{subline(e)}{e.lane ? tr(" · เก็บไว้แล้ว", " · Saved") : ""}</small>
               </span>
               <span className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${CHIP_TONE[chip.tone]}`}>{chip.text}</span>
             </Link>
@@ -207,11 +208,11 @@ export default function Home() {
         })}
         {rows.length === 0 && (
           <p className="py-8 text-center text-sm text-muted">
-            {query ? "ไม่เจอ event ที่ค้นหา" : events.length === 0 ? "Scout ยังไม่เจอ event ลองเพิ่มเว็บที่ติดตามดูนะ" : "ไม่มี event ในแท็บนี้"}
+            {query ? tr("ไม่เจอ event ที่ค้นหา", "No events match your search") : events.length === 0 ? tr("Scout ยังไม่เจอ event ลองเพิ่มเว็บที่ติดตามดูนะ", "Scout hasn't found any events yet. Try adding a site.") : tr("ไม่มี event ในแท็บนี้", "No events in this tab")}
           </p>
         )}
       </div>
-      <p className="mb-1 mt-3.5 text-center text-xs text-dim">Scout เป็น AI อาจอ่านผิดได้ เช็กกับเว็บผู้จัดก่อนสมัคร</p>
+      <p className="mb-1 mt-3.5 text-center text-xs text-dim">{tr("Scout เป็น AI อาจอ่านผิดได้ เช็กกับเว็บผู้จัดก่อนสมัคร", "Scout is an AI and can misread pages. Check the organizer's site before you apply.")}</p>
 
     </div>
       {swipeTotal !== null && (

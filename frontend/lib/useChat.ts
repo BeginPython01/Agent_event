@@ -17,9 +17,9 @@ export type Shown = ChatMessage & { local?: boolean };
 
 /** The mascot's face for an answer: warning words -> alarm, a question back -> unsure, else happy. */
 export function faceFor(reply: string, guard: string | null): Face {
-  if (guard === "secret" || /หลอก|scam|ระวัง|มิจฉาชีพ|น่าสงสัย|อย่ากรอก/i.test(reply)) return "alarm";
+  if (guard === "secret" || /หลอก|scam|suspicious|ระวัง|มิจฉาชีพ|น่าสงสัย|อย่ากรอก/i.test(reply)) return "alarm";
   if (guard === "crisis") return "smile"; // calm, not alarmed, when someone is upset
-  if (/ไม่แน่ใจ|ข้อมูลไม่พอ|[?？]\s*$/.test(reply)) return "unsure";
+  if (/ไม่แน่ใจ|not sure|ข้อมูลไม่พอ|[?？]\s*$/.test(reply)) return "unsure";
   return "grin";
 }
 

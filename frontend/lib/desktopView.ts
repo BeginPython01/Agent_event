@@ -4,7 +4,7 @@
 // - summaryCounts: the numbers in the "สรุป" card
 // - timeLeftPct: how full the "time left" bar under each row is
 
-import { CATEGORY_TH } from "./format";
+import { categoryName } from "./format";
 import { deadlineDays, scamWarning } from "./eventView";
 import type { EventOut } from "./types";
 
@@ -17,7 +17,7 @@ function isOpen(e: EventOut): boolean {
 }
 
 function matches(e: EventOut, q: string): boolean {
-  return !q || [e.event.name, e.event.organizer, e.event.category, CATEGORY_TH[e.event.category]]
+  return !q || [e.event.name, e.event.organizer, e.event.category, categoryName(e.event.category)]
     .join(" ").toLowerCase().includes(q);
 }
 

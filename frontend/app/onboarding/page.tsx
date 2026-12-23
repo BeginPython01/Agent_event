@@ -7,21 +7,18 @@ import { useEffect, useState } from "react";
 import { CheckIcon } from "@/components/Icons";
 import { Card, ErrorBox } from "@/components/ui";
 import { api, isSignedIn } from "@/lib/api";
+import { levelName } from "@/lib/profileView";
 import type { StudyLevel, UserProfile } from "@/lib/types";
+import { tr } from "@/lib/lang";
 
-const LEVELS: { id: StudyLevel; label: string }[] = [
-  { id: "high_school", label: "ม.ปลาย" },
-  { id: "vocational", label: "ปวช./ปวส." },
-  { id: "undergraduate", label: "ป.ตรี" },
-  { id: "postgraduate", label: "ป.โท+" },
-];
-const BUDGETS: { value: number | null; label: string }[] = [
-  { value: 0, label: "ฟรีเท่านั้น" },
+const LEVELS: StudyLevel[] = ["high_school", "vocational", "undergraduate", "postgraduate"];
+const budgets = (): { value: number | null; label: string }[] => [
+  { value: 0, label: tr("ฟรีเท่านั้น", "Free only") },
   { value: 500, label: "≤ 500฿" },
   { value: 1000, label: "≤ 1,000฿" },
-  { value: null, label: "ไม่จำกัด" },
+  { value: null, label: tr("ไม่จำกัด", "No limit") },
 ];
-const TOPICS = ["AI", "Web", "Design", "Data", "Startup", "Robotics", "Game", "Cybersecurity", "IoT", "Mobile", "อาสา", "กีฬา"];
+const topics = () => ["AI", "Web", "Design", "Data", "Startup", "Robotics", "Game", "Cybersecurity", "IoT", "Mobile", tr("อาสา", "Volunteering"), tr("กีฬา", "Sports")];
 
 const EMPTY: UserProfile = {
   birth_year: null, university: "Mae Fah Luang University", level: "undergraduate", year_of_study: null,
@@ -71,37 +68,37 @@ export default function Onboarding() {
   return (
     <form onSubmit={save} className="mx-auto flex max-w-xl flex-col gap-4">
       <div className="flex flex-col gap-1.5 px-1">
-        <p className="text-[13px] text-muted">ขั้นตอนสุดท้าย</p>
-        <h1 className="text-2xl font-bold">บอก Scout เกี่ยวกับคุณ</h1>
-        <p className="text-sm text-muted">ใช้เช็กว่าคุณสมัครกิจกรรมไหนได้ ไม่แสดงให้คนอื่นเห็น ข้ามช่องที่ไม่อยากบอกได้ (Scout จะตอบ “ไม่แน่ใจ” แทน)</p>
+        <p className="text-[13px] text-muted">{tr("ขั้นตอนสุดท้าย", "Last step")}</p>
+        <h1 className="text-2xl font-bold">{tr("บอก Scout เกี่ยวกับคุณ", "Tell Scout about you")}</h1>
+        <p className="text-sm text-muted">{tr("ใช้เช็กว่าคุณสมัครกิจกรรมไหนได้ ไม่แสดงให้คนอื่นเห็น ข้ามช่องที่ไม่อยากบอกได้ (Scout จะตอบ “ไม่แน่ใจ” แทน)", "Used to check which events you can join. Nobody else sees it. Skip anything you don't want to share (Scout will say “not sure” instead).")}</p>
       </div>
       {error && <ErrorBox message={error} />}
 
       <Card className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">
-          <label className={label}>ปีเกิด (ค.ศ. หรือ พ.ศ.)
+          <label className={label}>{tr("ปีเกิด (ค.ศ. หรือ พ.ศ.)", "Birth year")}
             <input className={input} inputMode="numeric" value={p.birth_year ?? ""} onChange={(e) => set("birth_year", toNumber(e.target.value))} placeholder="2007" />
           </label>
-          <label className={label}>สัญชาติ
+          <label className={label}>{tr("สัญชาติ", "Nationality")}
             <input className={input} value={p.nationality ?? ""} onChange={(e) => set("nationality", e.target.value || null)} />
           </label>
         </div>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-[13px] font-semibold">ระดับการศึกษา</legend>
+          <legend className="mb-1.5 text-[13px] font-semibold">{tr("ระดับการศึกษา", "Study level")}</legend>
           <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-inner p-1">
-            {LEVELS.map((l) => (
-              <button key={l.id} type="button" aria-pressed={p.level === l.id} onClick={() => set("level", l.id)}
-                className={`min-h-[40px] rounded-lg text-[13px] font-semibold ${p.level === l.id ? "bg-card shadow" : "text-muted"}`}>
-                {l.label}
+            {LEVELS.map((level) => (
+              <button key={level} type="button" aria-pressed={p.level === level} onClick={() => set("level", level)}
+                className={`min-h-[40px] rounded-lg text-[13px] font-semibold ${p.level === level ? "bg-card shadow" : "text-muted"}`}>
+                {levelName(level)}
               </button>
             ))}
           </div>
         </fieldset>
         <div className="grid grid-cols-[2fr_1fr] gap-3">
-          <label className={label}>สาขา
+          <label className={label}>{tr("สาขา", "Major")}
             <input className={input} value={p.major ?? ""} onChange={(e) => set("major", e.target.value || null)} placeholder="Software Engineering" />
           </label>
-          <label className={label}>ชั้นปี
+          <label className={label}>{tr("ชั้นปี", "Year")}
             <input className={input} inputMode="numeric" value={p.year_of_study ?? ""} onChange={(e) => set("year_of_study", toNumber(e.target.value))} />
           </label>
         </div>
@@ -109,11 +106,11 @@ export default function Onboarding() {
 
       <Card className="flex flex-col gap-3">
         <div>
-          <h2 className="text-[15px] font-bold">สนใจเรื่องอะไรบ้าง</h2>
-          <p className="text-[13px] text-muted">เลือกได้หลายอัน</p>
+          <h2 className="text-[15px] font-bold">{tr("สนใจเรื่องอะไรบ้าง", "What are you interested in?")}</h2>
+          <p className="text-[13px] text-muted">{tr("เลือกได้หลายอัน", "Pick as many as you like")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {TOPICS.map((t) => {
+          {topics().map((t) => {
             const on = p.interests.includes(t);
             return (
               <button key={t} type="button" aria-pressed={on} className={pill(on)}
@@ -127,11 +124,11 @@ export default function Onboarding() {
 
       <Card className="flex flex-col gap-3">
         <div>
-          <h2 className="text-[15px] font-bold">งบค่าสมัครต่อกิจกรรม</h2>
-          <p className="text-[13px] text-muted">กิจกรรมที่แพงกว่านี้จะขึ้นว่าสมัครไม่ได้</p>
+          <h2 className="text-[15px] font-bold">{tr("งบค่าสมัครต่อกิจกรรม", "Fee budget per event")}</h2>
+          <p className="text-[13px] text-muted">{tr("กิจกรรมที่แพงกว่านี้จะขึ้นว่าสมัครไม่ได้", "Events that cost more will show as “can't join”")}</p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {BUDGETS.map((b) => (
+          {budgets().map((b) => (
             <button key={b.label} type="button" aria-pressed={p.max_fee === b.value} onClick={() => set("max_fee", b.value)} className={pill(p.max_fee === b.value)}>
               {b.label}
             </button>
@@ -139,7 +136,7 @@ export default function Onboarding() {
         </div>
       </Card>
 
-      <button type="submit" className="min-h-[52px] rounded-2xl bg-primary text-[15px] font-bold text-primary-ink">บันทึกและเริ่มใช้ Scout</button>
+      <button type="submit" className="min-h-[52px] rounded-2xl bg-primary text-[15px] font-bold text-primary-ink">{tr("บันทึกและเริ่มใช้ Scout", "Save and start using Scout")}</button>
     </form>
   );
 }

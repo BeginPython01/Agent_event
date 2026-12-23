@@ -2,11 +2,15 @@
 // Each row says what Scout knows and, when it's missing, why it matters.
 
 import type { StudyLevel, UserProfile } from "./types";
+import { locale, tr } from "./lang";
 
-const LEVEL_TH: Record<StudyLevel, string> = {
-  high_school: "ม.ปลาย", vocational: "ปวช./ปวส.", undergraduate: "ป.ตรี", postgraduate: "ป.โท+",
-  working: "ทำงานแล้ว", other: "อื่นๆ",
+const LEVEL: Record<StudyLevel, [th: string, en: string]> = {
+  high_school: ["ม.ปลาย", "High school"], vocational: ["ปวช./ปวส.", "Vocational"],
+  undergraduate: ["ป.ตรี", "Bachelor's"], postgraduate: ["ป.โท+", "Master's+"],
+  working: ["ทำงานแล้ว", "Working"], other: ["อื่นๆ", "Other"],
 };
+
+export const levelName = (level: StudyLevel): string => (LEVEL[level] ? tr(...LEVEL[level]) : level);
 
 export interface ProfileRow { label: string; value: string | null }
 
@@ -17,25 +21,25 @@ export function ageOf(birthYear: number | null, today = new Date()): number | nu
 
 export function levelText(p: UserProfile): string | null {
   if (!p.level) return null;
-  const level = LEVEL_TH[p.level] ?? p.level;
-  return p.year_of_study ? `${level} ปี ${p.year_of_study}` : level;
+  const level = levelName(p.level);
+  return p.year_of_study ? tr(`${level} ปี ${p.year_of_study}`, `${level}, year ${p.year_of_study}`) : level;
 }
 
 export function budgetText(maxFee: number | null): string {
-  if (maxFee === null) return "ไม่จำกัด";
-  return maxFee === 0 ? "ฟรีเท่านั้น" : `ไม่เกิน ${maxFee.toLocaleString("th-TH")}฿`;
+  if (maxFee === null) return tr("ไม่จำกัด", "No limit");
+  return maxFee === 0 ? tr("ฟรีเท่านั้น", "Free only") : tr(`ไม่เกิน ${maxFee.toLocaleString(locale())}฿`, `Up to ฿${maxFee.toLocaleString(locale())}`);
 }
 
 /** The rows Scout uses to check if you can join an event. null value = not filled in yet. */
 export function profileRows(p: UserProfile): ProfileRow[] {
   const age = ageOf(p.birth_year);
   return [
-    { label: "อายุ", value: age !== null ? `${age} ปี` : null },
-    { label: "ระดับชั้น", value: levelText(p) },
-    { label: "สาขา", value: p.major },
-    { label: "มหาวิทยาลัย", value: p.university },
-    { label: "สัญชาติ", value: p.nationality },
-    { label: "งบค่าสมัคร", value: budgetText(p.max_fee) },
+    { label: tr("อายุ", "Age"), value: age !== null ? tr(`${age} ปี`, `${age}`) : null },
+    { label: tr("ระดับชั้น", "Study level"), value: levelText(p) },
+    { label: tr("สาขา", "Major"), value: p.major },
+    { label: tr("มหาวิทยาลัย", "University"), value: p.university },
+    { label: tr("สัญชาติ", "Nationality"), value: p.nationality },
+    { label: tr("งบค่าสมัคร", "Fee budget"), value: budgetText(p.max_fee) },
   ];
 }
 

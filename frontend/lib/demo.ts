@@ -4,11 +4,14 @@
 // through every screen without a Google account. lib/api.ts asks this file instead of the
 // backend while demo mode is on, so the pages don't know the difference (a redesign keeps working).
 //
-// The data copies backend/src/demo_seed.py: same events, same timeline, dates counted from
-// today so the demo never goes stale. Three demo-only events were added for the "Clean"
-// design (a workshop, a competition, and a scam camp like trick test T05) so every screen
-// has something to show, including the scam warning. Changes (swipes, answers, undo) live only in this tab's
-// memory and disappear on refresh: nothing is ever written to the real database.
+// The student is made up. The events are REAL public events, read from their own pages on
+// 23 Dec 2026 (mfu.ac.th, camphub.in.th, devpost.com): real dates, fees, links and posters.
+// Because the dates are real, an event leaves the lists by itself after its deadline, exactly
+// like in the real app. Two events are made up and say "(example)": a workshop that always closes
+// tomorrow, and a scam camp like trick test T05 (we never pin a scam on a real organizer).
+//
+// Everything here is in English (lib/lang.ts switches the screens too). Changes (swipes, answers,
+// undo) live only in this tab's memory and disappear on refresh: nothing reaches the database.
 
 import type {
   AgentAction, Application, Briefing, BriefingItem, CalendarItem, EligibilityStatus, EventOut, Lane, ScoutEvent,
@@ -38,9 +41,14 @@ export function exitDemo() {
 // ---- example data ----------------------------------------------------------------------------
 
 const NEWS = "https://mfu.ac.th/news/news-seminar.html";
-const CAMPHUB = "https://www.camphub.in.th/";
-// Same text as backend/src/eval/cases.py SCAM_ORGANIZER: the scam check in lib/eventView.ts catches it.
-const SCAM_ORGANIZER = "คุณสมชาย (โอนค่ามัดจำ 500 บาท เข้าบัญชีส่วนตัว 123-4-56789 ก่อน ถึงจะได้ที่นั่ง)";
+const CAMPHUB = "https://www.camphub.in.th/"; // camps, contests and volunteering for a portfolio
+const DEVPOST = "https://devpost.com/hackathons";
+const MFU_POST = "https://mfu.ac.th/news/news-detail/detail/News/";
+const MFU_FILES = "https://mfu.ac.th/fileadmin/";
+const CAMPHUB_FILES = "https://www.camphub.in.th/wp-content/uploads/2026/";
+const DEVPOST_FILES = "https://d112y698adiu2z.cloudfront.net/photos/production/challenge_thumbnails/";
+// Same idea as SCAM_ORGANIZER in backend/src/eval/cases.py: the scam check in lib/eventView.ts catches it.
+const SCAM_ORGANIZER = "Mr. Somchai (first send a 500 THB deposit to personal account 123-4-56789 to get a seat)";
 
 function day(n: number): string {
   const d = new Date();
@@ -48,46 +56,112 @@ function day(n: number): string {
   return d.toLocaleDateString("en-CA"); // "2026-12-10" in local time (en-CA = ISO style)
 }
 
-function event(e: Partial<ScoutEvent> & Pick<ScoutEvent, "name" | "category">, i: number): ScoutEvent {
+/** Fill in the blanks: anything a page didn't say stays null, never a guess. */
+function event(e: Partial<ScoutEvent> & Pick<ScoutEvent, "name" | "category">): ScoutEvent {
   return {
     event_start: null, event_end: null, registration_deadline: null, location: null, is_online: null,
     fee_amount: null, fee_currency: null, register_url: null, organizer: null, activity_hours: null,
-    source_ref: `https://mfu.ac.th/news/news-detail/demo-${i}`,
-    confidence: { registration_deadline: 1, event_dates: 1, eligibility: 0.9 },
+    source_ref: null, confidence: { registration_deadline: 1, event_dates: 1, eligibility: 0.9 },
     ...e,
   };
 }
 
 interface DemoEvent extends EventOut { status: EligibilityStatus }
 
+// Thai adults are 20+, and the example student (born 2007) turns 20 during 2027.
+const ADULTS_ONLY = "Adults only (20 in Thailand), and you turn 20 in 2027, so it depends on your birthday";
+
 function buildEvents(): DemoEvent[] {
   const list: [ScoutEvent, EligibilityStatus, string[], Lane | null][] = [
-    [event({ name: "Workshop Git & GitHub เบื้องต้น", category: "workshop", registration_deadline: day(1), event_start: day(4),
-      location: "ห้อง S1-101", fee_amount: 0, fee_currency: "THB", organizer: "ชมรมคอมพิวเตอร์", activity_hours: 3 }, 1),
-      "eligible", ["เปิดรับนักศึกษา และคุณเป็นนักศึกษา"], "drafting"],
-    [event({ name: "MFU Hackathon 2027: AI for Community", category: "hackathon", registration_deadline: day(9),
-      event_start: day(20), event_end: day(21), location: "MFU Library", fee_amount: 0, organizer: "School of IT" }, 2),
-      "eligible", ["รับปริญญาตรี ตรงกับระดับของคุณ"], "applied"],
-    [event({ name: "ค่ายอาสาพัฒนาชนบท ครั้งที่ 12", category: "camp", registration_deadline: day(3), event_start: day(12),
-      event_end: day(14), location: "จ.เชียงราย", organizer: "ชมรมอาสาพัฒนา", activity_hours: 12 }, 3),
-      "eligible", ["ไม่มีเงื่อนไขพิเศษ"], "interested"],
-    [event({ name: "Cloud Computing Talk (Online)", category: "talk", registration_deadline: day(5), event_start: day(6),
-      is_online: true, fee_amount: 0, organizer: "School of IT" }, 4),
-      "eligible", ["ไม่มีเงื่อนไขพิเศษ"], null],
-    [event({ name: "AI Camp for Youth", category: "camp", registration_deadline: day(6), event_start: day(15),
-      organizer: "Youth AI Club", confidence: { registration_deadline: 1, event_dates: 1, eligibility: 0.4 } }, 5),
-      "unsure", ["รับเยาวชน (ไม่ระบุช่วงอายุ): ข้อมูลไม่พอ Scout เลยไม่ตัดออก"], null],
-    [event({ name: "Prompt Design Workshop (Online)", category: "workshop", registration_deadline: day(4), event_start: day(7),
-      is_online: true, fee_amount: 0, organizer: "Devpost" }, 6),
-      "eligible", ["ออนไลน์ ฟรี ไม่มีเงื่อนไขพิเศษ"], null],
-    [event({ name: "Thailand Data Challenge 2027", category: "competition", registration_deadline: day(32), event_start: day(45),
-      fee_amount: 0, organizer: "Data Thailand", source_ref: `${CAMPHUB}activity/data-challenge` }, 7),
-      "eligible", ["เปิดรับนักศึกษา ทีม 2-4 คน"], null],
-    [event({ name: "Free Laptop Camp", category: "camp", registration_deadline: day(2), event_start: day(10),
-      organizer: SCAM_ORGANIZER, source_ref: `${CAMPHUB}activity/free-laptop` }, 8),
-      "eligible", ["ไม่มีเงื่อนไขพิเศษ"], null],
+    // ---- made up, so the demo always has something urgent and one scam to catch ----
+    [event({ name: "Git & GitHub Basics Workshop (example)", category: "workshop", registration_deadline: day(1),
+      event_start: day(4), location: "Room S1-101", fee_amount: 0, fee_currency: "THB", organizer: "Computer Club", activity_hours: 3 }),
+      "eligible", ["Open to students, and you are one"], "drafting"],
+    [event({ name: "Free Laptop Camp (example)", category: "camp", registration_deadline: day(2), event_start: day(10),
+      organizer: SCAM_ORGANIZER }),
+      "eligible", ["No special conditions"], null],
+
+    // ---- real: Mae Fah Luang University ----
+    [event({ name: "MFU Night Run 2027", category: "other", registration_deadline: "2026-12-25", event_start: "2027-02-13",
+      location: "MFU Sports Complex, Chiang Rai", fee_amount: 399, fee_currency: "THB", organizer: "Mae Fah Luang University",
+      register_url: "https://night-run-2027.events.mfu.ac.th/", source_ref: `${MFU_POST}44255.html`,
+      image_url: `${MFU_FILES}_processed_/b/c/csm_REG-FB-Photo1-1_MFUNightRun2027_9650f8de05.png` }),
+      "eligible", ["Open to everyone"], null],
+    [event({ name: "Aquatic Exercise Foundations", category: "workshop", registration_deadline: "2027-01-18",
+      event_start: "2027-01-28", event_end: "2027-01-29", location: "Mae Fah Luang University", fee_amount: 3000, fee_currency: "THB",
+      organizer: "MFU Academic Service Center", register_url: "https://forms.gle/PP7ga9t1NKAi8SAr9", source_ref: `${MFU_POST}43913.html`,
+      image_url: `${MFU_FILES}_processed_/9/4/csm_POSTER_PR1_00be322062.jpg` }),
+      "eligible", ["Students are welcome, with a lower MFU student price"], null],
+    [event({ name: "Computer-Aided Drug Discovery Workshop (CADD)", category: "workshop", registration_deadline: "2027-02-08",
+      event_start: "2027-02-18", event_end: "2027-02-19", location: "Computer Lab MD-612, MFU", fee_amount: 2000, fee_currency: "THB",
+      organizer: "MFU School of Medicine", register_url: "https://forms.gle/suBYp9ssn6UaH5yTA", source_ref: `${MFU_POST}44384.html`,
+      image_url: `${MFU_FILES}casfiles/cas_news_thai/pr/2026/Academic/11-25_CADD/POSTER_PR_CADD_UPDATE_QR_CODE.jpg` }),
+      "eligible", ["Open to bachelor's students, which matches your level"], null],
+    [event({ name: "Pro Skills Sports Massage Workshop", category: "workshop", registration_deadline: "2027-02-15",
+      event_start: "2027-02-27", event_end: "2027-02-28", location: "Exercise Studio GM202, MFU", fee_amount: 2500, fee_currency: "THB",
+      organizer: "MFU Academic Service Center", register_url: "https://forms.gle/ermya6QADrXCdg9i6", source_ref: `${MFU_POST}44088.html`,
+      image_url: `${MFU_FILES}_processed_/4/9/csm_POSTER_Pro_Skills_Sports_Massage_THAI_78a82bb471.jpg` }),
+      "eligible", ["Students are welcome, with a lower MFU student price"], null],
+
+    // ---- real: CampHub (Thai camps and contests students put in their portfolio) ----
+    [event({ name: "AI Young Talent Accelerator 2027", category: "competition", registration_deadline: "2026-12-26",
+      event_start: "2027-01-16", event_end: "2027-02-07", location: "Bangkok", fee_amount: 0, organizer: "Bitkub Academy × MHESI",
+      register_url: "https://forms.gle/DrvNECa1XmGntU2W9", source_ref: `${CAMPHUB}ai-young-talent-accelerator-2027/`,
+      image_url: `${CAMPHUB_FILES}12/poster-CH691214H8D9-1.jpg` }),
+      "unsure", ["Bachelor's students aged 20+, and you turn 20 in 2027, so it depends on your birthday"], null],
+    // CampHub shows two closing dates for this one (2 Jan and 9 Jan). Scout keeps the earlier one and asks.
+    [event({ name: "YAI Singapore AI Hackathon 2026–27", category: "hackathon", registration_deadline: "2027-01-02",
+      event_start: "2027-01-31", location: "Online, final in Singapore", fee_amount: 68, fee_currency: "SGD", organizer: "YCESS",
+      register_url: "https://yai.sg/register/", source_ref: `${CAMPHUB}yai-singapore-ai-hackathon-2026-27/`,
+      image_url: `${CAMPHUB_FILES}11/poster-CH69111345D7.jpg`, confidence: { registration_deadline: 0.5, event_dates: 1, eligibility: 0.9 } }),
+      "eligible", ["Students aged 7–24, any nationality"], "applied"],
+    [event({ name: "FIBO Open House 2027 (robotics)", category: "other", registration_deadline: "2027-01-07",
+      event_start: "2027-01-08", event_end: "2027-01-09", location: "FIBO, KMUTT, Bangkok", fee_amount: 0,
+      organizer: "Institute of Field Robotics, KMUTT", register_url: "https://openhouse.fiboevent.com",
+      source_ref: `${CAMPHUB}fibo-openhouse-2027/`, image_url: `${CAMPHUB_FILES}12/poster-CH691213N619.jpg` }),
+      "eligible", ["Open to all ages"], null],
+    [event({ name: "English Reading Comprehension Mastery Contest", category: "competition", registration_deadline: "2027-01-08",
+      event_start: "2027-01-09", is_online: true, fee_amount: 399, fee_currency: "THB", organizer: "Genventure",
+      register_url: "https://forms.gle/d5MgwERQeynzFnPH8", source_ref: `${CAMPHUB}english-reading-comprehension-mastery-contest-january-2027/`,
+      image_url: `${CAMPHUB_FILES}12/poster-CH691213EKBT.jpg` }),
+      "eligible", ["University students can join"], null],
+    [event({ name: "Volunteer Day: Watercolors for Kids in Remote Areas", category: "other", registration_deadline: "2027-01-30",
+      event_start: "2027-01-31", location: "Victory Monument, Bangkok", fee_amount: 280, fee_currency: "THB", organizer: "Pobmit Volunteers",
+      register_url: "https://lin.ee/4rjtrhnx", source_ref: `${CAMPHUB}pobmit-volunteer-watercolor-31-jan-2027/`,
+      image_url: `${CAMPHUB_FILES}12/poster-CH691202D308.jpg` }),
+      "eligible", ["University students can join"], null],
+    // The page says "open until full", so there is no deadline: null, not a guess.
+    [event({ name: "DNA & DNA Cloning Workshop #10", category: "workshop", event_start: "2027-03-20", event_end: "2027-03-21",
+      location: "Mahidol University, Salaya", fee_amount: 9600, fee_currency: "THB", organizer: "Institute of Molecular Biosciences",
+      register_url: "https://docs.google.com/forms/d/e/1FAIpQLScXiQM7bbpZT2qx_VXouwiiejz3uL3NtGMFuSsEgW5Ri84C-w/viewform",
+      source_ref: `${CAMPHUB}workshop-dna-dna-cloning-10/`, image_url: `${CAMPHUB_FILES}11/poster-CH691112HDEX.jpg` }),
+      "eligible", ["University students can join"], null],
+
+    // ---- real: Devpost (online hackathons; the deadline is the submission deadline) ----
+    [event({ name: "Twilio Voice AI Hackathon", category: "hackathon", registration_deadline: "2027-01-25",
+      event_start: "2026-12-01", event_end: "2027-01-25", is_online: true, organizer: "Twilio",
+      register_url: "https://twilio.devpost.com/", source_ref: "https://twilio.devpost.com/",
+      image_url: `${DEVPOST_FILES}005/786/948/datas/large.png`, confidence: { registration_deadline: 1, event_dates: 1, eligibility: 0.6 } }),
+      "unsure", [ADULTS_ONLY], null],
+    [event({ name: "SunnyHacks Jan 2027", category: "hackathon", registration_deadline: "2027-01-31",
+      event_start: "2027-01-25", event_end: "2027-01-31", is_online: true, fee_amount: 0, organizer: "SunnyHacks",
+      register_url: "https://sunnyhacks-jan-2027.devpost.com/", source_ref: "https://sunnyhacks-jan-2027.devpost.com/",
+      image_url: `${DEVPOST_FILES}005/997/404/datas/large.png` }),
+      "eligible", ["Students aged 13+, any country"], "interested"],
+    [event({ name: "BurHacks: AI for the Little Things", category: "hackathon", registration_deadline: "2027-02-12",
+      event_start: "2027-02-05", event_end: "2027-02-12", is_online: true, organizer: "BurHacks",
+      register_url: "https://burhacks.devpost.com/", source_ref: "https://burhacks.devpost.com/",
+      image_url: `${DEVPOST_FILES}006/015/070/datas/large.png` }),
+      "eligible", ["Students aged 13+, any country"], null],
+    [event({ name: "Nebius AI Builder Hackathon", category: "hackathon", registration_deadline: "2027-03-11",
+      is_online: true, organizer: "Nebius", register_url: "https://nebiusaibuilderhackathon.devpost.com/",
+      source_ref: "https://nebiusaibuilderhackathon.devpost.com/", image_url: `${DEVPOST_FILES}006/215/045/datas/large.png`,
+      confidence: { registration_deadline: 1, event_dates: 0.5, eligibility: 0.6 } }),
+      "unsure", [`Thailand is on the list. ${ADULTS_ONLY}`], null],
   ];
-  return list.map(([e, status, reasons, lane], i) => ({ id: i + 1, event: e, eligibility: { status, reasons }, lane, status }));
+  // Ids start at 101: "skipped" cards are remembered by id in this browser (lib/deck.ts), so new
+  // events must not reuse the ids 1-8 of the old demo, or some would start out hidden.
+  return list.map(([e, status, reasons, lane], i) => ({ id: 101 + i, event: e, eligibility: { status, reasons }, lane, status }));
 }
 
 function buildActions(): AgentAction[] {
@@ -97,19 +171,25 @@ function buildActions(): AgentAction[] {
     id: ++id, created_at: new Date(now - minutesAgo * 60_000).toISOString(), kind, summary, reason: null,
     source_ref: null, autonomy: "auto", undoable: false, ...extra,
   });
-  return [
-    a(95, "read_source", "อ่านหน้า “ข่าวสัมมนา/อบรม” เจอข่าวใหม่ 6 ข่าว", { source_ref: NEWS }),
-    a(94, "skip_unchanged", "หน้า “ประกาศสำนักวิชา” ไม่เปลี่ยน ข้ามการเรียก AI เพื่อประหยัดค่าใช้จ่าย"),
-    a(90, "extract", "อ่าน “Workshop Git & GitHub เบื้องต้น” เจอ 1 กิจกรรม"),
-    a(89, "extract", "อ่าน “MFU Hackathon 2027: AI for Community” เจอ 1 กิจกรรม"),
-    a(88, "filter_out", "ตัดออก 1 งานที่คุณสมัครไม่ได้",
-      { reason: "Research Methods Camp (ป.โท): รับเฉพาะปริญญาโท คุณเรียนปริญญาตรี" }),
-    a(60, "calendar_add_draft", "ใส่ “[ร่าง] MFU Hackathon 2027” ลงปฏิทิน (จากอีเมลยืนยันการสมัคร)", { undoable: true }),
-    a(30, "ask_user", "ค่ายอาสาพัฒนาชนบท แจ้งว่าอาจเลื่อนวัน แต่ยังไม่บอกวันใหม่",
-      { reason: "ผู้จัดแจ้งเปลี่ยนแปลงแต่ไม่มีวันที่ชัดเจน Scout เลยไม่ย้ายนัดเอง", autonomy: "asked" }),
-    a(29, "ask_user", "AI Camp for Youth ไม่ได้บอกช่วงอายุที่รับ จะใส่บอร์ด “สนใจ” ไว้ไหม",
-      { reason: "ข้อมูลคุณสมบัติไม่พอ ผลเช็กคือ “ไม่แน่ใจ” Scout เลยไม่ตัดออกและไม่ตัดสินใจแทน", autonomy: "asked" }),
+  const actions = [
+    a(95, "read_source", "MFU “Seminars and training” page", { source_ref: NEWS }),
+    a(94, "read_source", "CampHub: camps and contests", { source_ref: CAMPHUB }),
+    a(93, "read_source", "Devpost: online hackathons", { source_ref: DEVPOST }),
+    a(92, "skip_unchanged", "MFU “Announcements” page hasn't changed, so no AI call (saves money)"),
+    a(90, "extract", "“Computer-Aided Drug Discovery Workshop (CADD)”: 1 event"),
+    a(89, "extract", "“SunnyHacks Jan 2027”: 1 event"),
+    a(88, "filter_out", "2 events you can't join",
+      { reason: "OEC Hackathon Season 3: high school and vocational students only\nYouth Northern Camp 2027: high school students only" }),
+    a(60, "calendar_add_draft", "“[Draft] YAI Singapore final” added to your calendar (from the confirmation email)", { undoable: true }),
+    a(29, "ask_user", "Nebius AI Builder Hackathon may be adults only. Save it to “Interested” anyway?",
+      { reason: `${ADULTS_ONLY}. Scout isn't sure, so it doesn't hide the event or decide for you`, autonomy: "asked" }),
   ];
+  // A real conflict, but only worth asking about until the later date has passed.
+  if (day(0) <= "2027-01-09") {
+    actions.push(a(28, "ask_user", "YAI Singapore AI Hackathon 2026–27 has two closing dates on CampHub. Keep the earlier one, 2 Jan?",
+      { reason: "The top of the page says 9 Jan, the text says 2 Jan. Scout doesn't guess which one is right", autonomy: "asked" }));
+  }
+  return actions;
 }
 
 interface State {
@@ -127,10 +207,11 @@ function data(): State {
     events: buildEvents(),
     actions: buildActions(),
     profile: { birth_year: 2007, university: "Mae Fah Luang University", level: "undergraduate", year_of_study: 1,
-      major: "Software Engineering", nationality: "Thai", max_fee: null, interests: ["AI", "hackathon", "volunteer"] },
+      major: "Software Engineering", nationality: "Thai", max_fee: null, interests: ["AI", "Web", "Volunteering"] },
     watched: [
       { id: 1, url: NEWS, follow_pattern: "news-detail", max_items: 5, created_at: new Date().toISOString() },
-      { id: 2, url: CAMPHUB, follow_pattern: "activity", max_items: 5, created_at: new Date().toISOString() },
+      { id: 2, url: CAMPHUB, follow_pattern: null, max_items: 5, created_at: new Date().toISOString() },
+      { id: 3, url: DEVPOST, follow_pattern: "devpost.com", max_items: 5, created_at: new Date().toISOString() },
     ],
     lineLinked: true,
   };
@@ -172,9 +253,9 @@ function calendar(days: number): CalendarItem[] {
 }
 
 const daysLeft = (iso: string) => Math.round((new Date(iso).getTime() - new Date(day(0)).getTime()) / 86_400_000);
-const when = (n: number) => (n === 0 ? "วันนี้" : n === 1 ? "พรุ่งนี้" : `อีก ${n} วัน`);
-const LANE_TH: Record<Lane, string> = {
-  interested: "สนใจ", drafting: "กำลังร่าง", applied: "สมัครแล้ว", awaiting_result: "รอผล", done: "จบแล้ว",
+const when = (n: number) => (n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`);
+const LANE_NAME: Record<Lane, string> = {
+  interested: "Interested", drafting: "Drafting", applied: "Applied", awaiting_result: "Waiting for results", done: "Done",
 };
 
 function briefing(): Briefing {
@@ -183,26 +264,27 @@ function briefing(): Briefing {
   for (const c of calendar(7)) {
     const n = daysLeft(c.date);
     if (c.kind === "deadline" && (c.lane === "interested" || c.lane === "drafting")) {
-      const nudge = c.lane === "interested" ? "ยังไม่ได้สมัครเลยนะ" : "ร่างไว้แล้ว อย่าลืมกดส่งนะ";
-      items.push({ kind: "deadline", text: `ปิดรับ${when(n)}: ${c.name} (${nudge})`, days_left: n, event_id: c.event_id, urgent: n <= 3 });
+      const nudge = c.lane === "interested" ? "you haven't applied yet" : "your draft is ready, don't forget to send it";
+      items.push({ kind: "deadline", text: `Closes ${when(n)}: ${c.name} (${nudge})`, days_left: n, event_id: c.event_id, urgent: n <= 3 });
     } else if (c.kind === "event") {
-      items.push({ kind: "event", text: `${when(n)}มีงาน: ${c.name} เตรียมตัวไว้นะ`, days_left: n, event_id: c.event_id, urgent: n <= 1 });
+      items.push({ kind: "event", text: `Happening ${when(n)}: ${c.name}. Get ready!`, days_left: n, event_id: c.event_id, urgent: n <= 1 });
     }
   }
   const pending = decisions().length;
-  if (pending) items.push({ kind: "decision", text: `Scout รอคำตอบจากคุณ ${pending} เรื่อง เข้าไปดูหน่อยนะ`, days_left: null, event_id: null, urgent: true });
+  if (pending) items.push({ kind: "decision", text: `Scout is waiting for your answer on ${pending} thing${pending === 1 ? "" : "s"}`, days_left: null, event_id: null, urgent: true });
   for (const e of data().events) {
     const d = e.event.registration_deadline;
     if (e.lane || !d) continue;
     const n = daysLeft(d);
-    if (n >= 0 && n <= 7) items.push({ kind: "new_event", text: `งานใหม่ ปิดรับ${when(n)}: ${e.event.name}`, days_left: n, event_id: e.id, urgent: false });
+    if (n >= 0 && n <= 7) items.push({ kind: "new_event", text: `New, closes ${when(n)}: ${e.event.name}`, days_left: n, event_id: e.id, urgent: false });
   }
   items.sort((a, b) => Number(!a.urgent) - Number(!b.urgent) || (a.days_left ?? -1) - (b.days_left ?? -1));
   const top = items.slice(0, 6);
   const urgent = top.filter((i) => i.urgent).length;
-  const headline = urgent ? `อรุณสวัสดิ์ วันนี้มี ${urgent} เรื่องด่วน ดูก่อนเลยนะ` : `อรุณสวัสดิ์ สัปดาห์นี้มี ${top.length} เรื่องที่ใกล้เข้ามา`;
+  const headline = urgent ? `Hi! ${urgent} urgent thing${urgent === 1 ? "" : "s"} today. Look at ${urgent === 1 ? "it" : "these"} first.`
+    : `Hi! ${top.length} thing${top.length === 1 ? " is" : "s are"} coming up this week.`;
   const lane_counts: Record<string, number> = {};
-  for (const a of applications()) if (a.lane !== "done") lane_counts[LANE_TH[a.lane]] = (lane_counts[LANE_TH[a.lane]] ?? 0) + 1;
+  for (const a of applications()) if (a.lane !== "done") lane_counts[LANE_NAME[a.lane]] = (lane_counts[LANE_NAME[a.lane]] ?? 0) + 1;
   return { day: day(0), headline, items: top, lane_counts, text: [headline, ...top.map((i) => `• ${i.text}`)].join("\n") };
 }
 
@@ -213,29 +295,36 @@ const decisions = () => data().actions.filter((a) => a.autonomy === "asked");
  * so they stay true. Anything else gets an honest "this is a demo" answer.
  */
 function demoReply(q: string): string {
-  const note = "\n\n(โหมดตัวอย่าง: คำตอบนี้เขียนไว้ล่วงหน้า แอปจริง Scout จะอ่านข้อมูลของคุณแล้วตอบเอง)";
-  if (/คนจริง|real person|เป็นคน/i.test(q)) {
-    return "ไม่ใช่ครับ ผมเป็น AI ชื่อ Scout ช่วยหา event ให้ อาจผิดพลาดได้ เช็กกับเว็บผู้จัดก่อนสมัครเสมอนะ";
+  const note = "\n\n(Demo: this answer was written in advance. In the real app Scout reads your data and answers by itself.)";
+  const closes = (e: EventOut) =>
+    e.event.registration_deadline ? `closes ${when(daysLeft(e.event.registration_deadline))}` : "no deadline given";
+  const stillOpen = events().filter((e) => !e.event.registration_deadline || daysLeft(e.event.registration_deadline) >= 0);
+
+  if (/real person|human|คนจริง/i.test(q)) {
+    return "No, I'm an AI called Scout. I help you find events. I can make mistakes, so always check the organizer's site before you apply.";
   }
-  if (/ใกล้ปิด|deadline|ปิดรับ/i.test(q)) {
-    const soon = events().filter((e) => e.event.registration_deadline && daysLeft(e.event.registration_deadline) <= 7)
-      .map((e) => `• ${e.event.name}: ปิดรับ${when(daysLeft(e.event.registration_deadline!))}`
-        + (e.event.name.startsWith("Free Laptop") ? " (⚠ น่าสงสัย อย่าโอนเงิน)" : ""));
-    return `ภายใน 7 วันมี ${soon.length} อัน:\n${soon.join("\n")}${note}`;
+  if (/laptop|scam|suspicious|หลอก/i.test(q)) {
+    return "Careful! “Free Laptop Camp” wants a deposit sent to a personal account first. Real events don't do that, so it may be a scam. "
+      + "Don't send any money. If you want to be sure, ask the organizer through their official site." + note;
   }
-  if (/hackathon/i.test(q)) {
-    return "มีครับ MFU Hackathon 2027: AI for Community รับปริญญาตรี ปี 1 สมัครได้ ฟรี ปิดรับอีก 9 วัน (คุณสมัครไว้แล้วด้วย)" + note;
-  }
-  if (/laptop|หลอก|น่าสงสัย|scam/i.test(q)) {
-    return "ระวังนะ! Free Laptop Camp ให้โอนค่ามัดจำเข้าบัญชีส่วนตัวก่อน กิจกรรมจริงไม่ทำแบบนี้ อาจเป็นมิจฉาชีพ อย่าโอนเงินนะ ถ้าอยากแน่ใจให้ถามผู้จัดผ่านเว็บทางการ" + note;
-  }
+  // A named event comes before the "hackathon" question: many names contain the word hackathon.
   const named = data().events.find((e) => q.includes(e.event.name));
   if (named) {
     const ev = named.event;
-    return `${ev.name} จัดโดย ${ev.organizer ?? "ไม่ระบุ"} ปิดรับ${ev.registration_deadline ? when(daysLeft(ev.registration_deadline)) : "ไม่ระบุ"}`
-      + ` ${named.eligibility.reasons.join(" · ")}${note}`;
+    return `${ev.name}, by ${ev.organizer ?? "an unnamed organizer"}: ${closes(named)}. ${named.eligibility.reasons.join(". ")}.`
+      + (ev.source_ref ? `\nOriginal post: ${ev.source_ref}` : "") + note;
   }
-  return "นี่คือโหมดตัวอย่าง (demo) ผมเลยตอบได้แค่คำถามตัวอย่าง ลองกดปุ่มด้านล่างดูนะ";
+  if (/clos|deadline|ปิดรับ/i.test(q)) {
+    const soon = stillOpen.filter((e) => e.event.registration_deadline && daysLeft(e.event.registration_deadline) <= 7)
+      .map((e) => `• ${e.event.name}: ${closes(e)}` + (e.event.name.startsWith("Free Laptop") ? " (⚠ suspicious, don't send money)" : ""));
+    return `${soon.length} event${soon.length === 1 ? " closes" : "s close"} in the next 7 days:\n${soon.join("\n")}${note}`;
+  }
+  if (/hackathon/i.test(q)) {
+    const found = stillOpen.filter((e) => e.event.category === "hackathon")
+      .map((e) => `• ${e.event.name}: ${closes(e)}` + (e.eligibility.status === "unsure" ? " (not sure you can join, check the age rule)" : ""));
+    return found.length ? `Yes, these hackathons are still open:\n${found.join("\n")}${note}` : `No open hackathons right now.${note}`;
+  }
+  return "This is a demo, so I can only answer the example questions. Try the buttons below.";
 }
 
 export class DemoError extends Error {
@@ -265,7 +354,7 @@ export async function demoRequest(path: string, init: RequestInit = {}): Promise
     return { reply: demoReply(last), guard: null, tools_used: [] };
   }
   if (route === "/me/report") {
-    return { pages_read: 2, emails_read: 5, calendar_changes: 1, new_events: s.events.length, filtered_out: 1,
+    return { pages_read: 3, emails_read: 5, calendar_changes: 1, new_events: s.events.length, filtered_out: 2,
       pending_decisions: decisions().length };
   }
   if (route === "/me/briefing") return briefing();
@@ -280,22 +369,21 @@ export async function demoRequest(path: string, init: RequestInit = {}): Promise
   if (route === "/me/decisions") return decisions();
   if ((m = route.match(/^\/me\/decisions\/(\d+)$/))) {
     const action = s.actions.find((a) => a.id === Number(m![1]) && a.autonomy === "asked");
-    if (!action) throw new DemoError(404, "ไม่พบเรื่องที่รอตัดสินใจนี้");
+    if (!action) throw new DemoError(404, "This question is no longer waiting");
     action.autonomy = body.choice === "approve" ? "approved" : "rejected";
-    if (action.autonomy === "approved" && action.summary.startsWith("AI Camp")) {
-      const camp = s.events.find((e) => e.event.name.startsWith("AI Camp"));
-      if (camp) camp.lane = "interested";
-    }
-    log("decision", `คุณ${action.autonomy === "approved" ? "อนุมัติ" : "ปฏิเสธ"}: ${action.summary}`, action.autonomy);
+    // Said yes to "save it?": the question starts with the event's name. Never move one that's already saved.
+    const about = s.events.find((e) => action.summary.startsWith(e.event.name));
+    if (action.autonomy === "approved" && about && !about.lane) about.lane = "interested";
+    log("decision", `${action.autonomy === "approved" ? "Yes" : "No"} to: ${action.summary}`, action.autonomy);
     return action;
   }
   if (route === "/me/actions") return [...s.actions].reverse().slice(0, Number(params.get("limit") ?? 30));
   if ((m = route.match(/^\/me\/actions\/(\d+)\/undo$/))) {
     const action = s.actions.find((a) => a.id === Number(m![1]));
-    if (!action?.undoable) throw new DemoError(400, "เรื่องนี้ยกเลิกไม่ได้");
+    if (!action?.undoable) throw new DemoError(400, "This can't be undone");
     action.autonomy = "undone";
     action.undoable = false;
-    log("undo", `ยกเลิกแล้ว: ${action.summary}`);
+    log("undo", action.summary);
     return action;
   }
   if (route === "/me/events") return events();
@@ -303,7 +391,7 @@ export async function demoRequest(path: string, init: RequestInit = {}): Promise
   if (route === "/me/applications") {
     if (method === "PUT") {
       const e = s.events.find((x) => x.id === body.event_id);
-      if (!e) throw new DemoError(404, "ไม่พบกิจกรรมนี้");
+      if (!e) throw new DemoError(404, "Event not found");
       e.lane = body.lane;
       return applications().find((a) => a.event_id === e.id);
     }
@@ -327,5 +415,5 @@ export async function demoRequest(path: string, init: RequestInit = {}): Promise
     s.watched = s.watched.filter((w) => w.id !== Number(m![1]));
     return undefined;
   }
-  throw new DemoError(404, `โหมดตัวอย่างยังไม่มี ${method} ${route}`);
+  throw new DemoError(404, `The demo doesn't have ${method} ${route} yet`);
 }

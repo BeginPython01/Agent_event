@@ -8,6 +8,7 @@ import SwipeCard, { type SwipeHandle } from "./SwipeCard";
 import { ScoutMascot } from "./art";
 import { UndoIcon } from "./Icons";
 import type { EventOut } from "@/lib/types";
+import { tr } from "@/lib/lang";
 
 export default function SwipeMode({ deck, total, liked, canUndo, onDecide, onUndo, onClose }: {
   deck: EventOut[]; // cards still left, most urgent first
@@ -27,13 +28,13 @@ export default function SwipeMode({ deck, total, liked, canUndo, onDecide, onUnd
     <>
     {/* Big screens: dim the page behind, and show the deck as a phone-sized panel in the middle. */}
     <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 hidden bg-black/60 backdrop-blur-sm lg:block" />
-    <section aria-label="โหมดปัดการ์ด" className="anim-screen fixed inset-0 z-30 mx-auto flex max-w-md flex-col bg-bg lg:inset-y-6 lg:rounded-[28px] lg:border lg:border-line lg:shadow-2xl">
+    <section aria-label={tr("โหมดปัดการ์ด", "Swipe mode")} className="anim-screen fixed inset-0 z-30 mx-auto flex max-w-md flex-col bg-bg lg:inset-y-6 lg:rounded-[28px] lg:border lg:border-line lg:shadow-2xl">
       <div className="flex items-center justify-between px-[18px] pb-2.5 pt-5">
-        <button type="button" onClick={onClose} aria-label="ปิดโหมดปัด" className="flex h-11 w-11 items-center justify-center rounded-full bg-card">
+        <button type="button" onClick={onClose} aria-label={tr("ปิดโหมดปัด", "Close swipe mode")} className="flex h-11 w-11 items-center justify-center rounded-full bg-card">
           <svg viewBox="0 0 16 16" width="18" height="18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
         </button>
         <strong aria-live="polite">{Math.min(done + 1, total)} / {total}</strong>
-        <button type="button" onClick={onUndo} disabled={!canUndo} aria-label="ย้อนการปัดล่าสุด"
+        <button type="button" onClick={onUndo} disabled={!canUndo} aria-label={tr("ย้อนการปัดล่าสุด", "Undo the last swipe")}
           className="flex h-11 w-11 items-center justify-center rounded-full bg-card disabled:opacity-30">
           <UndoIcon size={18} />
         </button>
@@ -59,21 +60,21 @@ export default function SwipeMode({ deck, total, liked, canUndo, onDecide, onUnd
         {deck.length === 0 && (
           <div className="anim-pop absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-6 text-center">
             <ScoutMascot face="grin" className="waving h-[156px] w-[140px]" />
-            <h2 className="text-[26px] font-semibold">ครบแล้ว!</h2>
-            <p className="text-muted">{liked > 0 ? `เก็บไว้ ${liked} อัน ดูได้ที่ tab Saved` : "ไม่มีการ์ดใหม่แล้ว"}</p>
+            <h2 className="text-[26px] font-semibold">{tr("ครบแล้ว!", "All done!")}</h2>
+            <p className="text-muted">{liked > 0 ? tr(`เก็บไว้ ${liked} อัน ดูได้ที่ tab Saved`, `You saved ${liked}. Find them in the Saved tab.`) : tr("ไม่มีการ์ดใหม่แล้ว", "No new cards left")}</p>
             <button type="button" onClick={onClose} className="mt-2 h-[50px] rounded-[14px] bg-primary px-5 font-semibold text-white active:scale-[0.96]">
-              กลับหน้า Home
+              {tr("กลับหน้า Home", "Back to Home")}
             </button>
           </div>
         )}
       </div>
 
       <div className={`flex justify-center gap-[34px] pb-[22px] pt-[18px] ${deck.length === 0 ? "invisible" : ""}`}>
-        <button type="button" onClick={() => top.current?.fly(false)} aria-label={deck[0] ? `ข้าม ${deck[0].event.name}` : "ข้าม"}
+        <button type="button" onClick={() => top.current?.fly(false)} aria-label={deck[0] ? `${tr("ข้าม", "Skip")} ${deck[0].event.name}` : tr("ข้าม", "Skip")}
           className="flex h-16 w-16 items-center justify-center rounded-full bg-card transition-transform active:scale-[0.88]">
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#FF8A7A" strokeWidth="2.8" strokeLinecap="round" /></svg>
         </button>
-        <button ref={yes} type="button" onClick={() => top.current?.fly(true)} aria-label={deck[0] ? `สนใจ ${deck[0].event.name}` : "สนใจ"}
+        <button ref={yes} type="button" onClick={() => top.current?.fly(true)} aria-label={deck[0] ? `${tr("สนใจ", "Interested in")} ${deck[0].event.name}` : tr("สนใจ", "Interested")}
           className="flex h-16 w-16 items-center justify-center rounded-full bg-primary transition-transform active:scale-[0.88]">
           <svg viewBox="0 0 26 24" width="26" height="26" aria-hidden="true"><path d="M13 21C4 15 2 10 3.5 6.5 5 3 10 2.5 13 6.5 16 2.5 21 3 22.5 6.5 24 10 22 15 13 21Z" fill="#fff" /></svg>
         </button>

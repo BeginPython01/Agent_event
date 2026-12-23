@@ -15,6 +15,7 @@ import { EligibilityChip, ErrorBox } from "@/components/ui";
 import { api } from "@/lib/api";
 import { categoryLabel, colorFor, facts, scamWarning, scoutWhy, subline } from "@/lib/eventView";
 import { useLoad } from "@/lib/useLoad";
+import { tr } from "@/lib/lang";
 
 export default function EventDetail() {
   const { id } = useParams<{ id: string }>();
@@ -26,10 +27,10 @@ export default function EventDetail() {
 
   if (needsLogin) return <NeedsLogin />;
   if (error) return <div className="p-5"><ErrorBox message={error} /></div>;
-  if (!data) return <p className="p-5 text-muted">กำลังโหลด…</p>;
+  if (!data) return <p className="p-5 text-muted">{tr("กำลังโหลด…", "Loading…")}</p>;
 
   const item = data.find((e) => e.id === Number(id));
-  if (!item) return <p className="p-5 text-muted">ไม่เจอ event นี้ อาจถูกลบไปแล้ว <Link href="/" className="font-semibold text-link">กลับหน้า Home</Link></p>;
+  if (!item) return <p className="p-5 text-muted">{tr("ไม่เจอ event นี้ อาจถูกลบไปแล้ว", "This event wasn't found. It may have been removed.")} <Link href="/" className="font-semibold text-link">{tr("กลับหน้า Home", "Back to Home")}</Link></p>;
 
   const ev = item.event;
   const scam = scamWarning(item);
@@ -60,7 +61,7 @@ export default function EventDetail() {
     <article className="flex flex-col">
       <div className="relative h-[300px] shrink-0">
         <EventPicture item={item} className="absolute inset-0" />
-        <button type="button" onClick={back} aria-label="กลับ"
+        <button type="button" onClick={back} aria-label={tr("กลับ", "Back")}
           className="absolute left-4 top-[18px] flex h-11 w-11 items-center justify-center rounded-full bg-[rgb(21_23_31/60%)] text-white backdrop-blur-md">
           <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
         </button>
@@ -78,9 +79,9 @@ export default function EventDetail() {
           <>
             <div className="flex items-center gap-2.5 rounded-2xl bg-brick-bg p-3">
               <ScoutLogo face="alarm" className="h-14 w-[52px]" />
-              <p className="text-sm"><b className="text-brick">ระวัง!</b> {scam} Scout เลยไม่แนะนำ event นี้</p>
+              <p className="text-sm"><b className="text-brick">{tr("ระวัง!", "Careful!")}</b> {scam} {tr("Scout เลยไม่แนะนำ event นี้", "Scout doesn't recommend this event.")}</p>
             </div>
-            <button type="button" onClick={back} className={`${btn} bg-card`}>ปิดหน้านี้</button>
+            <button type="button" onClick={back} className={`${btn} bg-card`}>{tr("ปิดหน้านี้", "Close this page")}</button>
           </>
         ) : (
           <>
@@ -93,30 +94,30 @@ export default function EventDetail() {
             </div>
             <div className="flex items-center gap-2.5 rounded-2xl bg-card p-3">
               <ScoutLogo face={item.eligibility.status === "unsure" ? "unsure" : "grin"} className="h-14 w-[52px]" />
-              <p className="text-sm"><b>ทำไม Scout แนะนำ:</b> {scoutWhy(item)}</p>
+              <p className="text-sm"><b>{tr("ทำไม Scout แนะนำ:", "Why Scout shows this:")}</b> {scoutWhy(item)}</p>
             </div>
 
             {actionError && <ErrorBox message={actionError} />}
 
             <div className="grid grid-cols-2 gap-2.5">
               {ev.register_url ? (
-                <a href={ev.register_url} target="_blank" rel="noopener noreferrer" className={`${btn} bg-primary text-white`}>เปิดหน้าสมัคร</a>
+                <a href={ev.register_url} target="_blank" rel="noopener noreferrer" className={`${btn} bg-primary text-white`}>{tr("เปิดหน้าสมัคร", "Sign up")}</a>
               ) : (
-                <span className={`${btn} bg-card text-muted`}>ไม่มีลิงก์สมัคร</span>
+                <span className={`${btn} bg-card text-muted`}>{tr("ไม่มีลิงก์สมัคร", "No sign-up link")}</span>
               )}
-              <Link href={`/scout?ask=${encodeURIComponent(`เล่าเรื่อง "${ev.name}" ให้ฟังหน่อย`)}`} className={`${btn} bg-card`}>ถาม Scout</Link>
+              <Link href={`/scout?ask=${encodeURIComponent(tr(`เล่าเรื่อง "${ev.name}" ให้ฟังหน่อย`, `Tell me about "${ev.name}"`))}`} className={`${btn} bg-card`}>{tr("ถาม Scout", "Ask Scout")}</Link>
             </div>
             <button ref={saveButton} type="button" onClick={toggleSave} disabled={busy} aria-pressed={onBoard} className={`${btn} bg-card`}>
-              {onBoard ? "✓ เก็บไว้ใน Saved แล้ว" : "เก็บไว้ใน Saved"}
+              {onBoard ? tr("✓ เก็บไว้ใน Saved แล้ว", "✓ Saved") : tr("เก็บไว้ใน Saved", "Save this event")}
             </button>
-            {onBoard && <p className="text-center text-xs text-muted">เก็บแล้วจะขึ้นในหน้า Calendar ด้วย</p>}
+            {onBoard && <p className="text-center text-xs text-muted">{tr("เก็บแล้วจะขึ้นในหน้า Calendar ด้วย", "Saved events also show up in Calendar")}</p>}
           </>
         )}
 
         <p className="text-xs text-dim">
-          Scout เป็น AI อาจอ่านผิดได้ · ความมั่นใจเรื่องสิทธิ์ {Math.round(ev.confidence.eligibility * 100)}%
+          {tr("Scout เป็น AI อาจอ่านผิดได้ · ความมั่นใจเรื่องสิทธิ์", "Scout is an AI and can misread pages · Eligibility confidence")} {Math.round(ev.confidence.eligibility * 100)}%
           {ev.source_ref?.startsWith("http") && (
-            <> · <a href={ev.source_ref} target="_blank" rel="noopener noreferrer" className="font-semibold text-link">ดูประกาศต้นฉบับ</a></>
+            <> · <a href={ev.source_ref} target="_blank" rel="noopener noreferrer" className="font-semibold text-link">{tr("ดูประกาศต้นฉบับ", "See the original post")}</a></>
           )}
         </p>
       </div>

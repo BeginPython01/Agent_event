@@ -15,6 +15,7 @@ import { exitDemo, isDemo } from "@/lib/demo";
 import { supabase } from "@/lib/supabase";
 import { siteParts } from "@/lib/settingsView";
 import type { WatchedUrl } from "@/lib/types";
+import { tr } from "@/lib/lang";
 
 export default function Settings() {
   const router = useRouter();
@@ -102,7 +103,7 @@ export default function Settings() {
   return (
     <div className="flex flex-col gap-2 px-[18px] pb-10">
       <div className="-mx-[18px] flex items-center justify-between px-[18px] pb-2 pt-5">
-        <button type="button" onClick={back} aria-label="ปิด" className="flex h-11 w-11 items-center justify-center rounded-full bg-card">
+        <button type="button" onClick={back} aria-label={tr("ปิด", "Close")} className="flex h-11 w-11 items-center justify-center rounded-full bg-card">
           <svg viewBox="0 0 16 16" width="18" height="18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
         </button>
         <h1 className="text-xl font-semibold">Settings</h1>
@@ -116,8 +117,8 @@ export default function Settings() {
           <div className="flex min-h-[64px] items-center gap-3 py-2">
             <Avatar name={who.name} src={who.avatar} size={44} />
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[15px] font-semibold">{demo ? "โหมดตัวอย่าง" : who.name ?? "บัญชี Google"}</span>
-              <span className="text-[13px] text-muted">{demo ? "ข้อมูลทั้งหมดเป็นตัวอย่าง" : "เข้าสู่ระบบด้วย Google แล้ว"}</span>
+              <span className="truncate text-[15px] font-semibold">{demo ? tr("โหมดตัวอย่าง", "Demo mode") : who.name ?? tr("บัญชี Google", "Google account")}</span>
+              <span className="text-[13px] text-muted">{demo ? tr("ข้อมูลทั้งหมดเป็นตัวอย่าง", "A made-up student, real public events") : tr("เข้าสู่ระบบด้วย Google แล้ว", "Signed in with Google")}</span>
             </div>
           </div>
         </Group>
@@ -144,12 +145,12 @@ export default function Settings() {
         <>
           <div id="line" className="mt-3 scroll-mt-4"><LineCard /></div>
 
-          <SectionLabel>ข้อมูลของฉัน</SectionLabel>
+          <SectionLabel>{tr("ข้อมูลของฉัน", "My details")}</SectionLabel>
           <Group>
-            <RowLink href="/profile" title="โปรไฟล์" sub="อายุ ระดับชั้น สาขา ใช้เช็คว่าสมัครได้ไหม" />
+            <RowLink href="/profile" title={tr("โปรไฟล์", "Profile")} sub={tr("อายุ ระดับชั้น สาขา ใช้เช็คว่าสมัครได้ไหม", "Age, study level and major, used to check what you can join")} />
           </Group>
 
-          <SectionLabel id="sites">เว็บที่ Scout ติดตาม{watched.length > 0 && ` (${watched.length})`}</SectionLabel>
+          <SectionLabel id="sites">{tr("เว็บที่ Scout ติดตาม", "Sites Scout watches")}{watched.length > 0 && ` (${watched.length})`}</SectionLabel>
           <Group>
             {watched.map((w) => {
               const site = siteParts(w.url);
@@ -160,7 +161,7 @@ export default function Settings() {
                     <span className="truncate text-[15px] font-semibold">{site.host}</span>
                     {site.path && <span className="truncate text-[12px] text-muted">{site.path}</span>}
                   </div>
-                  <button type="button" aria-label={`เลิกติดตาม ${site.host}`}
+                  <button type="button" aria-label={`${tr("เลิกติดตาม", "Stop watching")} ${site.host}`}
                     onClick={async () => { await api.removeWatched(w.id); refresh(); }}
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-inner">
                     <svg viewBox="0 0 16 16" width="14" height="14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
@@ -168,39 +169,39 @@ export default function Settings() {
                 </div>
               );
             })}
-            {watched.length === 0 && <p className="border-b border-line py-4 text-sm text-muted">ยังไม่มีเว็บที่ติดตาม</p>}
+            {watched.length === 0 && <p className="border-b border-line py-4 text-sm text-muted">{tr("ยังไม่มีเว็บที่ติดตาม", "No watched sites yet")}</p>}
 
             {/* The add form stays folded until asked for: a long form is the hardest part to read on a phone. */}
             {!adding ? (
               <button type="button" onClick={() => setAdding(true)} className="flex min-h-[52px] w-full items-center gap-3 text-[15px] font-semibold text-link">
-                <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-inner text-lg">+</span> เพิ่มเว็บ
+                <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-inner text-lg">+</span> {tr("เพิ่มเว็บ", "Add a site")}
               </button>
             ) : (
               <form onSubmit={add} className="flex flex-col gap-3 py-3">
                 <label className="flex flex-col gap-1.5 text-[13px] text-muted">
-                  ลิงก์หน้ารวมข่าว หรือหน้ากิจกรรม
+                  {tr("ลิงก์หน้ารวมข่าว หรือหน้ากิจกรรม", "Link to a news list or an event page")}
                   <input required type="url" autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://mfu.ac.th/news/news-seminar.html" className={input} />
                 </label>
                 <details className="text-[13px] text-muted">
-                  <summary className="min-h-[36px] cursor-pointer py-2">ตั้งค่าเพิ่มเติม (ไม่ใส่ก็ได้)</summary>
+                  <summary className="min-h-[36px] cursor-pointer py-2">{tr("ตั้งค่าเพิ่มเติม (ไม่ใส่ก็ได้)", "More options (optional)")}</summary>
                   <label className="flex flex-col gap-1.5">
-                    คำที่อยู่ในลิงก์ของแต่ละข่าว เช่น news-detail
+                    {tr("คำที่อยู่ในลิงก์ของแต่ละข่าว เช่น news-detail", "A word found in every post link, e.g. news-detail")}
                     <input value={pattern} onChange={(e) => setPattern(e.target.value)} className={input} />
                   </label>
                 </details>
                 <div className="flex gap-2">
-                  <Button type="submit">เพิ่มเว็บ</Button>
-                  <Button variant="ghost" onClick={() => { setAdding(false); setUrl(""); setPattern(""); }}>ยกเลิก</Button>
+                  <Button type="submit">{tr("เพิ่มเว็บ", "Add site")}</Button>
+                  <Button variant="ghost" onClick={() => { setAdding(false); setUrl(""); setPattern(""); }}>{tr("ยกเลิก", "Cancel")}</Button>
                 </div>
               </form>
             )}
           </Group>
 
-          <SectionLabel>ความเป็นส่วนตัว</SectionLabel>
+          <SectionLabel>{tr("ความเป็นส่วนตัว", "Privacy")}</SectionLabel>
           <Group>
             <RowLink href="/privacy" title="Privacy policy" />
             <button type="button" onClick={() => setAskDelete(true)} className="min-h-[52px] w-full text-start text-[15px] font-semibold text-brick">
-              ลบข้อมูลของฉันทั้งหมด
+              {tr("ลบข้อมูลของฉันทั้งหมด", "Delete all my data")}
             </button>
           </Group>
         </>
@@ -208,14 +209,14 @@ export default function Settings() {
 
       {(demo || supabase) && (
         <button type="button" onClick={signOut} className="mt-4 min-h-[50px] rounded-[18px] bg-card text-[15px] font-semibold">
-          {demo ? "ออกจากโหมดตัวอย่าง แล้ว login จริง" : "ออกจากระบบ"}
+          {demo ? tr("ออกจากโหมดตัวอย่าง แล้ว login จริง", "Leave the demo and sign in") : tr("ออกจากระบบ", "Sign out")}
         </button>
       )}
       <p className="mt-3 text-center text-xs text-dim">Scout is an AI assistant, not a person</p>
 
-      <ConfirmSheet open={askDelete} danger title="ลบข้อมูลทั้งหมด?"
-        text="Scout จะลบบัญชี, event ที่เก็บไว้, เว็บที่ติดตาม และการเชื่อม LINE ทั้งหมดทันที ย้อนกลับไม่ได้"
-        ok="ลบทั้งหมด" onOk={deleteMe} onClose={() => setAskDelete(false)} />
+      <ConfirmSheet open={askDelete} danger title={tr("ลบข้อมูลทั้งหมด?", "Delete all data?")}
+        text={tr("Scout จะลบบัญชี, event ที่เก็บไว้, เว็บที่ติดตาม และการเชื่อม LINE ทั้งหมดทันที ย้อนกลับไม่ได้", "Scout deletes your account, saved events, watched sites and LINE link right away. This can't be undone.")}
+        ok={tr("ลบทั้งหมด", "Delete everything")} onOk={deleteMe} onClose={() => setAskDelete(false)} />
     </div>
   );
 }

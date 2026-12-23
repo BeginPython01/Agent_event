@@ -16,6 +16,7 @@ import { ScoutLogo } from "./art";
 import { EventPicture } from "./art/EventPicture";
 import { categoryLabel, facts, scamWarning, subline } from "@/lib/eventView";
 import type { EventOut } from "@/lib/types";
+import { tr } from "@/lib/lang";
 
 const THRESHOLD = 100; // px of sideways drag that counts as a decision
 const FLY = 520; // px the card travels when it leaves the screen
@@ -96,14 +97,14 @@ export default function SwipeCard({ item, onDecide, ref }: {
         {scam && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[rgb(20_10_10/72%)] p-6 text-center text-white">
             <ScoutLogo face="alarm" className="h-[86px] w-20" />
-            <b className="text-lg">Scout ว่าน่าสงสัย</b>
+            <b className="text-lg">{tr("Scout ว่าน่าสงสัย", "Scout thinks this is suspicious")}</b>
             <span className="text-sm text-[#FFD0C6]">{scam}</span>
           </div>
         )}
         <span aria-hidden="true" style={{ opacity: likeOpacity }}
-          className="absolute left-5 top-10 -rotate-[14deg] rounded-xl border-[3px] border-teal px-3.5 py-1 text-[22px] font-bold text-teal">สนใจ</span>
+          className="absolute left-5 top-10 -rotate-[14deg] rounded-xl border-[3px] border-teal px-3.5 py-1 text-[22px] font-bold text-teal">{tr("สนใจ", "Save")}</span>
         <span aria-hidden="true" style={{ opacity: skipOpacity }}
-          className="absolute right-5 top-10 rotate-[14deg] rounded-xl border-[3px] border-coral px-3.5 py-1 text-[22px] font-bold text-coral">ข้าม</span>
+          className="absolute right-5 top-10 rotate-[14deg] rounded-xl border-[3px] border-coral px-3.5 py-1 text-[22px] font-bold text-coral">{tr("ข้าม", "Skip")}</span>
       </div>
 
       <div className="flex flex-col gap-2 px-[18px] pb-[18px] pt-4">
@@ -113,7 +114,7 @@ export default function SwipeCard({ item, onDecide, ref }: {
           <Link href={`/events/${item.id}`} draggable={false}
             onClick={(e) => { if (moved.current) e.preventDefault(); }}
             className="shrink-0 font-semibold text-link">
-            ดูเพิ่ม →
+            {tr("ดูเพิ่ม", "Details")} →
           </Link>
         </p>
         <div className="grid grid-cols-3 gap-2">

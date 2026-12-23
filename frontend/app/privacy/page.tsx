@@ -1,11 +1,15 @@
+"use client";
 // Privacy notice (PDPA + Google sign-in). Plain words, short, so people actually read it.
 // Public page (no login): Google's OAuth "Branding" settings link here, and Google checks it
 // before the app can be published for everyone. Thai first, English below for Google/judges.
+// In the demo only the English part shows. (Client page: only the browser knows it is the demo.)
 import { Card } from "@/components/ui";
+import { isEnglish, tr } from "@/lib/lang";
 
 export default function Privacy() {
   return (
     <Card className="mx-auto flex max-w-2xl flex-col gap-3 text-sm">
+      {!isEnglish() && <>
       <h1 className="text-2xl font-bold">นโยบายความเป็นส่วนตัว (ฉบับ 2026-12)</h1>
       <h2 className="text-base font-bold">Scout เก็บอะไร</h2>
       <ul className="list-disc pl-5">
@@ -27,6 +31,7 @@ export default function Privacy() {
       <p>ลบบัญชีได้ทุกเมื่อที่ ตั้งค่า → ลบบัญชีและข้อมูลทั้งหมด ข้อมูลทุกอย่างจะถูกลบทันที เลิกเชื่อม LINE ได้ที่หน้าตั้งค่าหรือ block Scout ใน LINE</p>
 
       <hr className="my-2 border-line" />
+      </>}
 
       <h2 className="text-lg font-bold">Privacy policy (English)</h2>
       <p><b>What Scout stores:</b> your name, email and account id from Google sign-in (only to know who you are);
@@ -39,7 +44,7 @@ export default function Privacy() {
       <p><b>Your rights:</b> delete your account and all data at any time in Settings → delete account. Unlink LINE in Settings or by blocking Scout on LINE.</p>
       <p><b>Service providers:</b> Supabase (sign-in and database), Render and Vercel (hosting), Anthropic Claude (reading text), LINE (messages).</p>
 
-      <p className="text-muted">Scout เป็นโปรเจกต์นักศึกษา (YAI 2026/27) · Scout is a student project.</p>
+      <p className="text-muted">{tr("Scout เป็นโปรเจกต์นักศึกษา (YAI 2026/27) · ", "")}Scout is a student project.</p>
     </Card>
   );
 }
