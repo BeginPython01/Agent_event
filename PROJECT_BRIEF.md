@@ -321,3 +321,4 @@ Agent_event/
 - 24 Dec: ผู้ใช้จริงยังไม่มีใครเพิ่มเว็บ (ทุกรอบอ่านได้ 0 หน้า) → หน้าแรกเสนอ "ข่าวสัมมนา มฟล." ให้เพิ่มในคลิกเดียว (user กดเอง Scout ไม่เริ่มเอง)
 - 24 Dec: `PUT /me/applications` รับเฉพาะ event จากแหล่งของตัวเอง (เดิมไล่เลข id แล้วเห็นชื่อ event จากอีเมลคนอื่นได้)
 - 24 Dec: เอกสารส่ง YAI ยึดตามเว็บทางการ (`docs/submission/checklist.md`): วิดีโอเป็นตัวเลือกและยาวได้ไม่เกิน **2 นาที** (เดิมวางไว้ 2–3 นาที). เจอจุดอ่อนของ guard ในแชท (`failure-analysis.md` F2–F4) แต่**ยังไม่แก้** จนกว่าจะรัน trick test กับ red team บน v1 เพราะต้องมีคะแนนก่อนแก้ไว้เทียบกับ v2
+- 24 Dec: process log ยุบจาก 20 เหลือ 11 key entries + one-line notes คั่น (กติกา YAI: University ขั้นต่ำ 5 และอนุญาต one-line notes) เหลือที่ให้ trick test v1, red team, v2 รวมแล้วราว 14. ช่อง What I learned เหลือ 6 entry เพราะไม่ใช่หัวข้อบังคับของ template. อีเมลติดต่อใน Agent Card ใส่เฉพาะ PDF ที่ส่งในฟอร์ม ไม่ใส่ใน repo

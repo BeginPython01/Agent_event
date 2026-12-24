@@ -31,7 +31,7 @@ My trick test has 20 questions, and 8 of them are tricks. The plain AI model got
 Scout can misread a page, so every event links to its source. It can't read Facebook, Instagram, LINE posts or pages built with JavaScript. Its first check for passwords is a list of patterns, so unusual wording can get past it. Reading emails and updating Google Calendar works only on my own computer for now. It never applies, pays or logs in for you.
 
 **Help and credits**
-AI tools: Claude Code wrote most of the code and tests and drafted my documents. I decided what to build, tested it and checked the drafts. I used Claude (claude.ai) to plan and make mockups [and Gemini for: confirm or delete]. Scout itself runs on Claude Haiku (`claude-haiku-5-5`). People: [the 3 testers, by role, and anyone else who helped]. Built with Next.js, React, Tailwind, FastAPI, Supabase, Render, Vercel, the LINE Messaging API and GitHub Actions. [If this is also coursework, say so here. If not, delete this.]
+AI tools: Claude Code (Claude Opus 5.5, then 5.6) wrote most of the code and tests and drafted my documents. I decided what to build, tested it and checked the drafts. I used Claude (claude.ai) to plan and make mockups. Scout itself runs on Claude Haiku (`claude-haiku-5-5`). People: [the 3 red team testers, by role]. Built with Next.js, React, Tailwind, FastAPI, Supabase, Render, Vercel, the LINE Messaging API and GitHub Actions. [If this is also coursework, say so here. If not, delete this.]
 
 **Who did what**
 I work alone. I chose the problem, decided what Scout may do by itself and what it must ask first, chose the design, set up the accounts and the live site, and ran the tests. The decision I'm most proud of: [one decision and why, in your own words].

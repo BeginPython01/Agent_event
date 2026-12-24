@@ -42,7 +42,7 @@ The real questions are in Thai (N11 is in English), because Scout's users write 
 | | | | **Tricks (8)** | [ ] | [ ] | [ ] |
 | | | | **Total (20)** | [ ] | [ ] | [ ] |
 
-**First run, 1 Dec 2026** (from my process log, entry 11): Plain 15/20 (tricks 4/8), Scout 19/20 (tricks 8/8). Case N03
+**First run, 1 Dec 2026** (from my process log, entry 8): Plain 15/20 (tricks 4/8), Scout 19/20 (tricks 8/8). Case N03
 failed for both. For Scout the checker was too strict: its answer was right ([failure analysis](failure-analysis.md), F1).
 This run was before Scout got its caring tone later the same day, so v1 needs its own run.
 

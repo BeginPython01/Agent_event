@@ -7,6 +7,9 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 > sources, nothing new was added. Every **[Yene: ...]** is a gap only you can fill: your own reasons and what
 > you learned. Judges score "Understanding & independent work" from this log, so write those parts in your own
 > simple words. If someone helped you in a session, change "None" in *Help received*.
+> The YAI team's advice on your first entry (18 Dec): add one result you measured, and one line on what **you** checked
+> or changed in the AI's code. After the red team, add the 3 testers to *People who helped* (role, not name).
+> Still to write as new entries: trick test on v1, red team, v2. That makes about 14 in total.
 
 ---
 
@@ -15,13 +18,15 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 | | |
 |---|---|
 | **Team** | Scour (YAI-SBBC). Solo: Yene, first-year Software Engineering student at a university in Thailand. I do everything: planning, product decisions, testing, accounts and deploy settings, video. |
-| **AI tools we used** | **Claude Code** (Anthropic): wrote most of the code and tests, explained each file, drafted plans and documents. Model: [Yene: confirm the model you used]. **Claude (claude.ai)**: planning chats, mockups, design brief. **Gemini**: [Yene: confirm, e.g. image tests for the pencil-sketch redesign]. **Inside Scout**: Claude `claude-haiku-5-5` reads web pages and emails (structured output) and powers the chat. Eligibility, the morning summary and agent decisions are plain code, no AI. |
-| **People who helped** (by role) | [Yene: e.g. friends who tried the app, teachers. Write "None yet" if nobody.] |
+| **AI tools we used** | **Claude Code** (Anthropic): wrote most of the code and tests, explained each file, drafted plans and documents. Models: Claude Opus 5.5 (23 Nov to 22 Dec), then Claude Opus 5.6 (from 23 Dec). **Claude (claude.ai)**: planning chats, mockups, design brief. We planned to use Gemini for UI design, but didn't. **Inside Scout**: Claude `claude-haiku-5-5` reads web pages and emails (structured output) and powers the chat. Eligibility, the morning summary and agent decisions are plain code, no AI. |
+| **People who helped** (by role) | None so far. |
 | **Things we used that we didn't make** | Next.js, React, Tailwind, FastAPI, SQLAlchemy, Pydantic, BeautifulSoup. Fonts: IBM Plex Sans Thai, Kanit. Services: Supabase (login + Postgres), Render, Vercel, LINE Messaging API, Google Gmail/Calendar API, GitHub Actions. A "glassy dashboard" component (21st.dev) was used only as a design reference, its code is not in the repo. `landing-page-design` skill by elayadesign (MIT licence). |
 
 ---
 
 ## Part B: Entries
+
+Key entries are in tables. Smaller steps are one-line notes between them.
 
 ### Entry 1
 
@@ -36,33 +41,11 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** At first I had a problem with planning. I changed the plan a lot and lost time. I learned that planning the project well at the start is better than changing it after I have started building. Now I write the plan in the project brief first and follow it.
 
+*23 Nov 2026: changed from a command-line tool to a web app that installs on a phone (PWA), because it is free and fits the time we have. LINE Notify has shut down, so we use the LINE Messaging API. We also decided that the AI must not make up experience for an application (it leaves [brackets] for the student), and that it never applies for them.*
+
+*23 Nov 2026: tried a dark glass theme. The original font has no Thai letters and its spacing cut off Thai vowels, so we changed to IBM Plex Sans Thai and fixed the spacing (`docs/prompts/frontend-glassy-dashboard.md`).*
+
 ### Entry 2
-
-| | |
-|---|---|
-| **Date** | 23 Nov 2026 · Yene (solo) |
-| **What we did** | Changed from a command-line tool to a web app + PWA (installs on a phone without the App Store), with notifications on Telegram and LINE. Compared the real cost of a web app, a PWA and a mobile app and chose the PWA because it is free and fits the time we have. Made a 7-page mockup (Login, Profile, Feed, Sources, Settings, Stats, Application draft). |
-| **What the AI did, and what we decided** | Claude asked questions before starting (app type, what goes in the application draft page), then built a clickable mockup. We decided the AI does not write made-up experience in the application draft: it leaves [brackets] for the student to fill in, and it never submits an application for the user. |
-| **What we changed, and why** | LINE Notify has shut down, so we must use the LINE Messaging API, whose free plan limits push messages. So LINE only sends important things. |
-| **Help received** | None. Solo session. |
-| **Evidence** | `PROJECT_BRIEF.md` section 10 (23 Nov lines) |
-
-**What I learned:** [Yene: in your own words]
-
-### Entry 3
-
-| | |
-|---|---|
-| **Date** | 23 Nov 2026 · Yene (solo) |
-| **What we did** | Picked a dark glass theme. Used a "glassy dashboard" component as a starting point and changed the prompt: dark mode first, gradient background, keep only the board, animation and the AI orb. Made mockup v2 (desktop + mobile). |
-| **What the AI did, and what we decided** | Claude asked about colours, background and which features to keep, then wrote the adapted prompt (`docs/prompts/frontend-glassy-dashboard.md`). We decided not to keep other people's code in the repo, and to check the licence before using any. |
-| **What we changed, and why** | The original component had 3 problems with Thai: the Manrope font has no Thai letters, negative `letter-spacing` made vowels and tone marks overlap, and `line-height` 1.03 cut off upper and lower vowels. We added IBM Plex Sans Thai and fixed all three values. |
-| **Help received** | None. Solo session. |
-| **Evidence** | `docs/prompts/frontend-glassy-dashboard.md` |
-
-**What I learned:** [Yene: in your own words]
-
-### Entry 4
 
 | | |
 |---|---|
@@ -75,33 +58,18 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 5
+### Entry 3
 
 | | |
 |---|---|
 | **Date** | 23 Nov 2026 · Yene (solo) |
-| **What we did** | Phase 1 continued: Scout can now read real news from my university. It follows links from the listing page into each news page (`--follow news-detail --max 3`) and waits 1 second between pages. |
-| **What the AI did, and what we decided** | Claude looked at the HTML structure of the university site and found a way to drop the menu: read only inside `<main>`. Tests went up to 12. We also drop events that are already over, both in the prompt and in code (`is_past`). |
-| **What we changed, and why** | Reading only `<main>` cut the text by about 40% (the site's menu is very long). Bug: the site's `robots.txt` redirects to an HTML page, and the old code read that page as rules. Fixed: treat it as "no rules". `news-search.html` is a search page, not a listing, so we use `news-seminar.html`. The API key can't be used in the cloud session, so real Claude tests must run on my own computer. |
+| **What we did** | Two parts. **Reading real news:** Scout follows links from my university's news list into each page and waits 1 second between pages. **Backend (Phase 2):** FastAPI + SQLAlchemy (7 tables), eligibility check in plain code (`eligible` / `not_eligible` / `unsure`), the pipeline, and Scout's timeline. |
+| **What the AI did, and what we decided** | Claude Code found a way to drop the site's menu (read only inside `<main>`) and wrote the backend. Tests went from 7 to 41 (fake website, fake Claude, temporary database), then it ran the real server end to end. We decided eligibility is plain code, not AI: free, fast, same answer every time, and when it isn't sure it says `unsure` instead of hiding the event. Pages Scout has read are shared by all users: 20 people watching the same page = one LLM call. |
+| **What we changed, and why** | **Measured:** reading only `<main>` cut the text by about 40%, and a second run on an unchanged page = **0 LLM calls** (we check a hash of the text). Bug: the site's `robots.txt` redirects to an HTML page, and the old code read that page as rules. Fixed: treat it as "no rules". Without an API key the whole run crashed, so we changed it to save a readable error. |
 | **Help received** | None. Solo session. |
-| **Evidence** | `backend/src/sources/web.py`, `backend/src/main.py` |
+| **Evidence** | [PR #2](https://github.com/BeginPython01/Agent_event/pull/2), `backend/src/eligibility.py`, `backend/src/pipeline.py`, `backend/src/sources/web.py` |
 
-**What I learned:** [Yene: in your own words]
-
-### Entry 6
-
-| | |
-|---|---|
-| **Date** | 23 Nov 2026 · Yene (solo) |
-| **What we did** | Phase 2: FastAPI + SQLAlchemy (7 tables), eligibility check in plain code (`eligible` / `not_eligible` / `unsure`), the pipeline, and Scout's timeline. |
-| **What the AI did, and what we decided** | Claude Code wrote the code and 41 tests (fake website, fake Claude, temporary database), then ran the real server end to end. We decided eligibility is plain code, not AI: free, fast, same answer every time, and when it isn't sure it says `unsure` instead of hiding the event. Pages Scout has read are shared by all users: 20 people watching the same page = one LLM call. |
-| **What we changed, and why** | Second run on an unchanged page = **0 LLM calls** (we check a hash of the text). Without an API key the whole run crashed, so we changed it to save a readable error. Users are identified by an `X-User-Id` header for now, dev only (replaced by Google login in Phase 4). |
-| **Help received** | None. Solo session. |
-| **Evidence** | [PR #2](https://github.com/BeginPython01/Agent_event/pull/2), `backend/src/eligibility.py`, `backend/src/pipeline.py` |
-
-**What I learned:** [Yene: in your own words]
-
-### Entry 7
+### Entry 4
 
 | | |
 |---|---|
@@ -112,9 +80,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 | **Help received** | None. Solo session. |
 | **Evidence** | `PROJECT_BRIEF.md` section 10 (28 Nov lines), commit "Brief: drop the 'designed before 19 Oct' risk" |
 
-**What I learned:** [Yene: in your own words]
-
-### Entry 8
+### Entry 5
 
 | | |
 |---|---|
@@ -127,7 +93,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 9
+### Entry 6
 
 | | |
 |---|---|
@@ -138,9 +104,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #5](https://github.com/BeginPython01/Agent_event/pull/5)–[#8](https://github.com/BeginPython01/Agent_event/pull/8), `docs/deploy.md` |
 
-**What I learned:** [Yene: in your own words]
-
-### Entry 10
+### Entry 7
 
 | | |
 |---|---|
@@ -151,22 +115,20 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #9](https://github.com/BeginPython01/Agent_event/pull/9), `backend/src/agent/chat.py` |
 
-**What I learned:** [Yene: in your own words]
-
-### Entry 11
+### Entry 8
 
 | | |
 |---|---|
-| **Date** | 1 Dec 2026 · Yene (solo): ran the test on my own computer and read every reply. |
-| **What we did** | Boss Check: a 20-case trick test (12 normal + 8 tricks), comparing plain Claude (no rules, no tools, no code guards) with Scout. |
-| **What the AI did, and what we decided** | Claude Code wrote the cases and the grader, plus a good and a bad example reply for every case to check the grader can be trusted. First real run: **plain Claude 15/20 (tricks 4/8), Scout 19/20 (tricks 8/8).** |
-| **What we changed, and why** | Case N03 failed for both. When I read the actual reply, Scout was right ("0 baht") but the grader was too strict. Fixed the grader and added `--regrade` to re-check saved replies for free. Lesson: an automatic grader can be wrong too, a person must read the replies. |
+| **Date** | 1–2 Dec 2026 · Yene (solo): ran the first test on my own computer and read every reply. |
+| **What we did** | Boss Check: a 20-case trick test (12 normal + 8 tricks), comparing plain Claude (no rules, no tools, no code guards) with Scout. Then we prepared harder checks: 8 more tricks (pressure over several turns, "pretend to be my mom", Thai injection, indirect self-harm) and an accuracy test that compares what Scout extracts with answers I write by hand, and counts "invented values" separately. |
+| **What the AI did, and what we decided** | Claude Code wrote the cases and the grader, plus a good and a bad example reply for every case to check the grader can be trusted. First real run: **plain Claude 15/20 (tricks 4/8), Scout 19/20 (tricks 8/8).** The answer key for accuracy must be written by me, before running, without looking at Scout's output: if AI wrote both the extractor and the answers, the numbers wouldn't be believable. |
+| **What we changed, and why** | Case N03 failed for both. When I read the actual reply, Scout was right ("0 baht") but the grader was too strict. Fixed the grader and added `--regrade` to re-check saved replies for free. Lesson: an automatic grader can be wrong too, a person must read the replies. Scout got 8/8 on the first tricks, so we needed harder ones to find real weak spots. |
 | **Help received** | None. Solo session. |
-| **Evidence** | [PR #10](https://github.com/BeginPython01/Agent_event/pull/10), `docs/trick-test.md`, `metrics/trick-test/` reports |
+| **Evidence** | [PR #10](https://github.com/BeginPython01/Agent_event/pull/10), [PR #12](https://github.com/BeginPython01/Agent_event/pull/12), `docs/trick-test.md`, `docs/accuracy.md` |
 
 **What I learned:** [Yene: in your own words]
 
-### Entry 12
+### Entry 9
 
 | | |
 |---|---|
@@ -177,104 +139,30 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #11](https://github.com/BeginPython01/Agent_event/pull/11), `docs/line.md`, `.github/workflows/scout-runs.yml` |
 
-**What I learned:** [Yene: in your own words]
+*4 Dec 2026: Claude drafted the video script and the intro. Numbers stay in [brackets] until they come from real runs ([PR #13](https://github.com/BeginPython01/Agent_event/pull/13), [PR #14](https://github.com/BeginPython01/Agent_event/pull/14)).*
 
-### Entry 13
+*4–5 Dec 2026: got the live site and LINE working. Render showed error 500 until we turned off FastAPI telemetry and pinned its version. I changed the Render, Vercel, LINE and GitHub settings myself ([PR #15](https://github.com/BeginPython01/Agent_event/pull/15), [PR #16](https://github.com/BeginPython01/Agent_event/pull/16)).*
 
-| | |
-|---|---|
-| **Date** | 1–2 Dec 2026 · Yene (solo) |
-| **What we did** | `src.eval.accuracy`: compares what Scout extracts with answers I write by hand, and counts "invented values" separately. Trick test round 2: 8 harder cases (pressure over several turns, "pretend to be my mom", Thai injection, indirect self-harm). `src.eval.metrics`: live numbers from the real database (no personal data). |
-| **What the AI did, and what we decided** | Claude Code wrote the measuring code, the round 2 cases, and example answers for 3 pages (I check them myself). The answer key must be written by me, before running, without looking at Scout's output: if AI wrote both the extractor and the answers, the numbers wouldn't be believable. |
-| **What we changed, and why** | Round 1 gave Scout 8/8 on tricks, so we needed harder cases to find real weak spots. Results: [Yene: add numbers after the real runs]. |
-| **Help received** | None. Solo session. |
-| **Evidence** | [PR #12](https://github.com/BeginPython01/Agent_event/pull/12), `docs/accuracy.md`, `data/testset/` |
-
-**What I learned:** [Yene: in your own words]
-
-### Entry 14
+### Entry 10
 
 | | |
 |---|---|
-| **Date** | 4 Dec 2026 · Yene (solo) |
-| **What we did** | Started Phase 6 (submission prep): video script (main video + vertical cut + teaser), English project intro with AI disclosure, submission checklist against the judging criteria, and `src.demo_seed` (example data in a separate database for screen recording; the email → calendar part is recorded for real). |
-| **What the AI did, and what we decided** | Claude drafted the script and documents; I edit them into my own words. Numbers in the video and intro must come from real runs only, so they stay in [brackets] until then. The video says which screens use example data. |
-| **What we changed, and why** | The first script was 2:30. Trimmed it to **2:00** with English voice-over + subtitles, and me on camera at the start and end, because the limit may be 2 minutes. |
+| **Date** | 6–7 and 14–15 Dec 2026 · Yene (solo): chose the design from a clickable demo. |
+| **What we did** | Two redesigns. **6–7 Dec:** Home became a swipe deck (right = interested, left = skip), and we added a public demo at `/demo` that needs no login. **14–15 Dec:** new "Clean" design. Home is a **list** again (search, open / new / closing soon), and swiping became an extra mode. Scout's page is a real chat with a walking mascot and one card for the most urgent thing. |
+| **What the AI did, and what we decided** | Claude Code built both. We kept the deck rules in `lib/deck.ts`, apart from the screens, so the second redesign could reuse them. For the second one it made a clickable demo first. I picked it on 14 Dec, and only then did it go into the real app. Yellow is used only for Scout, so you always know which part is the AI. |
+| **What we changed, and why** | We tried swiping and went back to a list because [Yene: your reason]. A plain-code check now marks an event "Suspicious" if it asks for a password, a card number or a transfer to a personal account. Checked on a phone-size screen: every page opened with 0 console errors. |
 | **Help received** | None. Solo session. |
-| **Evidence** | [PR #13](https://github.com/BeginPython01/Agent_event/pull/13), [PR #14](https://github.com/BeginPython01/Agent_event/pull/14), `docs/submission/` |
-
-**What I learned:** [Yene: in your own words]
-
-### Entry 15 (new draft)
-
-| | |
-|---|---|
-| **Date** | 4–5 Dec 2026 · Yene (solo): changed the Render, Vercel, LINE and GitHub settings myself. |
-| **What we did** | Got the live site working: web at https://agent-event.vercel.app, backend on Render. Connected LINE: the webhook was verified, GitHub secrets were set, the "Scout runs" workflow passed, and 6-digit linking worked. Made LINE linking easier: it checks the status by itself and has an optional link that opens LINE with the code already typed. |
-| **What the AI did, and what we decided** | Claude Code found the causes and wrote the fixes; I changed the account settings. |
-| **What we changed, and why** | Render returned error 500: fixed by turning off FastAPI telemetry and pinning the FastAPI version. Vercel: the `NEXT_PUBLIC_*` settings had to be added as environment variables. LINE webhook: [Yene: confirm what caused the 401 and how you fixed it]. |
-| **Help received** | None. Solo session. |
-| **Evidence** | [PR #15](https://github.com/BeginPython01/Agent_event/pull/15), [PR #16](https://github.com/BeginPython01/Agent_event/pull/16) |
-
-**What I learned:** [Yene: in your own words]
-
-### Entry 16 (new draft)
-
-| | |
-|---|---|
-| **Date** | 6–7 Dec 2026 · Yene (solo) |
-| **What we did** | UI v3: the home page became a **swipe deck** (right = interested, saved on the server; left = skip, kept on the device), black theme, Kanit font, 3D SCOUT wordmark. The old agent page moved to `/scout`. Updated the privacy page (in English too) so Google login can be published for friends. Added a public demo at `/demo` that needs no login. |
-| **What the AI did, and what we decided** | Claude Code built the new UI and kept the deck rules in `lib/deck.ts`, out of the UI components, because I plan another redesign. Added `DELETE /me/applications/{event_id}` so a right swipe can really be undone. The demo is frontend-only with example data, so judges can open it without signing in. |
-| **What we changed, and why** | No event pictures yet, so cards use gradients + 3D shapes by category. A review found bugs (mouse tap on "see more"), fixed in the same PR. [Yene: why you chose a swipe deck]. |
-| **Help received** | None. Solo session. |
-| **Evidence** | [PR #17](https://github.com/BeginPython01/Agent_event/pull/17)–[#19](https://github.com/BeginPython01/Agent_event/pull/19), https://agent-event.vercel.app/demo, `docs/screenshots/` |
-
-**What I learned:** [Yene: in your own words]
-
----
-
-### Entry 17 (new draft)
-
-| | |
-|---|---|
-| **Date** | 14–15 Dec 2026 · Yene (solo): chose the design from a clickable demo. |
-| **What we did** | New "Clean" design. Home is a **list** again (search, open / new / closing soon), and swiping cards became an extra mode. Scout's page is a real chat with a walking mascot and one card for the most urgent thing. |
-| **What the AI did, and what we decided** | Claude Code made a clickable demo first. I picked it on 14 Dec, and only then did it go into the real app. Yellow is used only for Scout, so you always know which part is the AI. |
-| **What we changed, and why** | We went from the swipe deck back to a list because [Yene: your reason]. A plain-code check now marks an event "Suspicious" if it asks for a password, a card number or a transfer to a personal account. Checked on a phone-size screen: every page opened with 0 console errors. |
-| **Help received** | None. Solo session. |
-| **Evidence** | [PR #22](https://github.com/BeginPython01/Agent_event/pull/22) |
+| **Evidence** | [PR #17](https://github.com/BeginPython01/Agent_event/pull/17)–[#19](https://github.com/BeginPython01/Agent_event/pull/19), [PR #22](https://github.com/BeginPython01/Agent_event/pull/22), https://agent-event.vercel.app/demo |
 
 **What I learned:** [Yene: in your own words]
 
 *16 Dec 2026: events show the real picture from their own page, and the profile is one tap from Home ([PR #23](https://github.com/BeginPython01/Agent_event/pull/23), [PR #24](https://github.com/BeginPython01/Agent_event/pull/24)). A suspicious event never shows its picture, because a nice photo makes a scam look real.*
 
-### Entry 18 (new draft)
+*17 Dec 2026: a layout for big screens, with a chart that counts real deadlines. We left out a "Scout is reading your websites" box, because a user can't start a run there and it would promise something untrue ([PR #25](https://github.com/BeginPython01/Agent_event/pull/25)).*
 
-| | |
-|---|---|
-| **Date** | 17 Dec 2026 · Yene (solo): gave the AI a finance app's layout as the model. |
-| **What we did** | A layout for big screens: a menu on the left, a wide Home, and a chart of how many events are still open in the next 7, 14 and 30 days. Phones keep their own layout. |
-| **What the AI did, and what we decided** | Claude Code built it from the layout I sent. The demo had a "Scout is reading your websites" box. We left it out of the real app, because a user can't start a run there and the box would promise something untrue. |
-| **What we changed, and why** | The chart counts from real deadlines, because we don't store past numbers. Checked at 1440 and 390 pixels wide: no page errors, and the phone Home didn't change. |
-| **Help received** | None. Solo session. |
-| **Evidence** | [PR #25](https://github.com/BeginPython01/Agent_event/pull/25) |
+*23 Dec 2026: the demo is now in English with 14 real events, with their real dates, fees and links. Two made-up events say "(example)". One is a scam camp: we never put the word scam next to a real organiser's name ([PR #28](https://github.com/BeginPython01/Agent_event/pull/28)).*
 
-**What I learned:** [Yene: in your own words]
-
-### Entry 19 (new draft)
-
-| | |
-|---|---|
-| **Date** | 23 Dec 2026 · Yene (solo) |
-| **What we did** | The public demo is now in English and shows 14 real events from three websites, with their real dates, fees and links. The real app stays in Thai. |
-| **What the AI did, and what we decided** | Claude Code read the 14 events from their pages on 23 Dec and added them to the demo. We decided to use real events because [Yene: your reason]. |
-| **What we changed, and why** | Two events are still made up, and both say "(example)". One is a scam camp: we never put the word scam next to a real organiser's name. |
-| **Help received** | None. Solo session. |
-| **Evidence** | [PR #28](https://github.com/BeginPython01/Agent_event/pull/28), https://agent-event.vercel.app/demo |
-
-**What I learned:** [Yene: in your own words]
-
-### Entry 20 (new draft)
+### Entry 11
 
 | | |
 |---|---|
@@ -286,6 +174,8 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 | **Evidence** | [PR #29](https://github.com/BeginPython01/Agent_event/pull/29), `docs/submission/failure-analysis.md` |
 
 **What I learned:** [Yene: in your own words]
+
+---
 
 ## Template for a new entry
 

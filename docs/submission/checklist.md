@@ -1,8 +1,8 @@
 # Submission checklist
 
 Checked against yai.sg (rules, FAQ, submission guide, challenge pack) on 24 Dec 2026.
-**If the challenge on the private team page says something different, the team page wins.** Open it (link in the
-"You're confirmed" email of 29 Nov) and compare its "Minimum to qualify" list with this one.
+**Still open:** YAI's guide says the "Minimum to qualify" list is on the private team page. We looked on 24 Dec and it isn't
+there, or in the challenge pack. Ask support@ycess.com. If they send a list that says something different, their list wins.
 
 ## Dates (Thai time)
 | When | What |
@@ -29,7 +29,7 @@ Checked against yai.sg (rules, FAQ, submission guide, challenge pack) on 24 Dec 
 | 20-case test plan, 8 tricks, plain model + 2 versions in one table | `test-plan.md` | Run v1, fix, run v2, fill in the table |
 | Red team of 3 people outside the team | `red-team.md` | Find 3 people and run it |
 | Failure analysis | `failure-analysis.md` | Decide the fixes, add the retests |
-| Agent Card and user card | `agent-card.html` | Fill in the scores and a public contact |
+| Agent Card and user card | `agent-card.html` | Fill in the scores. The contact is my email: add it only to the PDF for the form, because this repo is public |
 
 ## Optional
 - [ ] Demo video, **2 minutes at most** → `video-script.md`. Worth making: `/demo` uses chat answers written in advance, so the video is how judges see the real AI without signing in
