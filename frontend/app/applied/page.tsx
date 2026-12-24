@@ -3,10 +3,12 @@
 // One button moves an event to the next step. Tap a row to open the event.
 
 import Link from "next/link";
+import { useState } from "react";
 import NeedsLogin from "@/components/NeedsLogin";
 import { ScoutMascot } from "@/components/art";
 import { EventPicture } from "@/components/art/EventPicture";
-import { ErrorBox } from "@/components/ui";
+import { ErrorBox, riseDelay } from "@/components/ui";
+import Waiting from "@/components/Waiting";
 import { api } from "@/lib/api";
 import { rowChip } from "@/lib/eventView";
 import { lanes } from "@/lib/format";
@@ -15,19 +17,25 @@ import { useLoad } from "@/lib/useLoad";
 import { tr } from "@/lib/lang";
 
 export default function Saved() {
-  const { data, error, needsLogin, reload } = useLoad(() => Promise.all([api.applications(), api.events()]));
+  const { data, error, needsLogin, reload } = useLoad("applications", "events");
+
+  const [actionError, setActionError] = useState<string | null>(null);
 
   if (needsLogin) return <NeedsLogin />;
-  if (error) return <div className="p-5"><ErrorBox message={error} /></div>;
-  if (!data) return <p className="p-5 text-muted">{tr("กำลังโหลด…", "Loading…")}</p>;
-  const [apps, events] = data;
+  if (!data) return <Waiting error={error} onRetry={reload} />;
+  const { applications: apps, events } = data;
 
   const moveNext = async (a: Application) => {
     const i = lanes().findIndex((l) => l.id === a.lane);
     const next = lanes()[i + 1];
     if (!next) return;
-    await api.setLane(a.event_id, next.id);
-    await reload();
+    setActionError(null);
+    try {
+      await api.setLane(a.event_id, next.id);
+      await reload();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : String(e));
+    }
   };
 
   let row = 0; // for the staggered "rise" animation across all sections
@@ -35,6 +43,7 @@ export default function Saved() {
     <div className="px-[18px] py-5">
       <h1 className="text-[26px] font-semibold">Saved</h1>
       <p className="text-[13px] text-muted">{tr("event ที่เก็บไว้ เรียงตามขั้นการสมัคร", "Events you saved, by application step")}</p>
+      {actionError && <div className="mt-3"><ErrorBox message={actionError} /></div>}
 
       {apps.length === 0 && (
         <div className="anim-pop flex flex-col items-center gap-2 py-10 text-center">
@@ -56,7 +65,7 @@ export default function Saved() {
                 const ev = events.find((e) => e.id === a.event_id);
                 const chip = ev ? rowChip(ev) : null;
                 return (
-                  <div key={a.id} style={{ animationDelay: `${row++ * 0.06}s` }} className="anim-rise flex items-center gap-3 rounded-[18px] bg-card p-2">
+                  <div key={a.id} style={riseDelay(row++)} className="anim-rise flex items-center gap-3 rounded-[18px] bg-card p-2">
                     <Link href={`/events/${a.event_id}`} className="flex min-w-0 flex-1 items-center gap-3">
                       {ev && <EventPicture item={ev} className="h-14 w-14 shrink-0 rounded-[14px]" />}
                       <span className="min-w-0 flex-1">

@@ -36,7 +36,7 @@ export function ConfirmSheet({ open, title, text, ok, danger, onOk, onClose }: {
         <p className="text-sm text-muted">{text}</p>
         <div className="grid grid-cols-2 gap-2.5">
           <button type="button" tabIndex={open ? 0 : -1} onClick={() => { onClose(); onOk(); }}
-            className={`h-[50px] rounded-[14px] font-semibold text-white transition-transform active:scale-[0.96] ${danger ? "bg-[#D9624B]" : "bg-primary"}`}>
+            className={`h-[50px] rounded-[14px] font-semibold text-white transition-transform active:scale-[0.96] ${danger ? "bg-[#d23f51]" : "bg-primary"}`}>
             {ok}
           </button>
           <button type="button" tabIndex={open ? 0 : -1} onClick={onClose}
@@ -60,14 +60,14 @@ export function useToast(): [React.ReactNode, (text: string) => void] {
   }, []);
   const el = (
     <div role="status"
-      className={`fixed bottom-24 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 truncate rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-[#15171F] transition-all duration-300 ease-[cubic-bezier(.3,1.4,.5,1)] ${text ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-8 opacity-0"}`}>
+      className={`fixed bottom-24 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 truncate rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-on-color transition-all duration-300 ease-[cubic-bezier(.3,1.4,.5,1)] ${text ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-8 opacity-0"}`}>
       {text}
     </div>
   );
   return [el, show];
 }
 
-const BURST_COLORS = ["#5B84FF", "#FF8A7A", "#4FD1A5", "#F5A3C7", "#ECC24E"];
+const BURST_COLORS = ["accent", "coral", "teal", "pink", "sun"];
 
 /**
  * Confetti from the middle of an element (e.g. the button that was pressed).
@@ -84,7 +84,7 @@ export function burstFrom(el: Element | null) {
     const d = 50 + (i % 3) * 18;
     const dot = document.createElement("i");
     dot.className = "anim-fly";
-    dot.style.cssText = `position:absolute;width:9px;height:9px;border-radius:50%;background:${BURST_COLORS[i % 5]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px`;
+    dot.style.cssText = `position:absolute;width:9px;height:9px;border-radius:50%;background:var(--${BURST_COLORS[i % 5]});--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px`;
     box.appendChild(dot);
   }
   document.body.appendChild(box);

@@ -6,6 +6,8 @@
 // They are only ever built from the constants below (never from user or web text),
 // so putting them on the page with dangerouslySetInnerHTML is safe.
 
+import { poseAt } from "@/lib/walk";
+
 const SUN = "#ECC24E";
 
 export type Face = "grin" | "smile" | "unsure" | "alarm";
@@ -18,16 +20,24 @@ const faces: Record<Face, string> = {
   alarm: '<path d="M34 52C38 47 46 46 52 49M86 50C80 46 73 46 67 49" stroke="#15171F" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="59.5" cy="92" rx="6" ry="7.5" fill="#15171F"/><path d="M99 46C95 54 95 58 99 60C103 58 103 54 99 46Z" stroke="#15171F" stroke-width="2.2" fill="#CFE3F5"/><path d="M123 8 121 32" stroke="#FF8E78" stroke-width="5.5" stroke-linecap="round"/><circle cx="120.5" cy="43" r="3.3" fill="#FF8E78"/>'
 };
 const eyes = '<g class="eyes"><circle cx="44" cy="68" r="8.5" fill="#15171F"/><circle cx="74.5" cy="67" r="8" fill="#15171F"/><circle cx="41" cy="64.5" r="3.2" fill="#fff"/><circle cx="47" cy="71.5" r="1.5" fill="#fff"/><circle cx="71.5" cy="63.5" r="3" fill="#fff"/><circle cx="77.5" cy="70.5" r="1.4" fill="#fff"/></g>';
-const head = (face: Face) => '<g transform="translate(26 10)"><path d="M58 34C58 26 55 20 49 17C46 16 44 18 46 20M59 34C61 25 66 20 72 18C75 17 77 20 74 21M58.5 33C58 27 59 22 61 19" stroke="' + SUN + '" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M58 33C80 31 101 46 105 70C108 92 98 113 76 120C62 125 42 123 30 113C17 102 13 84 17 66C21 47 38 34 58 33Z" fill="' + SUN + '" stroke="#15171F" stroke-width="4"/><path d="M30 50C38 40 48 36 60 35M102 76C103 92 96 108 80 117" stroke="#15171F" stroke-width="1.4" opacity=".4" fill="none" stroke-linecap="round"/><ellipse cx="31" cy="84" rx="7" ry="4" fill="#EE9A7B" opacity=".55"/><ellipse cx="87" cy="83" rx="7" ry="4" fill="#EE9A7B" opacity=".55"/>' + eyes + (faces[face] || faces.smile) + '</g>';
+const head = (face: Face) => '<g transform="translate(26 10)"><path d="M58 34C58 26 55 20 49 17C46 16 44 18 46 20M59 34C61 25 66 20 72 18C75 17 77 20 74 21M58.5 33C58 27 59 22 61 19" stroke="' + SUN + '" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M58 33C80 31 101 46 105 70C108 92 98 113 76 120C62 125 42 123 30 113C17 102 13 84 17 66C21 47 38 34 58 33Z" fill="' + SUN + '" stroke="#15171F" stroke-width="4"/><path d="M30 50C38 40 48 36 60 35M102 76C103 92 96 108 80 117" stroke="#15171F" stroke-width="1.4" opacity=".4" fill="none" stroke-linecap="round"/><g class="face"><ellipse cx="31" cy="84" rx="7" ry="4" fill="#EE9A7B" opacity=".55"/><ellipse cx="87" cy="83" rx="7" ry="4" fill="#EE9A7B" opacity=".55"/>' + eyes + (faces[face] || faces.smile) + '</g></g>';
 export const logoSvg = (face: Face) => '<svg viewBox="32 4 140 136" aria-hidden="true" style="width:100%;height:100%">' + head(face) + '</svg>';
 const hand = (x: number, y: number, r: number, open: boolean) => open
   ? '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><circle cy="-10" r="11.5" fill="#15171F"/><path d="M-6-16-9-29M-1-18v-14M5-17 7-30M9-13 13-23M-9-8-17-13" stroke="#15171F" stroke-width="8.5" stroke-linecap="round"/><circle cy="-10" r="9.6" fill="' + SUN + '"/><path d="M-6-16-9-29M-1-18v-14M5-17 7-30M9-13 13-23M-9-8-17-13" stroke="' + SUN + '" stroke-width="4.6" stroke-linecap="round"/></g>'
   : '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ')"><rect x="-11.5" y="-13.5" width="23" height="21" rx="8" fill="#15171F"/><path d="M-4-12v-15" stroke="#15171F" stroke-width="9" stroke-linecap="round"/><rect x="-9.5" y="-11.5" width="19" height="17" rx="6.5" fill="' + SUN + '"/><path d="M-4-12v-15" stroke="' + SUN + '" stroke-width="5" stroke-linecap="round"/><path d="M2-6c4 0 6 1 7 2M2-1c4 0 6 1 7 2M2 4c3 0 5 0 6 1" stroke="#15171F" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>';
-const leg = (x1: number, x2: number, cls: string) => '<g class="' + cls + '"><path d="M' + x1 + ' 128C' + x1 + ' 145 ' + x2 + ' 156 ' + x2 + ' 166" stroke="' + SUN + '" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="' + x2 + '" cy="170" rx="10" ry="5.5" fill="' + SUN + '" stroke="#15171F" stroke-width="3.5"/></g>';
-export const mascotSvg = (face: Face) => '<svg viewBox="0 0 180 200" aria-hidden="true" style="width:100%;height:100%;overflow:visible">' + leg(72, 66, 'legL') + leg(101, 107, 'legR') +
-  '<g class="bodyg"><path d="M46 102C36 100 29 94 26 84" stroke="' + SUN + '" stroke-width="4" fill="none" stroke-linecap="round"/>' + hand(25, 80, -8, false) +
-  '<g class="armR"><path d="M128 100C140 99 147 92 150 82" stroke="' + SUN + '" stroke-width="4" fill="none" stroke-linecap="round"/>' + hand(151, 82, 18, true) + '</g>' + head(face) + '</g></svg>';
-
+// Legs start inside the body and are drawn on top of its outline, so they always look attached.
+// poseAt() (lib/walk.ts) gives the shape: here standing still, in ScoutWalker.tsx while walking.
+const leg = (side: 'left' | 'right') => {
+  const { path, footX, footY } = poseAt(0, 0, 1)[side];
+  return '<path class="leg-' + side + '" d="' + path + '" stroke="' + SUN + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<ellipse class="foot-' + side + '" cx="' + footX + '" cy="' + footY + '" rx="10.5" ry="5.8" fill="' + SUN + '" stroke="#15171F" stroke-width="3"/>';
+};
+const arm = (d: string) => '<path d="' + d + '" stroke="' + SUN + '" stroke-width="4.6" fill="none" stroke-linecap="round"/>';
+export const mascotSvg = (face: Face) => '<svg viewBox="0 0 180 200" aria-hidden="true" style="width:100%;height:100%;overflow:visible">' +
+  '<g class="bodyg">' + head(face) +
+  '<g class="armL">' + arm('M48 102C37 100 29 94 26 84') + hand(25, 80, -8, false) + '</g>' +
+  '<g class="armR">' + arm('M126 100C140 99 147 92 150 82') + hand(151, 82, 18, true) + '</g></g>' +
+  leg('left') + leg('right') + '</svg>';
 
 const stars = (n: number, h: number) => Array.from({length: n}, (_, i) => '<circle class="tw" cx="' + ((i * 67) % 390 + 5) + '" cy="' + ((i * 37) % h + 8) + '" r="' + (i % 3 ? 1.6 : 2.4) + '" fill="#fff" style="animation-delay:' + (i % 5) * .4 + 's"/>').join('');
 export const ART: Record<ArtKey, () => string> = {

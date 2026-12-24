@@ -51,13 +51,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const wide = pathname === "/";
 
   return (
-    <div className="relative mx-auto flex min-h-dvh max-w-md flex-col bg-bg md:border-x md:border-line lg:max-w-none lg:flex-row lg:border-0">
+    // --banner = height of the demo line on top, so Scout's page (exactly one screen tall) can leave room for it.
+    <div className={`relative mx-auto flex min-h-dvh max-w-md flex-col bg-bg md:border-x md:border-line lg:max-w-none lg:flex-row lg:border-0 ${
+      demo ? "[--banner:44px] lg:[--banner:28px]" : ""}`}>
       <Sidebar active={active} pathname={pathname} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         {demo && (
-          <div role="status" className="flex items-center gap-3 bg-card px-4 py-1.5 text-xs text-muted">
-            <span className="flex-1">{tr("โหมดตัวอย่าง: ข้อมูลทั้งหมดเป็นตัวอย่าง รีเฟรชแล้วเริ่มใหม่", "Demo: a made-up student and real public events (items marked \"example\" are made up). Refresh to start over.")}</span>
+          <div role="status" className="flex min-h-(--banner) items-center gap-3 bg-card px-4 text-xs text-muted">
+            <span className="flex-1">{tr("โหมดตัวอย่าง: ข้อมูลทั้งหมดเป็นตัวอย่าง รีเฟรชแล้วเริ่มใหม่", "Demo: made-up student, real public events (\"example\" ones are made up). Refresh to start over.")}</span>
             <button type="button" onClick={leaveDemo} className="font-semibold text-link">{tr("ออก", "Exit")}</button>
           </div>
         )}
@@ -101,7 +103,7 @@ function Sidebar({ active, pathname }: { active: number; pathname: string }) {
   useEffect(() => setRun(nextRun()), [pathname]); // read the clock in the browser, not on the server
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col gap-1 border-r border-line bg-[#16171C] px-3 py-4 lg:flex">
+    <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col gap-1 border-r border-line bg-side px-3 py-4 lg:flex">
       <Link href="/" className="mb-3 flex items-center gap-2 px-1.5">
         <ScoutLogo face="grin" className="anim-bob h-9 w-9" />
         <b className="text-lg font-bold">Scout</b>
@@ -109,7 +111,7 @@ function Sidebar({ active, pathname }: { active: number; pathname: string }) {
       {NAV.map((n, i) => (
         <Link key={n.href} href={n.href} aria-current={i === active ? "page" : undefined}
           className={`${SIDE_LINK} ${i === active ? "bg-inner text-ink" : "text-muted hover:bg-card hover:text-ink"}`}>
-          {i === active && <span aria-hidden="true" className="absolute -left-3 bottom-2.5 top-2.5 w-[3px] rounded-r bg-primary" />}
+          {i === active && <span aria-hidden="true" className="absolute -left-3 bottom-2.5 top-2.5 w-[3px] rounded-r bg-accent" />}
           <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2"
             strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{n.icon}</svg>
           {n.label}
@@ -124,10 +126,10 @@ function Sidebar({ active, pathname }: { active: number; pathname: string }) {
       {run && (
         <div className="my-2 rounded-[14px] border border-line bg-card px-3.5 py-3">
           <div className="flex justify-between text-[13px] font-semibold">{tr("Scout อ่านเว็บรอบถัดไป", "Scout's next run")} <span className="font-normal text-muted">{run.label}</span></div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-inner"><i className="block h-full rounded-full bg-[#4FD1A5]" style={{ width: `${run.pct}%` }} /></div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-inner"><i className="block h-full rounded-full bg-teal" style={{ width: `${run.pct}%` }} /></div>
         </div>
       )}
-      <Link href="/scout" className={`${SIDE_LINK} text-[#ECC24E] hover:bg-card`}>
+      <Link href="/scout" className={`${SIDE_LINK} text-sun hover:bg-card`}>
         <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M11 2l2.2 6.3L19.5 11l-6.3 2.2L11 19.5l-2.2-6.3L2.5 11l6.3-2.7Z" /></svg>
         {tr("ถาม Scout", "Ask Scout")} <span className="ms-auto rounded border border-current px-1 text-[10px] font-bold">AI</span>
       </Link>

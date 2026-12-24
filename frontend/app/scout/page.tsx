@@ -13,7 +13,7 @@ import NeedsLogin from "@/components/NeedsLogin";
 import ScoutWalker from "@/components/ScoutWalker";
 import { EventPicture } from "@/components/art/EventPicture";
 import { burstFrom, useToast } from "@/components/Feedback";
-import { ErrorBox } from "@/components/ui";
+import Waiting, { useSlow, wakingText } from "@/components/Waiting";
 import { api } from "@/lib/api";
 import { daysLeftText } from "@/lib/eventView";
 import { actionName, shortTime } from "@/lib/format";
@@ -63,11 +63,13 @@ function Linkified({ text }: { text: string }) {
 }
 
 export default function ScoutPage() {
-  const { data, error, needsLogin, reload } = useLoad(() =>
-    Promise.all([api.briefing(), api.decisions(), api.events(), api.actions(8)]));
+  const { data, error, needsLogin, reload } = useLoad("briefing", "decisions", "events", "actions");
   const chat = useChat();
   const [text, setText] = useState("");
-  const [intro, setIntro] = useState(0); // 0 typing, 1 hello, 2 task card, 3 questions: plays once
+  const ready = data !== null;
+  // 0 typing, 1 hello, 2 task card, 3 questions. Plays once: coming back to this tab shows it all at once.
+  const [intro, setIntro] = useState(ready ? 3 : 0);
+  const slow = useSlow(!ready && !error);
   const [taskDone, setTaskDone] = useState(false);
   const [showTimeline, setShowTimeline] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -77,10 +79,10 @@ export default function ScoutPage() {
 
   // The intro: Scout "types", then each part pops in one after another.
   useEffect(() => {
-    if (!data) return;
+    if (!ready) return;
     const timers = [750, 1500, 2200].map((ms, i) => setTimeout(() => setIntro((n) => Math.max(n, i + 1)), ms));
     return () => timers.forEach(clearTimeout);
-  }, [data]);
+  }, [ready]);
 
   // Keep the newest message in view.
   useEffect(() => {
@@ -88,9 +90,9 @@ export default function ScoutPage() {
   }, [intro, chat.messages.length, chat.busy, showTimeline, taskDone]);
 
   if (needsLogin) return <NeedsLogin />;
-  if (error) return <div className="p-5"><ErrorBox message={error} /></div>;
+  if (error && !data) return <Waiting error={error} onRetry={reload} />;
 
-  const [briefing, decisions, events, timeline] = data ?? [null, [], [], []];
+  const { briefing, decisions, events, actions: timeline } = data ?? { briefing: null, decisions: [], events: [], actions: [] };
   const task = briefing ? topTask(briefing.items) : null;
   const taskEvent = task?.event_id ? events.find((e) => e.id === task.event_id) : undefined;
 
@@ -116,12 +118,12 @@ export default function ScoutPage() {
   const round = "flex h-11 w-11 items-center justify-center rounded-full bg-card";
 
   return (
-    <div className="flex h-[calc(100dvh-96px)] flex-col">
+    <div className="flex h-[calc(100dvh-96px-var(--banner,0px))] flex-col lg:h-[calc(100dvh-var(--banner,0px))]">
       <div className="flex items-center justify-between px-[18px] pb-1 pt-[18px]">
         <Link href="/settings#sites" aria-label={tr("ให้ Scout เฝ้าเว็บเพิ่ม", "Add a site for Scout to watch")} title={tr("ให้ Scout เฝ้าเว็บเพิ่ม", "Add a site for Scout to watch")} className={round}>
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" /></svg>
         </Link>
-        <h1 className="flex items-center gap-2"><b className="text-xl">Scout</b><span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-[#15171F]">AI</span></h1>
+        <h1 className="flex items-center gap-2"><b className="text-xl">Scout</b><span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-on-color">AI</span></h1>
         <Link href="/settings" aria-label="Settings" className={round}>
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3" /><path d="M10 2v3M10 15v3M2 10h3M15 10h3M4.3 4.3l2.1 2.1M13.6 13.6l2.1 2.1M4.3 15.7l2.1-2.1M13.6 6.4l2.1-2.1" /></svg>
         </Link>
@@ -132,6 +134,7 @@ export default function ScoutPage() {
       <div className="no-scrollbar flex-1 overflow-y-auto" aria-live="polite">
         <div className="flex flex-col gap-2.5 px-4 py-3.5">
           {intro === 0 && <Typing />}
+          {slow && <Bubble from="scout">{wakingText()}</Bubble>}
           {intro >= 1 && briefing && <Bubble from="scout">{briefing.headline}</Bubble>}
 
           {/* ONE urgent task, as a card with a picture */}
@@ -140,7 +143,7 @@ export default function ScoutPage() {
               {taskEvent && <EventPicture item={taskEvent} className="h-[86px]" />}
               <div className="flex flex-col gap-2 px-3 py-2.5">
                 <span className="flex items-center gap-2">
-                  <span className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${task.urgent ? "bg-coral-bg text-[#FFA597]" : "bg-inner text-[#C9CCD8]"}`}>
+                  <span className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${task.urgent ? "bg-coral-bg text-coral" : "bg-inner text-ink/80"}`}>
                     {task.days_left === 0 ? tr("วันนี้", "Today") : task.days_left === 1 ? tr("พรุ่งนี้", "Tomorrow") : task.days_left != null ? daysLeftText(task.days_left) : tr("งานถัดไป", "Next up")}
                   </span>
                   <small className="text-muted">{task.kind === "deadline" ? tr("ปิดรับสมัคร", "Applications close") : tr("เรื่องที่ควรดู", "Worth a look")}</small>

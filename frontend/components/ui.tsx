@@ -10,7 +10,7 @@ export function Card({ children, className = "" }: { children: React.ReactNode; 
 
 export function Chip({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "teal" | "ochre" | "coral" | "link" | "warn" }) {
   const tones = {
-    plain: "bg-inner text-[#C9CCD8]",
+    plain: "bg-inner text-ink/80",
     warn: "bg-brick-bg text-brick",
     teal: "bg-teal-bg text-teal",
     ochre: "bg-ochre-bg text-ochre",
@@ -54,6 +54,9 @@ export function Button({
     </button>
   );
 }
+
+/** Rows appear one after another, but never later than 0.24 s: a long list must not feel slow. */
+export const riseDelay = (row: number) => ({ animationDelay: `${Math.min(row, 8) * 0.03}s` });
 
 export function ErrorBox({ message }: { message: string }) {
   return (

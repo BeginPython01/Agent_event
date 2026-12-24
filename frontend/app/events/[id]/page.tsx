@@ -12,6 +12,7 @@ import { ScoutLogo } from "@/components/art";
 import { EventPicture } from "@/components/art/EventPicture";
 import { burstFrom } from "@/components/Feedback";
 import { EligibilityChip, ErrorBox } from "@/components/ui";
+import Waiting from "@/components/Waiting";
 import { api } from "@/lib/api";
 import { categoryLabel, colorFor, facts, scamWarning, scoutWhy, subline } from "@/lib/eventView";
 import { useLoad } from "@/lib/useLoad";
@@ -20,16 +21,15 @@ import { tr } from "@/lib/lang";
 export default function EventDetail() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { data, error, needsLogin, reload } = useLoad(api.events);
+  const { data, error, needsLogin, reload } = useLoad("events");
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const saveButton = useRef<HTMLButtonElement>(null);
 
   if (needsLogin) return <NeedsLogin />;
-  if (error) return <div className="p-5"><ErrorBox message={error} /></div>;
-  if (!data) return <p className="p-5 text-muted">{tr("กำลังโหลด…", "Loading…")}</p>;
+  if (!data) return <Waiting error={error} onRetry={reload} />;
 
-  const item = data.find((e) => e.id === Number(id));
+  const item = data.events.find((e) => e.id === Number(id));
   if (!item) return <p className="p-5 text-muted">{tr("ไม่เจอ event นี้ อาจถูกลบไปแล้ว", "This event wasn't found. It may have been removed.")} <Link href="/" className="font-semibold text-link">{tr("กลับหน้า Home", "Back to Home")}</Link></p>;
 
   const ev = item.event;
@@ -60,16 +60,16 @@ export default function EventDetail() {
   return (
     <article className="flex flex-col">
       <div className="relative h-[300px] shrink-0">
-        <EventPicture item={item} className="absolute inset-0" />
+        <EventPicture item={item} live className="absolute inset-0" />
         <button type="button" onClick={back} aria-label={tr("กลับ", "Back")}
-          className="absolute left-4 top-[18px] flex h-11 w-11 items-center justify-center rounded-full bg-[rgb(21_23_31/60%)] text-white backdrop-blur-md">
+          className="absolute left-4 top-[18px] flex h-11 w-11 items-center justify-center rounded-full bg-[rgb(18_20_28/60%)] text-white backdrop-blur-md">
           <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
         </button>
       </div>
 
       <div className="relative -mt-[26px] flex flex-col gap-3 rounded-t-[26px] bg-bg px-[18px] pb-8 pt-[22px]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-lg px-2.5 py-1 text-xs font-semibold text-[#15171F]" style={{ background: colorFor(item) }}>{categoryLabel(item)}</span>
+          <span className="rounded-lg px-2.5 py-1 text-xs font-semibold text-on-color" style={{ background: colorFor(item) }}>{categoryLabel(item)}</span>
           {!scam && <EligibilityChip status={item.eligibility.status} />}
         </div>
         <h1 className="text-[26px] font-semibold leading-tight">{ev.name}</h1>

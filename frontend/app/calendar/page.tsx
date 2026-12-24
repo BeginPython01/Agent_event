@@ -10,8 +10,7 @@ import NeedsLogin from "@/components/NeedsLogin";
 import { ScoutLogo } from "@/components/art";
 import { EventPicture } from "@/components/art/EventPicture";
 import { ConfirmSheet, useToast } from "@/components/Feedback";
-import { ErrorBox } from "@/components/ui";
-import { api } from "@/lib/api";
+import Waiting from "@/components/Waiting";
 import { weekdays, googleCalendarUrl, isoDay, itemsOn, monthCells, monthTitle } from "@/lib/calendar";
 import { colorFor } from "@/lib/eventView";
 import { shortDate } from "@/lib/format";
@@ -20,7 +19,7 @@ import { useLoad } from "@/lib/useLoad";
 import { tr } from "@/lib/lang";
 
 export default function CalendarPage() {
-  const { data, error, needsLogin } = useLoad(() => Promise.all([api.calendar(60), api.events()]));
+  const { data, error, needsLogin, reload } = useLoad("calendar", "events");
   const today = isoDay(new Date());
   const [month, setMonth] = useState(() => ({ y: new Date().getFullYear(), m: new Date().getMonth() }));
   const [selected, setSelected] = useState(today);
@@ -29,9 +28,8 @@ export default function CalendarPage() {
   const [toast, showToast] = useToast();
 
   if (needsLogin) return <NeedsLogin />;
-  if (error) return <div className="p-5"><ErrorBox message={error} /></div>;
-  if (!data) return <p className="p-5 text-muted">{tr("กำลังโหลด…", "Loading…")}</p>;
-  const [items, events] = data;
+  if (!data) return <Waiting error={error} onRetry={reload} />;
+  const { calendar: items, events } = data;
 
   const eventOf = (item: CalendarItem) => events.find((e) => e.id === item.event_id);
   const dayItems = itemsOn(items, selected);
@@ -68,10 +66,10 @@ export default function CalendarPage() {
                 aria-label={`${shortDate(iso)}${first ? tr(` มี ${itemsOn(items, iso).length} รายการ`, `: ${itemsOn(items, iso).length} item(s)`) : ""}`}
                 className="flex h-10 flex-col items-center gap-0.5 text-sm">
                 <span className={`h-[30px] w-[30px] rounded-full leading-[30px] transition-[background,transform] duration-200 ${
-                  isSel ? "scale-[1.08] bg-primary text-white" : iso === today ? "border-[1.5px] border-primary leading-[27px]" : ""}`}>
+                  isSel ? "scale-[1.08] bg-primary text-white" : iso === today ? "border-[1.5px] border-accent leading-[27px]" : ""}`}>
                   {Number(iso.slice(8))}
                 </span>
-                <i className="h-1.5 w-1.5 rounded-full" style={{ background: first ? (ev ? colorFor(ev) : "#5B84FF") : "transparent" }} />
+                <i className="h-1.5 w-1.5 rounded-full" style={{ background: first ? (ev ? colorFor(ev) : "var(--accent)") : "transparent" }} />
               </button>
             );
           })}

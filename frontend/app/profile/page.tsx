@@ -5,13 +5,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import NeedsLogin from "@/components/NeedsLogin";
 import { ScoutLogo } from "@/components/art";
 import { Avatar, useGoogleName } from "@/components/Avatar";
-import { Card, ErrorBox } from "@/components/ui";
-import { api } from "@/lib/api";
+import { Card } from "@/components/ui";
+import Waiting from "@/components/Waiting";
 import { completeness, profileRows } from "@/lib/profileView";
-import type { UserProfile } from "@/lib/types";
+import { useLoad } from "@/lib/useLoad";
 import { tr } from "@/lib/lang";
 
 const menu = () => [
@@ -23,17 +23,16 @@ const menu = () => [
 
 export default function Profile() {
   const router = useRouter();
-  const [p, setP] = useState<UserProfile | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data, error, needsLogin, reload } = useLoad("profile");
   const google = useGoogleName();
   const name = google.name ?? tr("นักศึกษา", "Example student");
 
-  useEffect(() => {
-    api.profile().then(setP).catch((e) => setError(e instanceof Error ? e.message : String(e)));
-  }, []);
+  if (needsLogin) return <NeedsLogin />;
+  if (!data) return <Waiting error={error} onRetry={reload} />;
+  const p = data.profile;
 
   const back = () => (window.history.length > 1 ? router.back() : router.push("/"));
-  const score = p ? completeness(p) : 0;
+  const score = completeness(p);
 
   return (
     <div className="flex flex-col gap-3 px-[18px] pb-8">
@@ -44,48 +43,45 @@ export default function Profile() {
         <h1 className="text-xl font-semibold">{tr("โปรไฟล์", "Profile")}</h1>
         <span className="w-11" />
       </div>
-      {error && <ErrorBox message={error} />}
 
       {/* Who you are + how complete the profile is */}
       <Card className="anim-rise flex items-center gap-4">
         <Avatar name={name} src={google.avatar} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <strong className="truncate text-lg font-semibold">{name}</strong>
-          <span className="truncate text-sm text-muted">{p?.university ?? tr("ยังไม่ได้ใส่มหาวิทยาลัย", "No university yet")}</span>
+          <span className="truncate text-sm text-muted">{p.university ?? tr("ยังไม่ได้ใส่มหาวิทยาลัย", "No university yet")}</span>
           <span className="mt-1 h-1.5 overflow-hidden rounded-full bg-inner" aria-hidden="true">
-            <span className="block h-full rounded-full bg-primary transition-[width] duration-700" style={{ width: `${score}%` }} />
+            <span className="block h-full rounded-full bg-accent transition-[width] duration-700" style={{ width: `${score}%` }} />
           </span>
           <span className="text-xs text-muted">{tr("โปรไฟล์ครบ", "Profile complete:")} {score}%</span>
         </div>
       </Card>
 
       {/* What Scout uses to check eligibility */}
-      {p && (
-        <Card className="anim-rise flex flex-col gap-3" >
-          <div className="flex items-center gap-2.5">
-            <ScoutLogo face="smile" className="h-8 w-8" />
-            <p className="flex-1 text-sm text-muted">{tr("ข้อมูลที่ Scout ใช้เช็กว่าคุณสมัครงานไหนได้", "What Scout uses to check which events you can join")}</p>
-          </div>
-          <dl className="grid grid-cols-2 gap-2">
-            {profileRows(p).map((r) => (
-              <div key={r.label} className="rounded-xl bg-inner px-3 py-2">
-                <dt className="text-xs text-muted">{r.label}</dt>
-                <dd className={`truncate text-sm font-semibold ${r.value ? "" : "text-dim"}`}>{r.value ?? tr("ยังไม่ได้ใส่", "Not filled in")}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="flex flex-wrap gap-1.5">
-            {p.interests.length
-              ? p.interests.map((t) => <span key={t} className="rounded-full bg-[rgb(91_132_255/15%)] px-3 py-1 text-xs font-semibold text-link">{t}</span>)
-              : <span className="text-xs text-dim">{tr("ยังไม่ได้เลือกความสนใจ", "No interests chosen yet")}</span>}
-          </div>
-          {score < 100 && <p className="text-xs text-muted">{tr("ช่องที่ยังว่าง Scout จะขึ้นว่า “ไม่แน่ใจ” แทนการตัดงานทิ้ง", "For empty fields, Scout says “not sure” instead of hiding the event")}</p>}
-          <Link href="/onboarding?from=profile"
-            className="flex h-12 items-center justify-center rounded-[14px] bg-primary font-semibold text-white transition-transform active:scale-[0.97]">
-            {tr("แก้ไขโปรไฟล์", "Edit profile")}
-          </Link>
-        </Card>
-      )}
+      <Card className="anim-rise flex flex-col gap-3">
+        <div className="flex items-center gap-2.5">
+          <ScoutLogo face="smile" className="h-8 w-8" />
+          <p className="flex-1 text-sm text-muted">{tr("ข้อมูลที่ Scout ใช้เช็กว่าคุณสมัครงานไหนได้", "What Scout uses to check which events you can join")}</p>
+        </div>
+        <dl className="grid grid-cols-2 gap-2">
+          {profileRows(p).map((r) => (
+            <div key={r.label} className="rounded-xl bg-inner px-3 py-2">
+              <dt className="text-xs text-muted">{r.label}</dt>
+              <dd className={`truncate text-sm font-semibold ${r.value ? "" : "text-dim"}`}>{r.value ?? tr("ยังไม่ได้ใส่", "Not filled in")}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flex flex-wrap gap-1.5">
+          {p.interests.length
+            ? p.interests.map((t) => <span key={t} className="rounded-full bg-reason-bg px-3 py-1 text-xs font-semibold text-link">{t}</span>)
+            : <span className="text-xs text-dim">{tr("ยังไม่ได้เลือกความสนใจ", "No interests chosen yet")}</span>}
+        </div>
+        {score < 100 && <p className="text-xs text-muted">{tr("ช่องที่ยังว่าง Scout จะขึ้นว่า “ไม่แน่ใจ” แทนการตัดงานทิ้ง", "For empty fields, Scout says “not sure” instead of hiding the event")}</p>}
+        <Link href="/onboarding?from=profile"
+          className="flex h-12 items-center justify-center rounded-[14px] bg-primary font-semibold text-white transition-transform active:scale-[0.97]">
+          {tr("แก้ไขโปรไฟล์", "Edit profile")}
+        </Link>
+      </Card>
 
       {/* Shortcuts */}
       <Card className="anim-rise flex flex-col p-0">

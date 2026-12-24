@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import { CheckIcon, SparkIcon } from "@/components/Icons";
 import { ScoutMascot } from "@/components/art";
 import { ErrorBox } from "@/components/ui";
-import { api, setUserId } from "@/lib/api";
+import { api, setUserId, wakeServer } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 
 const CONSENT_KEY = "scout-consent-pending";
@@ -65,6 +65,9 @@ export default function Login() {
     const profile = await api.profile();
     router.replace(profile.level === null && profile.birth_year === null ? "/onboarding" : "/");
   };
+
+  // Wake the free server while the user is still reading this page, so the login itself feels quick.
+  useEffect(() => { wakeServer(); }, []);
 
   // Coming back from Google: Supabase reads the login from the URL, then we finish.
   useEffect(() => {
@@ -119,7 +122,7 @@ export default function Login() {
       <div className="flex items-center gap-3">
         <ScoutMascot face="grin" className="waving h-[72px] w-[64px]" />
         <span className="text-xl font-bold">Scout</span>
-        <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-[#15171F]">AI</span>
+        <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-on-color">AI</span>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -152,7 +155,7 @@ export default function Login() {
         {error && <ErrorBox message={error} />}
         <button type="button" onClick={signIn} disabled={!consent || busy}
           className="flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-primary text-[15px] font-bold text-primary-ink disabled:bg-inner disabled:text-muted">
-          <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[13px] font-extrabold text-[#14161f]">G</span>
+          <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[13px] font-extrabold text-on-color">G</span>
           {label}
         </button>
         {!supabase && (

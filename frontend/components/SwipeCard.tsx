@@ -91,14 +91,14 @@ export default function SwipeCard({ item, onDecide, ref }: {
       }}
     >
       <div className="relative min-h-0 flex-1">
-        <EventPicture item={item} className="absolute inset-0" />
-        <span className="absolute left-3.5 top-3.5 rounded-full bg-[rgb(21_23_31/55%)] px-3 py-1 text-xs font-bold text-white">{categoryLabel(item)}</span>
-        {free && !scam && <span className="absolute right-3.5 top-3.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#2A49B8]">Free</span>}
+        <EventPicture item={item} live className="absolute inset-0" />
+        <span className="absolute left-3.5 top-3.5 rounded-full bg-[rgb(18_20_28/55%)] px-3 py-1 text-xs font-bold text-white">{categoryLabel(item)}</span>
+        {free && !scam && <span className="absolute right-3.5 top-3.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-primary-deep">Free</span>}
         {scam && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[rgb(20_10_10/72%)] p-6 text-center text-white">
             <ScoutLogo face="alarm" className="h-[86px] w-20" />
             <b className="text-lg">{tr("Scout ว่าน่าสงสัย", "Scout thinks this is suspicious")}</b>
-            <span className="text-sm text-[#FFD0C6]">{scam}</span>
+            <span className="text-sm text-white/85">{scam}</span>
           </div>
         )}
         <span aria-hidden="true" style={{ opacity: likeOpacity }}

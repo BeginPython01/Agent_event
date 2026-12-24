@@ -1,39 +1,50 @@
 @import "tailwindcss";
 
 /*
-  "Clean" theme (picked 14 Dec): dark grey, blue accent, yellow ONLY on the Scout mascot.
+  "Clean" theme (picked 14 Dec, tones tuned 24 Dec): dark, blue accent, yellow ONLY on Scout.
   Why variables: every component uses names like bg-card / text-muted, so a new look
   only changes the values here. The old names (teal, ochre, reason...) are kept so pages
   that weren't redesigned yet still pick up the new colors.
+
+  How the tones work:
+  - The greys carry a little of the accent's blue, so cards and buttons look like one family.
+  - Each layer is one clear step lighter: page -> bg -> card -> inner.
+  - Two blues: --primary sits BEHIND white text (contrast 4.6), --accent is the lighter one
+    for thin things on dark (lines, bars, dots).
 */
 :root {
-  --bg: #1b1c22;
-  --page: #101115; /* around the phone column on a big screen */
-  --ink: #f1f2f6;
-  --muted: #a9aebf;
-  --dim: #7d8295;
-  --rail: rgb(27 28 34 / 92%);
-  --rim: #34363f;
-  --card: #24252d;
-  --inner: #2f313a;
-  --line: #34363f;
-  --primary: #5b84ff;
+  --bg: #14161f;
+  --page: #0d0f16; /* around the phone column on a big screen */
+  --side: #0f1119; /* the desktop sidebar */
+  --ink: #f3f5fc;
+  --muted: #adb3c9;
+  --dim: #8c93ad;
+  --rail: rgb(20 22 31 / 92%);
+  --rim: #2e3344;
+  --card: #1e212d;
+  --inner: #2a2e3d;
+  --line: #2e3344;
+  --primary: #466af0;
+  --primary-hover: #3a5de2;
+  --primary-deep: #2f4cc0; /* blue text on white */
+  --accent: #6c8cff;
   --primary-ink: #ffffff;
-  --link: #8fa8ff;
+  --link: #9cb1ff;
   --teal: #4fd1a5; /* mint */
   --teal-bg: rgb(79 209 165 / 14%);
   --ochre: #b7abff; /* "unsure" = soft violet (no yellow outside the mascot) */
   --ochre-bg: rgb(155 140 255 / 16%);
-  --coral: #ff8a7a;
-  --coral-bg: rgb(255 138 122 / 16%);
-  --brick: #ff8e78; /* scam badge */
-  --brick-bg: rgb(255 142 120 / 18%);
-  --pink: #f5a3c7;
+  --coral: #ff9182; /* closes soon */
+  --on-color: #12141c; /* dark text on a light color */
+  --coral-bg: rgb(255 145 130 / 15%);
+  --brick: #ff7480; /* suspicious, delete */
+  --brick-bg: rgb(255 116 128 / 16%);
+  --pink: #f5a3c7; /* saved (the heart) */
   --violet: #9b8cff;
   --sun: #ecc24e; /* Scout only */
-  --reason-bg: #24252d;
-  --reason-ink: #f1f2f6;
-  --pick: #5b84ff;
+  --reason-bg: rgb(108 140 255 / 15%);
+  --reason-ink: #f3f5fc;
+  --pick: #466af0;
   --pick-ink: #ffffff;
   --shadow: rgb(0 0 0 / 45%);
   color-scheme: dark;
@@ -43,7 +54,10 @@
 @theme inline {
   --color-bg: var(--bg);
   --color-page: var(--page);
+  --color-side: var(--side);
   --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-on-color: var(--on-color);
   --color-muted: var(--muted);
   --color-dim: var(--dim);
   --color-rail: var(--rail);
@@ -52,6 +66,8 @@
   --color-inner: var(--inner);
   --color-line: var(--line);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-deep: var(--primary-deep);
   --color-primary-ink: var(--primary-ink);
   --color-link: var(--link);
   --color-teal: var(--teal);
@@ -96,7 +112,7 @@ h1, h2, h3 {
 }
 
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -114,6 +130,7 @@ h1, h2, h3 {
 @keyframes fan { 0%, 100% { transform: rotate(calc(var(--r) * 0.4)); } 50% { transform: rotate(var(--r)) translateY(-3px); } }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
+@keyframes wait { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 @keyframes fly { to { transform: translate(var(--x), var(--y)) scale(0.2); opacity: 0; } }
 
 .anim-rise { opacity: 0; animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
@@ -124,6 +141,7 @@ h1, h2, h3 {
 .anim-fan { animation: fan 2.6s ease-in-out infinite; }
 .anim-bob { animation: bob 2.4s ease-in-out infinite; }
 .anim-dot { animation: dot 1s infinite; }
+.anim-wait { animation: wait 1.4s ease-in-out infinite; }
 .anim-fly { animation: fly 0.8s ease-out forwards; }
 
 /* Inside the event pictures and the mascot (class names come from the SVG strings) */
@@ -144,20 +162,16 @@ h1, h2, h3 {
 .beam { animation: beam 2.6s ease-in-out infinite; }
 @keyframes beam { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.38; } }
 
-/* Scout mascot: blink, walk, wave */
+/* Scout mascot: blink and wave. (Walking is lib/walk.ts + ScoutWalker.tsx, not CSS.)
+   Careful with @keyframes names: Tailwind has its own "bounce", "spin", "ping" and "pulse". Our old
+   "bounce" lost to Tailwind's in the built CSS, so Scout's body jumped 50 units up, off its legs. */
 .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
 @keyframes blink { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(0.1); } }
-.legL, .legR, .armR { transform-box: fill-box; }
-.legL, .legR { transform-origin: 50% 0; }
-.armR { transform-origin: 0% 100%; }
-.walking .legL { animation: step-a 0.5s ease-in-out infinite; }
-.walking .legR { animation: step-b 0.5s ease-in-out infinite; }
-.walking .bodyg { animation: bounce 0.25s ease-in-out infinite alternate; }
-.waving .armR { animation: wave 1.4s ease-in-out infinite; }
-@keyframes step-a { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
-@keyframes step-b { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
-@keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+.waving .armR { transform-box: fill-box; transform-origin: 0% 100%; animation: wave 1.4s ease-in-out infinite; }
 @keyframes wave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-16deg); } }
+
+/* Small pictures in lists: drawn, but not moving (components/art/index.tsx says why) */
+.still * { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -8,14 +8,14 @@ import { categoryName, daysUntil, shortDate } from "./format";
 import type { EventOut } from "./types";
 import { tr } from "./lang";
 
-/** Category colors from the design: blue, coral, mint, pink (+ violet for talks). */
+/** Category colors: blue, coral, mint, pink, violet. The values are in app/globals.css. */
 const LOOK: Record<string, { art: ArtKey; color: string }> = {
-  hackathon: { art: "hack", color: "#5B84FF" },
-  workshop: { art: "work", color: "#FF8A7A" },
-  camp: { art: "camp", color: "#4FD1A5" },
-  competition: { art: "data", color: "#F5A3C7" },
-  talk: { art: "talk", color: "#9B8CFF" },
-  other: { art: "hack", color: "#5B84FF" },
+  hackathon: { art: "hack", color: "var(--accent)" },
+  workshop: { art: "work", color: "var(--coral)" },
+  camp: { art: "camp", color: "var(--teal)" },
+  competition: { art: "data", color: "var(--pink)" },
+  talk: { art: "talk", color: "var(--violet)" },
+  other: { art: "hack", color: "var(--accent)" },
 };
 
 /**
@@ -55,7 +55,7 @@ export function photoFor(e: EventOut): string | null {
 }
 
 export function colorFor(e: EventOut): string {
-  return scamWarning(e) ? "#FF8E78" : (LOOK[e.event.category] ?? LOOK.other).color;
+  return scamWarning(e) ? "var(--brick)" : (LOOK[e.event.category] ?? LOOK.other).color;
 }
 
 export function categoryLabel(e: EventOut): string {
