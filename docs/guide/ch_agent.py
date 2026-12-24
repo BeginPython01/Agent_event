@@ -311,6 +311,7 @@ GitHub Actions 07:30 → POST /jobs/morning → build_briefing() → ด่ว�
                 "notes": [
                     ("CALENDAR_KINDS", "kind ของ action ที่นับเป็น “แก้ปฏิทิน”"),
                     ("def default_calendar", "ปฏิทินจริงจาก token.json ถ้าไม่มี = 503 พร้อมบอกวิธีแก้"),
+                    ("def use_thai_time", "ให้ “วันนี้” แปลว่าวันนี้ในไทย เพราะนาฬิกาของ server เป็น UTC ช้ากว่าไทย 7 ชม. หลังเที่ยงคืนถึง 7 โมงเช้ามันยังคิดว่าเป็นเมื่อวาน"),
                     ("def as_utc", "ใส่ timezone UTC ให้เวลาที่ SQLite คืนมา"),
                     ("def action_out", "แปลง AgentAction เป็น JSON + คำนวณว่า undo ได้ไหม"),
                     ("def line_send_url", "ลิงก์เปิด LINE พร้อมพิมพ์รหัสไว้ให้ กดส่งอย่างเดียว"),
@@ -319,7 +320,7 @@ GitHub Actions 07:30 → POST /jobs/morning → build_briefing() → ด่ว�
                     ("# ---- users & profile", "health, สร้าง user ทดสอบ (dev), โปรไฟล์, consent (PDPA), ลบบัญชี (ลบจริงทุกตารางผ่าน CASCADE)"),
                     ("# ---- watched URLs", "เพิ่ม/ลบหน้าที่ติดตาม (ซ้ำ = 409)"),
                     ("# ---- events feed", "<b>/me/events</b>: งานจากแหล่งของเรา, ตัดงานที่จบ, เช็ก eligibility สด, ซ่อน not_eligible (ถ้าไม่ขอ), เรียงตาม deadline"),
-                    ("# ---- applications board", "บอร์ด: ดู, ตั้ง lane, เอาออก (undo ของการปัดขวา)"),
+                    ("# ---- applications board", "บอร์ด: ดู, ตั้ง lane, เอาออก (undo ของการปัดขวา) เก็บได้เฉพาะงานจากแหล่งของตัวเอง ไม่งั้นลองไล่เลข id ก็เห็นชื่องานจากอีเมลคนอื่นได้"),
                     ("# ---- Scout's timeline", "timeline + undo (<code>undo_action</code>)"),
                     ("# ---- \"รอคุณตัดสินใจ\" cards", "การ์ดที่ autonomy=\"asked\" และการตอบ อนุมัติ/ปฏิเสธ (ลง timeline ด้วย)"),
                     ("# ---- calendar", "ยืนยันนัดร่าง (ต้องให้ user กด = ตาราง 4.1) และรายการวันงาน/deadline ของงานบนบอร์ด"),
