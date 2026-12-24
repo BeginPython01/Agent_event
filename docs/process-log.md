@@ -56,7 +56,7 @@ Key entries are in tables. Smaller steps are one-line notes between them.
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #1](https://github.com/BeginPython01/Agent_event/pull/1), `PROJECT_BRIEF.md` (autonomy table) |
 
-**What I learned:** [Yene: in your own words]
+**What I learned:** If I made this app again, I would think about the features first: what the app must do (functional requirements) and how well it must do it (non-functional requirements). I should build the main function first. If I put too much work into the side features, one of them can take the place of the main feature.
 
 ### Entry 3
 
