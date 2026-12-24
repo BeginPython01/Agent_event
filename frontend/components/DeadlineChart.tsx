@@ -34,15 +34,15 @@ export default function DeadlineChart({ points }: { points: { date: Date; count:
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="anim-reveal h-full w-full overflow-visible" aria-label={tr("กราฟจำนวน event ที่ยังเปิดรับในแต่ละวัน", "Chart: how many events are still open each day")} role="img">
         <defs>
           <linearGradient id="chart-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#5B84FF" stopOpacity=".4" />
-            <stop offset="1" stopColor="#5B84FF" stopOpacity="0" />
+            <stop offset="0" stopColor="var(--accent)" stopOpacity=".4" />
+            <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0, 1, 2, 3, 4, 5].map((k) => (
-          <line key={k} x1={L} x2={W} y1={y((max * k) / 5)} y2={y((max * k) / 5)} stroke="#2C2E37" vectorEffect="non-scaling-stroke" />
+          <line key={k} x1={L} x2={W} y1={y((max * k) / 5)} y2={y((max * k) / 5)} stroke="var(--line)" vectorEffect="non-scaling-stroke" />
         ))}
         <path d={`M${line} L${x(points.length - 1)},${y(0)} L${L},${y(0)} Z`} fill="url(#chart-area)" />
-        <path d={`M${line}`} fill="none" stroke="#5B84FF" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d={`M${line}`} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
       {/* Labels are HTML (not SVG text) so they don't get stretched with the drawing. */}
       {[0, 1, 2, 3, 4, 5].map((k) => (
@@ -57,10 +57,10 @@ export default function DeadlineChart({ points }: { points: { date: Date; count:
       ) : null)}
       {hp && hover !== null && (
         <>
-          <span className="pointer-events-none absolute bottom-[26px] top-0 w-px bg-[#4A4D59]" style={{ left: `${(x(hover) / W) * 100}%` }} />
-          <span className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-card bg-primary"
+          <span className="pointer-events-none absolute bottom-[26px] top-0 w-px bg-dim/50" style={{ left: `${(x(hover) / W) * 100}%` }} />
+          <span className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-card bg-accent"
             style={{ left: `${(x(hover) / W) * 100}%`, top: `${(y(hp.count) / H) * 100}%` }} />
-          <span className="pointer-events-none absolute -translate-x-1/2 -translate-y-[115%] whitespace-nowrap rounded-[10px] border border-line bg-[#101115] px-2.5 py-1.5 text-xs"
+          <span className="pointer-events-none absolute -translate-x-1/2 -translate-y-[115%] whitespace-nowrap rounded-[10px] border border-line bg-page px-2.5 py-1.5 text-xs"
             style={{ left: `${(x(hover) / W) * 100}%`, top: `${(y(hp.count) / H) * 100}%` }}>
             {shortDate(iso(hp.date))}<b className="block text-sm">{hp.count} {tr("งานที่ยังสมัครได้", "still open")}</b>
           </span>

@@ -30,10 +30,24 @@ jobs:
             echo "ready=yes" >> "$GITHUB_OUTPUT"
           fi
 
-      # Render's free server sleeps, so the first try can time out while it wakes up: retry.
-      - name: Read watched pages
+      # Render's free server sleeps, and while it sleeps it answers 429 or 502. In December 7 of 40 runs
+      # gave up too early because of that. So first knock on /health until it is really awake.
+      - name: Wake the server
         if: steps.setup.outputs.ready == 'yes'
-        continue-on-error: true   # a broken site shouldn't stop the morning summary
+        run: |
+          for try in $(seq 1 12); do
+            code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 90 "$API_URL/health" || true)
+            echo "try $try: $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 45
+          done
+          echo "::error::The server did not wake up in 9 minutes. Look at the logs on Render."
+          exit 1
+
+      - name: Read watched pages
+        id: pages
+        if: steps.setup.outputs.ready == 'yes'
+        continue-on-error: true   # a broken site shouldn't stop the morning summary (the last step still reports it)
         run: |
           curl --fail-with-body --silent --show-error --max-time 600 --retry 2 --retry-delay 30 \
                -X POST "$API_URL/jobs/pipeline" -H "X-Job-Secret: $JOB_SECRET"
@@ -44,3 +58,10 @@ jobs:
         run: |
           curl --fail-with-body --silent --show-error --max-time 120 --retry 3 --retry-delay 30 --retry-all-errors \
                -X POST "$API_URL/jobs/morning" -H "X-Job-Secret: $JOB_SECRET"
+
+      # continue-on-error alone makes the whole run look green even when no page was read.
+      - name: Report a failed page run
+        if: always() && steps.pages.outcome == 'failure'
+        run: |
+          echo "::error::Scout could not read the watched pages. Open the step 'Read watched pages' to see why."
+          exit 1

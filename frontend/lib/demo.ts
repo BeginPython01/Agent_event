@@ -18,6 +18,8 @@ import type {
   UserProfile, WatchedUrl,
 } from "./types";
 
+import { forgetAll } from "./cache";
+
 const DEMO_KEY = "scout-demo";
 
 export function isDemo(): boolean {
@@ -31,11 +33,13 @@ export function isDemo(): boolean {
 export function startDemo() {
   try { sessionStorage.setItem(DEMO_KEY, "1"); } catch { /* storage blocked: demo can't start */ }
   state = null; // fresh example data every time
+  forgetAll(); // never mix example data with a real account
 }
 
 export function exitDemo() {
   try { sessionStorage.removeItem(DEMO_KEY); } catch { /* ignore */ }
   state = null;
+  forgetAll();
 }
 
 // ---- example data ----------------------------------------------------------------------------

@@ -37,7 +37,7 @@ DIAGRAM = """
 <!-- frontend + user -->
 <rect x="250" y="500" width="460" height="110" rx="20" class="big" style="stroke:#3ad6b5"/>
 <text x="268" y="528" class="h" style="fill:#3ad6b5">Frontend: Next.js บน Vercel (frontend/)</text>
-<text x="268" y="552" class="t">หน้าแรกการ์ดปัด · Scout (แชท + timeline) · สมัครไว้ · ปฏิทิน · ตั้งค่า</text>
+<text x="268" y="552" class="t">หน้าแรก (รายการ + ปัดการ์ด) · Saved · Scout (แชท) · ปฏิทิน · ตั้งค่า</text>
 <text x="268" y="576" class="s">lib/api.ts คุยกับ backend ที่เดียว · /demo ใช้ lib/demo.ts (ข้อมูลตัวอย่าง ไม่ต่อ backend)</text>
 <rect x="760" y="520" width="220" height="70" rx="12" class="bx"/><text x="774" y="548" class="t">นักศึกษา (มือถือ/คอม)</text><text x="774" y="570" class="s">เปิดเว็บ + อ่าน LINE</text>
 <!-- arrows -->
@@ -126,7 +126,7 @@ def chapters():
 <li><b>สมัครแล้ว อีเมลยืนยันมา</b><br>รัน <code>python -m src.email_run</code>: Claude จัดหมวดอีเมลเป็น <code>registration_confirmed</code> โค้ดจับคู่กับงานบนบอร์ด แล้ว <code>decide()</code> ตามตาราง autonomy: ใส่นัด <b>“[ร่าง] Workshop Git”</b> ในปฏิทินเอง (auto) พร้อมบันทึกวิธีย้อนกลับ ปุ่ม undo โผล่ใน timeline
 <div class="where">email_pipeline.py → email_triage.py → agent/decide.py → calendar.py <code>add_draft()</code></div></li>
 <li><b>ถามในแชท</b><br>“อะไรใกล้ปิดรับบ้าง?” → โค้ดเช็กก่อนว่ามีรหัสผ่าน/คำเสี่ยงไหม → Claude เรียกเครื่องมืออ่านอย่างเดียว <code>search_events</code> → ตอบพร้อมลิงก์สมัคร (แต่สมัครแทนไม่ได้)
-<div class="where">components/ChatPanel.tsx → api/app.py <code>chat_with_scout()</code> → agent/chat.py <code>chat()</code></div></li>
+<div class="where">lib/useChat.ts → api/app.py <code>chat_with_scout()</code> → agent/chat.py <code>chat()</code></div></li>
 </ol>
 """,
         "exercise": """<p>เปิด <a href="https://agent-event.vercel.app/demo">agent-event.vercel.app/demo</a> แล้วทำตามขั้น 7–8 เอง: ปัดการ์ดขวา 1 ใบ แล้วไปหน้า “สมัครไว้” ดูว่ามันไปอยู่ lane ไหน จากนั้นกลับมากดปุ่ม undo (มุมขวาบนการ์ด) แล้วถามตัวเองว่า: ในแอปจริง (ไม่ใช่ demo) ปุ่ม undo นี้เรียก endpoint อะไร? (เฉลย: <code>DELETE /me/applications/{event_id}</code> ใน <code>api/app.py</code>)</p>""",

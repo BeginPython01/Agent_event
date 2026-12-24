@@ -13,6 +13,9 @@ const plex = IBM_Plex_Sans_Thai({
 });
 
 export const metadata: Metadata = {
+  // Full address of the site: apps like LINE need it to load the preview picture
+  // (app/opengraph-image.png, Next.js adds it to every page by itself).
+  metadataBase: new URL("https://agent-event.vercel.app"),
   title: "Scout",
   description: "AI agent ที่คอยตามกิจกรรมมหาวิทยาลัยและจัดปฏิทินให้",
   icons: { apple: "/apple-touch-icon.png" },
@@ -20,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1b1c22",
+  themeColor: "#14161f",
   width: "device-width",
   initialScale: 1,
 };

@@ -18,7 +18,6 @@ from sqlalchemy.orm import Session
 
 from src.db import AgentAction, Application, NotificationChannel, User, make_session_factory, user_profile
 from src.eligibility import check_eligibility
-from src.extract import is_past
 from src.models import Event
 from src.pipeline import user_event_rows
 
@@ -45,10 +44,8 @@ def collect(db: Session, today: date | None = None) -> dict:
     elig = Counter()
     for user in db.scalars(select(User)):
         profile = user_profile(user)
-        for row in user_event_rows(db, user):
-            event = Event.model_validate(row.data)
-            if not is_past(event, today):
-                elig[check_eligibility(event, profile, today).status] += 1
+        for row in user_event_rows(db, user, today):
+            elig[check_eligibility(Event.model_validate(row.data), profile, today).status] += 1
     seen = sum(elig.values())
 
     pages_changed, pages_same = kinds["extract"], kinds["skip_unchanged"]

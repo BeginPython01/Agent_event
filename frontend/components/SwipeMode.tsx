@@ -40,7 +40,7 @@ export default function SwipeMode({ deck, total, liked, canUndo, onDecide, onUnd
         </button>
       </div>
       <div className="mx-[18px] h-1 overflow-hidden rounded-full bg-card">
-        <i className="block h-full bg-primary transition-[width] duration-[400ms]" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+        <i className="block h-full bg-accent transition-[width] duration-[400ms]" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
       </div>
 
       <div className="relative mx-[18px] mt-4 flex-1">
@@ -72,7 +72,7 @@ export default function SwipeMode({ deck, total, liked, canUndo, onDecide, onUnd
       <div className={`flex justify-center gap-[34px] pb-[22px] pt-[18px] ${deck.length === 0 ? "invisible" : ""}`}>
         <button type="button" onClick={() => top.current?.fly(false)} aria-label={deck[0] ? `${tr("ข้าม", "Skip")} ${deck[0].event.name}` : tr("ข้าม", "Skip")}
           className="flex h-16 w-16 items-center justify-center rounded-full bg-card transition-transform active:scale-[0.88]">
-          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#FF8A7A" strokeWidth="2.8" strokeLinecap="round" /></svg>
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="var(--coral)" strokeWidth="2.8" strokeLinecap="round" /></svg>
         </button>
         <button ref={yes} type="button" onClick={() => top.current?.fly(true)} aria-label={deck[0] ? `${tr("สนใจ", "Interested in")} ${deck[0].event.name}` : tr("สนใจ", "Interested")}
           className="flex h-16 w-16 items-center justify-center rounded-full bg-primary transition-transform active:scale-[0.88]">

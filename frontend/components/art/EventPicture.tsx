@@ -9,13 +9,14 @@ import { artFor, photoFor } from "@/lib/eventView";
 import type { EventOut } from "@/lib/types";
 import { EventArt } from "./index";
 
-export function EventPicture({ item, className = "" }: { item: EventOut; className?: string }) {
+/** `live` = let the drawing move. Only for one big picture on a page, see EventArt. */
+export function EventPicture({ item, live = false, className = "" }: { item: EventOut; live?: boolean; className?: string }) {
   const photo = photoFor(item);
   const [broken, setBroken] = useState(false);
 
-  if (!photo || broken) return <EventArt art={artFor(item)} className={className} />;
+  if (!photo || broken) return <EventArt art={artFor(item)} live={live} className={className} />;
   return (
-    <span aria-hidden="true" className={`block overflow-hidden bg-card ${className}`}>
+    <span aria-hidden="true" className={`block overflow-hidden bg-inner ${className}`}>
       {/* A plain <img>, not next/image: pictures come from any university site, and
           next/image would need every domain listed in next.config. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -10,7 +10,7 @@ import LineCard from "@/components/LineCard";
 import { Avatar, useGoogleName } from "@/components/Avatar";
 import { Button, Card, ErrorBox } from "@/components/ui";
 import { useRouter } from "next/navigation";
-import { api, getUserId, setUserId } from "@/lib/api";
+import { api, ApiError, getUserId, setUserId } from "@/lib/api";
 import { exitDemo, isDemo } from "@/lib/demo";
 import { supabase } from "@/lib/supabase";
 import { siteParts } from "@/lib/settingsView";
@@ -45,7 +45,11 @@ export default function Settings() {
       // Google login (or demo mode): ask the backend which Scout user this login is.
       api.me()
         .then(({ id }) => { setUser(String(id)); refresh(); })
-        .catch(() => router.replace("/login"));
+        .catch((e) => {
+          // 401 = not signed in. Anything else (server asleep, no internet) is no reason to sign in again.
+          if (e instanceof ApiError && e.status === 401) router.replace("/login");
+          else setError(e instanceof Error ? e.message : String(e));
+        });
       return;
     }
     const id = getUserId();

@@ -22,8 +22,9 @@ from datetime import date, timedelta, timezone
 
 import anthropic
 from dotenv import load_dotenv
-from sqlalchemy import or_, select
+from sqlalchemy import Select, and_, or_, select
 from sqlalchemy.orm import Session
+from sqlalchemy.sql.elements import ColumnElement
 
 from src.agent.actions import log_action
 from src.dedupe import find_duplicate
@@ -281,7 +282,11 @@ def run_pipeline(
     today: date | None = None,
     delay: float = DELAY_BETWEEN_REQUESTS,
 ) -> RunSummary:
-    """Process every watched URL once. Commits at the end."""
+    """Process every watched URL once.
+
+    Commits after each one, so what we already read (and paid Claude for) is safe if a later site
+    goes wrong or the server stops half way.
+    """
     today = today or date.today()
     if extract is None:
         client: anthropic.Anthropic | None = None
@@ -307,9 +312,11 @@ def run_pipeline(
             run.process_source(url, pattern, max_items, watchers)
         except FetchError as e:
             run.error(watchers, f"เปิดหน้า {url} ไม่ได้", str(e), url)
-    session.commit()
+        except Exception as e:  # noqa: BLE001 - one strange page must not stop everyone else's sites
+            session.rollback()  # throw away this site's half-finished work
+            run.error(watchers, f"อ่าน {url} ไม่สำเร็จ", f"{type(e).__name__}: {e}", url)
+        session.commit()
     return run.summary
-
 
 
 def email_source(user_id: int) -> str:
@@ -321,14 +328,36 @@ def email_source(user_id: int) -> str:
     return f"email:{user_id}"
 
 
-def user_event_rows(db: Session, user: User) -> list[EventRow]:
-    """Every saved event that came from this user's sources (watched pages or own emails)."""
-    urls = [w.url for w in db.scalars(select(WatchedUrl).where(WatchedUrl.user_id == user.id))]
-    sources = urls + [email_source(user.id)]
-    return db.scalars(
-        select(EventRow).join(SourceDocument)
-        .where(or_(SourceDocument.found_via.in_(sources), SourceDocument.source_ref.in_(urls)))
-    ).all()
+def user_events(user_id: int) -> Select[tuple[EventRow]]:
+    """The query for every saved event from this user's sources (watched pages or own emails).
+
+    It also answers "may this user see event N?": add `.where(EventRow.id == N)`.
+    """
+    urls = select(WatchedUrl.url).where(WatchedUrl.user_id == user_id)
+    return select(EventRow).join(SourceDocument).where(or_(
+        SourceDocument.found_via.in_(urls),
+        SourceDocument.source_ref.in_(urls),
+        SourceDocument.found_via == email_source(user_id),
+    ))
+
+
+def not_past(today: date) -> ColumnElement[bool]:
+    """The same rule as extract.is_past(), but checked by the database.
+
+    Why twice: finished events pile up forever. Loading all of them only to throw them away in Python
+    made Home slower every week. tests/test_pipeline.py checks that both versions always agree.
+    Dates are saved as "2026-12-24", so comparing them as text puts them in the right order.
+    """
+    dates = [EventRow.data[name].as_string() for name in ("event_end", "event_start", "registration_deadline")]
+    return or_(*(d >= today.isoformat() for d in dates), and_(*(d.is_(None) for d in dates)))
+
+
+def user_event_rows(db: Session, user: User, today: date | None = None) -> list[EventRow]:
+    """This user's saved events. With `today`: only the ones that aren't over yet."""
+    query = user_events(user.id)
+    if today is not None:
+        query = query.where(not_past(today))
+    return db.scalars(query).all()
 
 
 def save_email_events(session: Session, user_id: int, docs: list[RawDocument], extract: Extractor,

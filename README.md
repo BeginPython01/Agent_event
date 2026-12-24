@@ -2,7 +2,15 @@
 
 AI agent that follows university activities and emails about events you signed up for, keeps your calendar up to date, and tells you what needs your decision. See `PROJECT_BRIEF.md` for the full plan.
 
-**Status:** Phase 2 (FastAPI + database + eligibility + agent log)
+**Try it:** [agent-event.vercel.app/demo](https://agent-event.vercel.app/demo) (no login, a made-up student and real public events)
+
+**What works today**
+- Reads the websites you choose twice a day and pulls out events with Claude. A value that isn't on the page stays `null`, never guessed.
+- Checks if you can join with plain code. Not enough information means "not sure", never hidden.
+- Google login, saved events, calendar, chat with Scout, warnings for suspicious events, morning summary on LINE
+- Gmail → Google Calendar with undo (runs on your own computer for now: `python -m src.email_run`)
+
+**Built with:** Next.js + Tailwind (Vercel), FastAPI + SQLAlchemy (Render), Postgres + Google login (Supabase), Claude, LINE Messaging API, GitHub Actions for the schedule
 
 ## Setup
 
@@ -12,6 +20,14 @@ python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env             # Windows: copy .env.example .env  — then add ANTHROPIC_API_KEY
+```
+
+Web app (needs the API running, or open `/demo` which needs nothing):
+
+```bash
+cd frontend
+npm install
+npm run dev                          # http://localhost:3000
 ```
 
 ## Usage (from `backend/`)
@@ -36,19 +52,17 @@ Tests use a fake Claude client, a fake website and a temporary database: no inte
 ## Project layout
 
 ```
-PROJECT_BRIEF.md   plan, rules, decisions (read first)
-CLAUDE.md          instructions for Claude Code
-docs/prompts/      frontend prompt (Phase 4)
-docs/process-log.md  process log for the competition (≥5 entries + reflection)
+PROJECT_BRIEF.md     plan, rules, decisions (read first)
+CLAUDE.md            instructions for Claude Code
 backend/
-  src/
-    models.py        Pydantic models
-    sources/web.py   URL -> RawDocument (robots.txt, <main> only, follow listing links)
-    extract.py       RawDocument -> list[Event] via Claude structured output
-    eligibility.py   can this user join? (plain code)
-    db.py            SQLAlchemy tables
-    pipeline.py      one Scout run: hash check -> extract -> save -> log
-    agent/actions.py Scout's timeline
-    api/             FastAPI app
+  src/               models, sources (web, Gmail), extract, eligibility, pipeline, agent, notify (LINE), api, eval
   tests/  data/
+frontend/            Next.js web app: app/ (pages), components/, lib/ (logic)
+docs/
+  guide.html         every file explained in Thai (build: docs/guide/build.py)
+  process-log.md     process log for the competition
+  submission/        video script, project intro, checklist
+  deploy.md line.md  how to put it online
+metrics/             reports from the evaluation scripts
+.github/workflows/   the twice-a-day schedule
 ```
