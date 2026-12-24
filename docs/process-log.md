@@ -152,7 +152,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 |---|---|
 | **Date** | 1 Dec 2026 · Yene (solo). Set up the LINE Official Account on 4–5 Dec. |
 | **What we did** | Gave Scout a caring tone like a mom, but it still says it is an AI. It sends a morning summary on LINE on urgent days, and reads the websites twice a day. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the code and a LINE setup guide. **Decision:** LINE, not Telegram, because [Yene: your reason]. The summary is plain code, not AI, because the dates must be exactly right. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the code and a LINE setup guide. **My decision:** LINE, not Telegram, because most Thai people already use LINE, and I didn't want anyone to install another app. I also wanted to try building with LINE. The summary is plain code, not AI, because the dates must be exactly right. |
 | **What we changed, and why** | **Tested:** 13 tests with a fake LINE first, then the real LINE on 4–5 Dec. **Changed:** GitHub Actions only calls our server on a schedule, so all keys stay in one place. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #11](https://github.com/BeginPython01/Agent_event/pull/11), `docs/line.md`, `.github/workflows/scout-runs.yml` |
