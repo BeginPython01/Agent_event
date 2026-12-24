@@ -169,7 +169,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 |---|---|
 | **Date** | 6–7 and 14–15 Dec 2026 · Yene (solo): chose the design from a clickable demo. |
 | **What we did** | Two redesigns: Home became a swipe deck, then a list again, with swiping as an extra mode. We also added a public demo that needs no login. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code built both, and made a clickable demo of the second one first. **My decision:** I picked it before it went into the real app. We went back to a list because [Yene: your reason]. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code built both, and made a clickable demo of the second one first. **My decision:** I picked it before it went into the real app. I kept swiping as an extra mode, because it is fun and makes the app more inviting. Home is a list again because [Yene: your reason]. |
 | **What we changed, and why** | **Tested:** an automatic click through the demo on a phone-size screen found 0 console errors. **Changed:** plain code now marks an event "Suspicious" if it asks for a password or a transfer to a personal account. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #17](https://github.com/BeginPython01/Agent_event/pull/17)–[#19](https://github.com/BeginPython01/Agent_event/pull/19), [PR #22](https://github.com/BeginPython01/Agent_event/pull/22), https://agent-event.vercel.app/demo |
