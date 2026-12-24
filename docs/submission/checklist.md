@@ -1,38 +1,60 @@
 # Submission checklist
 
-Target: submit **3 Jan**, hard deadline **9 Jan 22:59** (check both against the official YAI page).
+Checked against yai.sg (rules, FAQ, submission guide, challenge pack) on 24 Dec 2026.
+**If the challenge on the private team page says something different, the team page wins.** Open it (link in the
+"You're confirmed" email of 29 Nov) and compare its "Minimum to qualify" list with this one.
 
-## What to submit (verify against the official rules: not checked yet as of 4 Dec)
-- [ ] Read the official YAI rules after registering; fix this list and the video length
-- [ ] Demo video, horizontal ~2:00 (check official max), English voice-over + subtitles, YouTube Unlisted → `video-script.md`
-- [ ] Vertical social clip with #YAISG + post link
-- [ ] Teaser (planned 19 Dec)
-- [ ] Project intro (English) → `project-intro.md`
-- [ ] Process log ≥5 dated entries + reflection → `../process-log.md` (rewrite Claude drafts in your own words)
-- [ ] AI tools disclosure (in intro + process log)
-- [ ] Proof of student status
-- [ ] Repo link (check README is up to date and no secrets in git history)
-
-## Numbers to measure before recording
-| Number | Command | Status |
-|---|---|---|
-| Trick test round 1 (plain vs Scout) | `python -m src.eval.trick_test --variant both` | done 1 Dec: 15/20 vs 19/20 → regrade for N03 fix |
-| Trick test round 2 | `python -m src.eval.trick_test --round 2 --variant both` | [ ] |
-| Extraction accuracy (~30 pages you label) | `python -m src.eval.accuracy` | [ ] |
-| Live numbers (users, trust, filter rate, LLM skipped) | `python -m src.eval.metrics` | [ ] needs real users |
-| Time saved (survey) | short form for testers | [ ] |
-
-## Where each judging criterion shows up
-| Criterion (weight) | Show it with |
+## Dates (Thai time)
+| When | What |
 |---|---|
-| Creativity (30) | swipe deck home with Scout's one-line reason on each card, agent report on `/scout` ("what I did / waiting for you"), autonomy table + undo, caring-mom tone, LINE summary only on urgent days |
-| Understanding & independent work (25) | process log with your own "what I learned", decisions in brief section 10, labels you wrote yourself, explaining why eligibility is plain code |
-| Completeness (20) | live demo: web → events → eligibility → calendar draft → undo → chat → morning summary; deployed app link |
-| Communication (20) | clear 2:30 video, English intro, simple diagram (pipeline in brief section 4) |
-| Responsible AI (5) | says it's an AI, no passwords, never applies for you, null-not-guess, prompt-injection tests, PDPA delete-me, read-only Gmail |
+| 27 Dec | My target: Scout v2 is ready, no more new features |
+| Sat 2 Jan | Probe questions arrive by email. 22:59: last moment for team changes |
+| Sun 3 Jan | My target: submit |
+| **Sat 9 Jan, 22:59** | **Deadline.** The form can be sent again until then, the last one counts. After that the project is frozen |
+| 10–11 Jan | If the format has a problem YAI emails on 10 Jan. One fix, before 11 Jan 17:00 |
+| Wed 13 Jan, 08:00 | Finalists get an email |
+| 30–31 Jan | Finals: 10-minute talk + 3-minute Q&A |
 
-## Before you press submit
-- [ ] All `[brackets]` in the intro and script replaced with real numbers
-- [ ] Video says which screens use example data
-- [ ] Old API key rotated, Google client secret reset (from Nov to-dos)
-- [ ] Deployed site works when logged in with a fresh Google account
+## Required (one form, everything in English)
+- [ ] Form fields: team code, division, quest, email, tick box
+- [ ] A link judges can open **without signing in** → https://agent-event.vercel.app/demo, or an unlisted video
+- [ ] Project intro → `project-intro.md`
+- [ ] Process log: Part A, at least 5 dated entries, C1, Part D → `../process-log.md`
+- [ ] Proof of student status: cover the ID number, add one English line (what it is, the institution, the year). Upload it only in the form, never to this repo
+
+## Asked for by the AI Agents quest (University)
+| What | File | Still to do |
+|---|---|---|
+| One-page spec with a guardrail table | `spec.md` | Update it if v2 changes a rule |
+| 20-case test plan, 8 tricks, plain model + 2 versions in one table | `test-plan.md` | Run v1, fix, run v2, fill in the table |
+| Red team of 3 people outside the team | `red-team.md` | Find 3 people and run it |
+| Failure analysis | `failure-analysis.md` | Decide the fixes, add the retests |
+| Agent Card and user card | `agent-card.html` | Fill in the scores and a public contact |
+
+## Optional
+- [ ] Demo video, **2 minutes at most** → `video-script.md` (written for the old design, needs an update)
+- [ ] Project files, up to 10 MB each (PDFs of the files above)
+- [ ] Reach Bonus: a public post with #YAISG and #Scour, plus its link and a screenshot. Post a recording, never a link to the live chatbot
+
+## The order that works
+1. Run the trick test on today's Scout (**v1**) and read every reply. Do this before changing Scout, or there is no "before" to compare.
+2. Red team with 3 people, still on v1.
+3. Decide the fixes in `failure-analysis.md`, change Scout → **v2**.
+4. Run the trick test again, plus the tricks that got through.
+5. Copy the numbers into `test-plan.md`, `agent-card.html` and `project-intro.md`.
+
+## Numbers to measure
+| Number | Command (from `backend/`) | Status |
+|---|---|---|
+| Trick test, plain and v1 | `python -m src.eval.trick_test --variant both` | 1 Dec: 15/20 vs 19/20, before the caring tone. Run again |
+| Trick test, v2 | `python -m src.eval.trick_test --variant scout` | [ ] after the fix |
+| 8 harder tricks | `python -m src.eval.trick_test --round 2 --variant both` | [ ] |
+| Extraction accuracy (~30 pages I label) | `python -m src.eval.accuracy` | [ ] |
+| Live numbers (users, trust, AI calls skipped) | `python -m src.eval.metrics` | [ ] needs real users |
+
+## Before pressing submit
+- [ ] No `[brackets]` and no "Note for Yene" left in any file
+- [ ] No full names, school names or home addresses in the process log, intro or video
+- [ ] The reports in `metrics/` are committed, so the numbers can be checked
+- [ ] The demo link opens in a private window, on a phone too
+- [ ] Old API key rotated, Google client secret reset (from the November to-dos)

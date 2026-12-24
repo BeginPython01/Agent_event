@@ -252,15 +252,41 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 ## Part C: At the end (write before submitting on 3 Jan)
 
-**What did we do, and what do we wish we had done?**
+**C1. What did you do, and what do you wish you had done?**
 [Yene: in your own words]
 
-## Part D: Personal reflection (Yene)
+## Part D: Individual reflection
 
-[Yene: about 15 minutes, in your own words. Questions to help you think (you don't need to answer all):]
-- At the start, what did I think an "agent" was? What do I think now, and what changed my mind?
-- Which decision am I proudest of (e.g. eligibility in plain code, undo for every action), and why?
-- What didn't work, or wasted time?
-- When was the AI wrong, or suggested something I didn't want, and how did I notice?
-- I used AI to write a lot of code. How did I make sure I still understand it?
-- With one more month, what would I do next?
+> **Note for Yene (delete before submitting).** คำถามจาก Process Log Template ทางการ ไม่คิดคะแนน แต่ต้องกรอก ใช้เวลาราว 15 นาที
+> เขียนด้วยคำของตัวเอง **ห้ามเขียนชื่อ** (ของตัวเองหรือคนอื่น) ข้อไหนไม่อยากตอบข้ามได้
+> Section 3 กับ 4 เป็นตารางติ๊ก (Never → Always) ให้ติ๊กใน[ไฟล์ template](https://yai.sg/kit/YAI-Process-Log-Template.docx) โดยตรง ทำคนเดียวข้าม Section 5 ได้
+
+### Section 1. About you
+| Question | Your answer |
+|---|---|
+| Your team code | [on your confirmation email] |
+| Your member number | 1 |
+| How old are you? | [write this only on the official template, because this repo is public] |
+| Before this hackathon, how often did you use AI tools? | [Never / A few times / About once a month / About once a week / Almost every day] |
+| Before this hackathon, had you ever made something with AI? | [Yes / No / Not sure] |
+
+### Section 2. In your own words
+
+**1. A choice you helped make.** What did you want? What other ideas did you consider, including ideas from AI or other people? What was decided in the end, and why?
+
+[Yene: a few sentences. You could pick one from section 10 of `PROJECT_BRIEF.md`]
+
+**2. A change in what you wanted.** Did working with AI change what you wanted to make, or how? Describe one example. How did you feel about it, and what did you decide to do?
+
+[Yene: a few sentences]
+
+**3. A problem or risk you noticed.** Did you notice a problem or risk when AI was used in your project? What did you do about it, if anything?
+
+[Yene: a few sentences]
+
+**4. Something you learned about AI.** Give one example. What would you do the same, or differently, next time?
+
+[Yene: a few sentences]
+
+### Sections 3 and 4
+Tick boxes: "What I did on my own" and "How I used AI". Fill them in on the official template.
