@@ -4,7 +4,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 
 > **Note for Yene (delete before submitting):** Claude drafted this English version from the Thai log
 > (`docs/process-log-th.md`), the git history and our chat notes. Facts and numbers are copied from those
-> sources, nothing new was added. Every **[Yene: ...]** is a gap only you can fill: your own reasons and what
+> sources. Every **[Yene: ...]** is a gap only you can fill: your own reasons and what
 > you learned. Judges score "Understanding & independent work" from this log, so write those parts in your own
 > simple words. If someone helped you in a session, change "None" in *Help received*.
 > Read every *What I learned* once more: in entries 5 to 11 Claude wrote the details around the topics you named.
@@ -118,7 +118,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #5](https://github.com/BeginPython01/Agent_event/pull/5)–[#8](https://github.com/BeginPython01/Agent_event/pull/8), `docs/deploy.md` |
 
-**What I learned:** I learned how to deploy an app. The web pages, the server and the database each live in a different place and have to be connected. Keys belong in the server's settings, never in the code or a screenshot.
+**What I learned:** How to deploy an app: the web pages, the server and the database each live in a different place and have to be connected. Keys belong in the server's settings, never in the code or a screenshot.
 
 ### Entry 7: Chat with Scout
 
@@ -131,7 +131,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #9](https://github.com/BeginPython01/Agent_event/pull/9), `backend/src/agent/chat.py` |
 
-**What I learned:** I learned what Scout can and can't answer. It can look up four things: events, my applications, my calendar, and what it has done. It can explain them, but it can't apply, pay or change my calendar from the chat.
+**What I learned:** What Scout can and can't answer. It can look up four things: events, my applications, my calendar, and what it has done. It can explain them, but it can't apply, pay or change my calendar from the chat.
 
 ### Entry 8: Trick test
 
@@ -144,7 +144,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #10](https://github.com/BeginPython01/Agent_event/pull/10), [PR #12](https://github.com/BeginPython01/Agent_event/pull/12), `docs/trick-test.md`, `docs/accuracy.md` |
 
-**What I learned:** I learned how a test is written: a question, and a rule for what a good answer looks like. AI can write the tests for me, but the test itself can be wrong, so I still have to read the real answers.
+**What I learned:** How a test is written: a question, and a rule for what a good answer looks like. AI can write the tests for me, but the test itself can be wrong, so I still have to read the real answers.
 
 ### Entry 9: Morning summary on LINE
 
@@ -157,7 +157,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #11](https://github.com/BeginPython01/Agent_event/pull/11), `docs/line.md`, `.github/workflows/scout-runs.yml` |
 
-**What I learned:** I learned how to use a LINE Official Account and connect it to my app. The app shows a 6-digit code, the student sends it to Scout on LINE, and then Scout knows where to send that student's summary.
+**What I learned:** How to use a LINE Official Account and connect it to my app. The app shows a 6-digit code, the student sends it to Scout on LINE, and then Scout knows where to send that student's summary.
 
 *4 Dec 2026: Claude drafted the video script and the intro. Numbers stay empty until they come from real runs ([PR #13](https://github.com/BeginPython01/Agent_event/pull/13), [PR #14](https://github.com/BeginPython01/Agent_event/pull/14)).*
 
@@ -174,7 +174,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #17](https://github.com/BeginPython01/Agent_event/pull/17)–[#19](https://github.com/BeginPython01/Agent_event/pull/19), [PR #22](https://github.com/BeginPython01/Agent_event/pull/22), https://agent-event.vercel.app/demo |
 
-**What I learned:** I learned that design is not only about looking nice. A colour can have a meaning: yellow is only for Scout, so people always know which part is the AI. A clickable demo also lets me choose before the real code is written.
+**What I learned:** Design is not only about looking nice. A colour can have a meaning: yellow is only for Scout, so people always know which part is the AI. A clickable demo also lets me choose before the real code is written.
 
 *16 Dec 2026: events show the real picture from their own page. A suspicious event doesn't, because a nice photo makes a scam look real ([PR #23](https://github.com/BeginPython01/Agent_event/pull/23), [PR #24](https://github.com/BeginPython01/Agent_event/pull/24)).*
 
@@ -193,7 +193,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #29](https://github.com/BeginPython01/Agent_event/pull/29), `frontend/lib/walk.ts` |
 
-**What I learned:** I learned more about how the code works behind the screen. When I know what each part does, I can decide which part to keep and which to remove.
+**What I learned:** How the code works behind the screen. When I know what each part does, I can decide which part to keep and which to remove.
 
 *24 Dec 2026: Claude checked what the competition asks for and drafted the missing documents from the code. The scores stay empty until I run the tests. We also found that some passwords get past the first check, and leave that until the "before" score is saved (`docs/submission/failure-analysis.md`).*
 
