@@ -91,7 +91,7 @@ Key entries are in tables. Smaller steps are one-line notes between them.
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #3](https://github.com/BeginPython01/Agent_event/pull/3), [PR #4](https://github.com/BeginPython01/Agent_event/pull/4), `backend/src/agent/decide.py` |
 
-**What I learned:** [Yene: in your own words]
+**What I learned:** At first I thought letting the AI make the decisions would work better than code. I was wrong. A hybrid is better: the AI judges first (what the email means), and then code decides what Scout may do.
 
 ### Entry 6
 
