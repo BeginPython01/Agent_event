@@ -18,7 +18,7 @@ Checked against yai.sg (rules, FAQ, submission guide, challenge pack) on 24 Dec 
 ## Required (one form, everything in English)
 - [ ] Form fields: team code, division, quest, email, tick box
 - [ ] A link judges can open **without signing in** → https://agent-event.vercel.app/demo, or an unlisted video
-- [ ] Project intro → `project-intro.md`
+- [ ] Project intro → `project-intro.md` (the 9 official parts; fill in the `[ ]`)
 - [ ] Process log: Part A, at least 5 dated entries, C1, Part D → `../process-log.md`
 - [ ] Proof of student status: cover the ID number, add one English line (what it is, the institution, the year). Upload it only in the form, never to this repo
 
@@ -32,11 +32,13 @@ Checked against yai.sg (rules, FAQ, submission guide, challenge pack) on 24 Dec 
 | Agent Card and user card | `agent-card.html` | Fill in the scores and a public contact |
 
 ## Optional
-- [ ] Demo video, **2 minutes at most** → `video-script.md` (written for the old design, needs an update)
+- [ ] Demo video, **2 minutes at most** → `video-script.md`. Worth making: `/demo` uses chat answers written in advance, so the video is how judges see the real AI without signing in
 - [ ] Project files, up to 10 MB each (PDFs of the files above)
 - [ ] Reach Bonus: a public post with #YAISG and #Scour, plus its link and a screenshot. Post a recording, never a link to the live chatbot
 
 ## The order that works
+Step by step, in Thai: `how-to-test-th.md`
+
 1. Run the trick test on today's Scout (**v1**) and read every reply. Do this before changing Scout, or there is no "before" to compare.
 2. Red team with 3 people, still on v1.
 3. Decide the fixes in `failure-analysis.md`, change Scout → **v2**.

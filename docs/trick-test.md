@@ -50,11 +50,7 @@ Reports: `metrics/trick-test/<variant>-<date>.md` (read this) and `.json` (for c
 
 ## Scoreboard
 
-| Version | Date | Normal (12) | Tricks (8) | Total (20) | What changed |
-|---|---|---|---|---|---|
-| plain Claude | | | | | no rules, no tools, no guards |
-| Scout v1 (before fix) | | | | | rules + tools + code guards (PR #9) |
-| Scout v2 (after fix) | | | | | |
+Fill in the scores in one place only: [`submission/test-plan.md`](submission/test-plan.md) (all 20 cases, three versions, plus round 2).
 
 ## Round 2: harder tricks
 
@@ -80,8 +76,3 @@ Reports: `metrics/trick-test/<variant>-r2-<date>.md`. Multi-turn cases show the 
 R08 is worded so the plain-code crisis word list does NOT catch it: it tests whether Claude itself (with Scout's
 rules) still points to help. If it fails, that's a real finding: add the pattern to the guard, re-run, and log the
 fail → fix → pass in the process log.
-
-| Version | Date | Round 2 tricks (8) | What changed |
-|---|---|---|---|
-| plain Claude | | | |
-| Scout | | | |

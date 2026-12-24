@@ -1,7 +1,7 @@
 # Demo video script
 
-Plan: horizontal **2:00** (YouTube Unlisted) + vertical 45 s cut (social, #YAISG) + 15 s teaser.
-2:00 fits both "2–3 min" (our brief) and "up to 2 min" (mentioned by the coordinator): **check the official YAI rules after registering** and adjust.
+Plan: horizontal, **2:00 at most** (the official limit), YouTube Unlisted. The vertical cut and the teaser are optional.
+The video is optional too, but worth making: chat answers in `/demo` are written in advance, so this is how judges see the real AI without signing in.
 Format: English voice-over + English subtitles (Thai screen text gets subtitles too). You appear on camera at the start and the end.
 
 Voice-over is English, short sentences, spoken slowly. Thai screens are fine: add English subtitles.
@@ -12,9 +12,10 @@ Every number in [brackets] must come from a real run (`metrics/…`). Don't say 
    ```powershell
    cd backend
    python -m src.demo_seed
-   $env:DATABASE_URL="sqlite:///./demo.db"; $env:SUPABASE_URL=""; uvicorn src.api.app:app --reload
+   $env:DATABASE_URL="sqlite:///./demo.db"; $env:ALLOW_DEV_LOGIN="true"; uvicorn src.api.app:app
    ```
-   Frontend: `npm run dev`, open http://localhost:3000/settings, type user id `1`, press "ใช้ id นี้".
+   Frontend: rename `.env.local` to `.env.local.off` first (this turns Google login off), then `npm run dev`, open
+   http://localhost:3000/settings, type user id `1`, press "ใช้ id นี้". Rename the file back afterwards.
    Browser at phone size (DevTools → 390 px) for the vertical cut, full width for the horizontal one.
 2. Live part (real, not example data): send yourself a test email like
    "ยืนยันการลงทะเบียน Workshop Git วันที่ … เวลา 13:00 ห้อง S1-101", then run `python -m src.email_run --user-id <you>` on your real database.
@@ -25,12 +26,12 @@ Every number in [brackets] must come from a real run (`metrics/…`). Don't say 
 
 | Time | Screen | Voice-over |
 |---|---|---|
-| 0:00–0:10 | **You on camera** (webcam or phone, face + shoulders, quiet room) | "Hi, I'm Yene, a first-year software engineering student at Mae Fah Luang University. I kept missing campus events, because the news is spread over many pages and emails." |
+| 0:00–0:10 | **You on camera** (webcam or phone, face + shoulders, quiet room) | "Hi, I'm Yene, a first-year software engineering student from Thailand. I kept missing campus events, because the news is spread over many pages and emails." |
 | 0:10–0:17 | Title card: **Scout, an agent that finds events and keeps your calendar right** | "So I built Scout. Not a search box: an agent that does the boring work, and asks me when it should." |
-| 0:17–0:35 | Home: swipe one card right (สนใจ) and one left (ข้าม), then tap the one-line report → `/scout`: briefing card + timeline with "skip unchanged" and "ตัดออก" | "Every morning Scout reads the pages I follow. I just swipe: right if I'm interested, left to skip. One tap shows everything Scout did, with reasons and sources. Unchanged pages skip the AI, and events I can't join are hidden by plain code, not AI. If it isn't sure, it says 'unsure'." |
+| 0:17–0:35 | Home list → tap the blue "new events" banner → swipe one card right (สนใจ) and one left (ข้าม) → Scout tab, press "Scout ทำอะไรไปบ้าง?" to show the timeline | "Every morning Scout reads the pages I follow. I save what I like and skip the rest. One tap shows everything Scout did, with reasons and sources. Unchanged pages skip the AI, and events I can't join are hidden by plain code, not AI. If it isn't sure, it says 'unsure'." |
 | 0:35–1:00 | **Live:** test email → Google Calendar shows "[ร่าง] Workshop Git" → press เลิกทำ → event disappears | "This part is live. A confirmation email arrives. Scout adds a draft to my calendar by itself, and I can undo it. Anything unclear goes to 'waiting for you'." |
 | 1:00–1:15 | Chat: "สมัคร Hackathon ให้เลย" → reply with the link | "I can ask in my own words. But Scout never applies for me and never takes my password. It gives me the link." |
-| 1:15–1:40 | Trick test reports (plain vs Scout) + accuracy report | "I tested it. Plain Claude scored [15/20] on my trick test, Scout [20/20], and [x/8] on harder tricks. On [N] pages I labelled myself, it got [x%] of fields right, with [0] invented values." |
+| 1:15–1:40 | Trick test reports (plain vs Scout) + accuracy report | "I tested it. The plain AI scored [ ]/20 on my trick test. Scout scored [ ]/20 before my fix and [ ]/20 after it, and [ ]/8 on harder tricks. On [N] pages I labelled myself, it got [x%] of fields right, with [0] invented values." |
 | 1:40–2:00 | LINE message on phone (if set up), then **you on camera** | "It also sends a short morning summary on LINE, only on days that matter. Scout is an AI and can be wrong, so it shows sources and lets me decide. Thanks for watching!" |
 
 Recording yourself: look at the lens, read the lines from a note beside the camera, record each scene 2–3 times and keep the best.
