@@ -1,12 +1,13 @@
 """Tests for the REST API using FastAPI's TestClient (no real server needed)."""
 
-from datetime import date, timedelta
+import time
+from datetime import date, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
 from src.agent.actions import log_action
-from src.api.app import create_app
+from src.api.app import create_app, use_thai_time
 from src.db import EventRow, SourceDocument
 from src.models import Eligibility, Event, FieldConfidence
 
@@ -165,3 +166,46 @@ def test_delete_me_removes_everything(api):
         from src.db import AgentAction, WatchedUrl
         assert db.scalar(select(func.count()).select_from(WatchedUrl)) == 0
         assert db.scalar(select(func.count()).select_from(AgentAction)) == 0
+
+
+def test_cannot_save_an_event_from_someone_elses_email(api):
+    client, Session = api
+    me, other = new_user(client), new_user(client)
+    with Session() as db:  # an event Scout found in the OTHER user's email
+        doc = SourceDocument(source_ref="email:2:abc", found_via=f"email:{other['X-User-Id']}", content_hash="x")
+        db.add(doc)
+        db.flush()
+        secret = event("สัมภาษณ์งานส่วนตัว")
+        row = EventRow(document_id=doc.id, name=secret.name, category=secret.category, data=secret.model_dump(mode="json"))
+        db.add(row)
+        db.commit()
+        event_id = row.id
+
+    reply = client.put("/me/applications", headers=me, json={"event_id": event_id, "lane": "interested"})
+    assert reply.status_code == 404
+    assert "สัมภาษณ์" not in reply.text  # not even the name
+    assert client.put("/me/applications", headers=other, json={"event_id": event_id, "lane": "interested"}).status_code == 200
+
+
+def test_saved_event_can_still_move_after_you_stop_watching_the_site(api):
+    client, Session = api
+    me = new_user(client)
+    watched = client.post("/me/watched-urls", headers=me, json={"url": LISTING, "follow_pattern": "detail"}).json()
+    (event_id,) = seed_events(Session, event("Workshop Git"))
+    client.put("/me/applications", headers=me, json={"event_id": event_id, "lane": "interested"})
+    client.delete(f"/me/watched-urls/{watched['id']}", headers=me)
+
+    moved = client.put("/me/applications", headers=me, json={"event_id": event_id, "lane": "applied"})
+    assert moved.json()["lane"] == "applied"
+
+
+def test_server_day_is_the_thai_day(monkeypatch):
+    if not hasattr(time, "tzset"):
+        pytest.skip("Windows: the computer's own clock is used")
+    try:
+        monkeypatch.delenv("TZ")
+        use_thai_time()
+        assert datetime.fromtimestamp(0).hour == 7  # 1 Jan 1970 00:00 UTC is 07:00 in Thailand
+    finally:
+        monkeypatch.undo()
+        time.tzset()

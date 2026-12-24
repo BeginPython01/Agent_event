@@ -42,7 +42,7 @@ def should_send(b: Briefing) -> bool:
 
 
 def sent_today(db: Session, user_id: int, today: date) -> bool:
-    start = datetime.combine(today, time.min, tzinfo=timezone.utc)
+    start = datetime.combine(today, time.min).astimezone(timezone.utc)  # midnight in Thailand, written in UTC
     return db.scalar(select(AgentAction.id).where(
         AgentAction.user_id == user_id, AgentAction.kind == KIND, AgentAction.created_at >= start)) is not None
 

@@ -12,7 +12,7 @@ starts changing often we'll add migrations (Alembic).
 import os
 from datetime import date, datetime, timezone
 
-from sqlalchemy import JSON, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, create_engine, event
+from sqlalchemy import JSON, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from src.models import UserProfile
@@ -66,7 +66,7 @@ class SourceDocument(Base):
     __tablename__ = "source_documents"
     id: Mapped[int] = mapped_column(primary_key=True)
     source_ref: Mapped[str] = mapped_column(String(1000), unique=True)
-    found_via: Mapped[str] = mapped_column(String(1000))  # the watched URL that led us here
+    found_via: Mapped[str] = mapped_column(String(1000), index=True)  # the watched URL that led us here
     is_listing: Mapped[bool] = mapped_column(default=False)
     title: Mapped[str | None] = mapped_column(String(500))
     content_hash: Mapped[str] = mapped_column(String(64))
@@ -79,7 +79,7 @@ class EventRow(Base):
 
     __tablename__ = "events"
     id: Mapped[int] = mapped_column(primary_key=True)
-    document_id: Mapped[int] = mapped_column(ForeignKey("source_documents.id", ondelete="CASCADE"))
+    document_id: Mapped[int] = mapped_column(ForeignKey("source_documents.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(500))
     category: Mapped[str] = mapped_column(String(30))
     event_start: Mapped[date | None] = mapped_column(Date)
@@ -95,7 +95,7 @@ class Application(Base):
     __table_args__ = (UniqueConstraint("user_id", "event_id"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    event_id: Mapped[int] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"))
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"), index=True)
     lane: Mapped[str] = mapped_column(String(30))
     source: Mapped[str] = mapped_column(String(20), default="manual")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
@@ -105,6 +105,9 @@ class AgentAction(Base):
     """One line on Scout's timeline: what it did, why, and how to undo it."""
 
     __tablename__ = "agent_actions"
+    # The timeline asks for "this user's newest lines". This table grows on every run, so without the
+    # index the database would read all of it, for every user, each time someone opens Scout's page.
+    __table_args__ = (Index("ix_agent_actions_user_time", "user_id", "created_at"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -241,4 +244,9 @@ def make_session_factory(database_url: str | None = None) -> sessionmaker[Sessio
             dbapi_connection.execute("PRAGMA foreign_keys=ON")
 
     Base.metadata.create_all(engine)
+    # create_all() skips tables that exist already, and their new indexes with them. So add any missing
+    # index here (checkfirst = only if it isn't there). An index only speeds up reading, it changes no data.
+    for table in Base.metadata.tables.values():
+        for index in table.indexes:
+            index.create(engine, checkfirst=True)
     return sessionmaker(bind=engine, expire_on_commit=False)

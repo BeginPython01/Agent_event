@@ -3,15 +3,18 @@
 The main thing we prove: a page that didn't change is NOT sent to the LLM.
 """
 
+import os
 from datetime import date, datetime, timedelta, timezone
+from itertools import product
+from uuid import uuid4
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import inspect, select
 
 from src.db import AgentAction, EventRow, SourceDocument, User, WatchedUrl, make_session_factory
-from src.extract import ExtractError, ExtractOutput
+from src.extract import ExtractError, ExtractOutput, is_past
 from src.models import Eligibility, Event, FieldConfidence, RawDocument
-from src.pipeline import run_pipeline
+from src.pipeline import not_past, run_pipeline
 from src.sources.web import FetchError
 
 LISTING = "https://uni.example/news.html"
@@ -218,3 +221,84 @@ def test_unchanged_listing_still_finds_old_pictures_once_a_week(setup):
         page2 = db.scalar(select(SourceDocument).where(SourceDocument.source_ref == "https://uni.example/detail/2"))
         tried = page2.last_checked_at.replace(tzinfo=timezone.utc)
     assert datetime.now(timezone.utc) - tried < timedelta(minutes=1)
+
+
+def test_one_strange_page_does_not_stop_the_other_sites(setup):
+    """An error nobody expected (not a FetchError) is written down, and the next site is still read."""
+    Session, web, claude = setup
+    broken = "https://broken.example/news.html"
+    with Session() as db:
+        db.query(WatchedUrl).delete()
+        db.add(WatchedUrl(user_id=1, url=broken, follow_pattern="detail"))  # read first
+        db.add(WatchedUrl(user_id=1, url=LISTING, follow_pattern="detail"))
+        db.commit()
+    good_fetch = web.fetch
+
+    def fetch(url):
+        if url == broken:
+            raise ValueError("a page we can't understand")
+        return good_fetch(url)
+
+    web.fetch = fetch
+    summary = run(Session, web, claude)
+
+    assert summary.events_saved == 2
+    assert len(summary.errors) == 1 and "ValueError" in summary.errors[0]
+    assert "error" in kinds(Session)
+
+
+def test_finished_sites_are_saved_even_if_the_run_dies(setup):
+    """The server stops half way: what was already read (and paid for) must still be there."""
+    Session, web, claude = setup
+    with Session() as db:
+        db.add(WatchedUrl(user_id=1, url="https://second.example/", follow_pattern="detail"))
+        db.commit()
+    good_fetch = web.fetch
+
+    def fetch(url):
+        if "second" in url:
+            raise KeyboardInterrupt  # not an Exception: like someone pulling the plug
+        return good_fetch(url)
+
+    web.fetch = fetch
+    with pytest.raises(KeyboardInterrupt):
+        run(Session, web, claude)
+
+    with Session() as db:
+        assert len(db.scalars(select(EventRow)).all()) == 2
+
+
+# Set TEST_POSTGRES_URL to run this one on a real Postgres too (the server uses Postgres, tests use SQLite).
+@pytest.mark.parametrize("url", ["sqlite", os.getenv("TEST_POSTGRES_URL")])
+def test_database_and_python_agree_on_which_events_are_over(tmp_path, url):
+    if url is None:
+        pytest.skip("TEST_POSTGRES_URL is not set")
+    Session = make_session_factory(f"sqlite:///{tmp_path / 'past.db'}" if url == "sqlite" else url)
+    days = [None, TODAY - timedelta(days=1), TODAY, TODAY + timedelta(days=1)]
+    with Session() as db:
+        doc = SourceDocument(source_ref=f"https://x.example/{uuid4()}", found_via="x", content_hash="x")
+        db.add(doc)
+        db.flush()
+        still_on = set()
+        for start, end, deadline in product(days, repeat=3):  # all 64 combinations
+            event = Event(name=f"{start} {end} {deadline}", category="talk", event_start=start, event_end=end,
+                          registration_deadline=deadline, eligibility=Eligibility(),
+                          confidence=FieldConfidence(registration_deadline=1, event_dates=1, eligibility=1))
+            db.add(EventRow(document_id=doc.id, name=event.name, category="talk", data=event.model_dump(mode="json")))
+            if not is_past(event, TODAY):
+                still_on.add(event.name)
+        db.flush()
+
+        found = db.scalars(select(EventRow.name).where(EventRow.document_id == doc.id, not_past(TODAY))).all()
+        assert set(found) == still_on
+        db.rollback()
+
+
+def test_old_database_gets_the_new_indexes(tmp_path):
+    url = f"sqlite:///{tmp_path / 'old.db'}"
+    engine = make_session_factory(url).kw["bind"]
+    with engine.begin() as connection:  # pretend this database was made before we had the index
+        connection.exec_driver_sql("DROP INDEX ix_agent_actions_user_time")
+
+    engine = make_session_factory(url).kw["bind"]
+    assert "ix_agent_actions_user_time" in {i["name"] for i in inspect(engine).get_indexes("agent_actions")}

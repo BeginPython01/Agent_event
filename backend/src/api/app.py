@@ -12,6 +12,7 @@ only when Supabase isn't set up or ALLOW_DEV_LOGIN=true. Never on the real serve
 
 import os
 import secrets
+import time
 from collections.abc import Iterator
 from dataclasses import asdict
 from urllib.parse import quote
@@ -39,12 +40,11 @@ from src.db import (
     make_session_factory, user_profile,
 )
 from src.eligibility import check_eligibility
-from src.extract import is_past
 from src.models import Event, UserProfile
 from src.morning import send_morning_briefings
 from src.notify.line import line_from_env, verify_signature
 from src.notify.linking import WebhookHandler, new_code
-from src.pipeline import run_pipeline, user_event_rows
+from src.pipeline import run_pipeline, user_event_rows, user_events
 
 CALENDAR_KINDS = ("calendar_add_draft", "calendar_move", "reminder_set")
 
@@ -58,6 +58,18 @@ def default_calendar() -> calendar.CalendarClient:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
                             "ยังไม่ได้เชื่อม Google Calendar (รัน python -m src.email_run ครั้งแรกก่อน)")
     return GoogleCalendarClient(creds)
+
+
+def use_thai_time() -> None:
+    """Make date.today() mean "today in Thailand".
+
+    The server's clock runs on UTC, 7 hours behind. From midnight to 07:00 Thai time it still said
+    "yesterday", so finished events stayed in the list and the calendar started a day early.
+    Saved times don't change: those are always written in UTC (see as_utc below).
+    """
+    os.environ.setdefault("TZ", "Asia/Bangkok")
+    if hasattr(time, "tzset"):  # Windows doesn't have it, but your own computer is on Thai time already
+        time.tzset()
 
 
 def as_utc(moment: datetime) -> datetime:
@@ -100,6 +112,7 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
                line_client=None, line_secret: str | None = None, job_secret: str | None = None) -> FastAPI:
     """Build the app. Tests pass a temporary database, a fake calendar, a fake login verifier and a fake LINE."""
     load_dotenv()
+    use_thai_time()
     # LINE is optional: without a token every LINE feature says "not available" instead of crashing.
     line_client = line_client or line_from_env()
     line_secret = line_secret if line_secret is not None else os.getenv("LINE_CHANNEL_SECRET", "")
@@ -121,9 +134,11 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
 
     # CORS: the browser only lets the web app (another address, e.g. localhost:3000)
     # call this API if we list that address here.
+    # max_age: before a call the browser first asks "may I?" (a preflight). It may remember our answer
+    # for 2 hours instead of the default 10 minutes, so most calls make one trip instead of two.
     origins = os.getenv("FRONTEND_ORIGINS", "http://localhost:3000").split(",")
     app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in origins],
-                       allow_methods=["*"], allow_headers=["*"])
+                       allow_methods=["*"], allow_headers=["*"], max_age=7200)
 
     # ---- dependencies (FastAPI runs these before each request) -------------
     def get_db(request: Request) -> Iterator[Session]:
@@ -248,16 +263,14 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
         it's plain code and fast, and the answer stays right when the user
         edits their profile.
         """
-        rows = user_event_rows(db, user)
+        today = date.today()
+        rows = user_event_rows(db, user, today)  # finished events are left out by the database
         lanes = {a.event_id: a.lane for a in db.scalars(select(Application).where(Application.user_id == user.id))}
         profile = user_profile(user)
-        today = date.today()
 
         results = []
         for row in rows:
             event = Event.model_validate(row.data)
-            if is_past(event, today):
-                continue
             eligibility = check_eligibility(event, profile, today)
             if eligibility.status == "not_eligible" and not include_not_eligible:
                 continue
@@ -278,11 +291,16 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
     @app.put("/me/applications", response_model=ApplicationOut, tags=["applications"])
     def set_application(body: ApplicationIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
         """Put an event on the board, or move it to another lane."""
-        event_row = db.get(EventRow, body.event_id)
-        if event_row is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found")
         app_row = db.scalar(select(Application).where(Application.user_id == user.id,
                                                        Application.event_id == body.event_id))
+        # Only events from your own sources, or already on your board (you may have stopped watching the
+        # site since). Without this check, trying ids 1, 2, 3... would show names from other people's emails.
+        if app_row is None:
+            event_row = db.scalar(user_events(user.id).where(EventRow.id == body.event_id))
+        else:
+            event_row = db.get(EventRow, body.event_id)
+        if event_row is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found")
         if app_row is None:
             app_row = Application(user_id=user.id, event_id=body.event_id, lane=body.lane)
             db.add(app_row)
