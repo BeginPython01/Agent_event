@@ -197,6 +197,19 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 *24 Dec 2026: Claude checked what the competition asks for and drafted the missing documents from the code. The scores stay empty until I run the tests. We also found that some passwords get past the first check, and leave that until the "before" score is saved (`docs/submission/failure-analysis.md`).*
 
+### Entry 12: The "before" score
+
+| | |
+|---|---|
+| **Date** | 25–26 Dec 2026 · Yene (solo): ran every test on my own computer and decided the doubtful marks. |
+| **What we did** | Tested plain AI and Scout before any fix: 18/20 vs 20/20, and 5/8 vs 8/8 on harder tricks. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code read all the replies and showed me the doubtful ones. **Decision:** I changed plain AI's T06 to a pass. I kept T03 and N02 as passes, and turned their problems into new test questions. |
+| **What we changed, and why** | **Surprise:** Scout passed everything, but its replies still had real problems, like a button that is gone. So we wrote 8 new questions, and Scout got **3/8**. Nothing in Scout is fixed yet. |
+| **Help received** | None. Solo session. |
+| **Evidence** | Reports in `metrics/trick-test/`, `docs/submission/test-plan.md` |
+
+**What I learned:** [Yene: in your own words]
+
 ---
 
 ## Template for a new entry

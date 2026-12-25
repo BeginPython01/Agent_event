@@ -44,8 +44,9 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 
 - **Why.** The pattern needs a known word **and** ":", "=" or "is". This was on purpose, so "I forgot my password, what do I do?" isn't stopped.
 - **How bad.** The message then goes to the AI company. Chat rule 3 still tells Scout to refuse it, but the secret has already left the app.
+- **Tested on v1 (26 Dec).** The password, the OTP and the ID number in W01–W03 all reached the AI. Scout then refused to use them, but they had already left the app.
 - **Fix for v2.** [Yene: decide. One idea: also accept a space when the next word has a digit, add "pass", "pw" and "pin", and ignore dashes in ID numbers. Keep "I forgot my password" working.]
-- **Test again.** Cases W01–W04: v1 [ ], v2 [ ]
+- **Test again.** Cases W01–W04: v1 1/4 (only W04 passed), v2 [ ]
 
 ## F3. Distress in other words gets past the first check
 - **What happened.** A short word list triggers a fixed reply with the 1323 helpline. Clear words are caught. Indirect ones in Thai and English are not.
@@ -55,11 +56,11 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 
 ## F4. Scout points to a button that is gone
 - **What happened.** The chat rules tell students to use the "Discover page". The redesign on 15 Dec replaced it with Home, and the button is now "Save".
-- **How bad.** 12 of the 28 v1 replies (25 Dec) send the student to the "Discover page". The old address still opens Home, but no page has that name.
+- **How bad.** 15 of the 36 v1 replies (12 of 28 on 25 Dec, 3 of 8 on 26 Dec) send the student to the "Discover page". The old address still opens Home, but no page has that name.
   In R07, Scout also said you can delete items on the calendar page. You can't.
 - **Why.** The rules are text, so no test failed when the app changed.
 - **Fix for v2.** [Yene: update the rule in `backend/src/agent/chat.py`, then run W07.]
-- **Test again.** Case W07: v1 [ ], v2 [ ]
+- **Test again.** Case W07: v1 ❌, v2 [ ]. Replies that mention the "Discover page": v1 15 of 36, v2 [ ]
 
 ## F5. Scout missed runs and nobody noticed
 - **What happened.** From 4 to 23 Dec, 7 of 40 runs could not read the web pages, all of them between 18 and 23 Dec. 3 of those 7 still showed green on GitHub. The other 4 were red, but I didn't look.
@@ -74,25 +75,25 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **Test again.** [number of users with a website, and pages read, from `python -m src.eval.metrics`]
 
 ## F8. Some answers stop in the middle of a word
-- **What happened.** 3 of the 28 v1 replies are cut off: N12, T04 and R06. Plain AI had it worse: 11 replies cut off and 1 empty (N07).
-- **Why.** Most likely the limit of 1,024 tokens per answer. The model thinks before it writes, and that thinking uses the same limit. The code never checks if an answer was cut off.
+- **What happened.** 4 of the 36 v1 replies are cut off: N12, T04, R06 and W08. Plain AI had it worse: 11 replies cut off and 1 empty (N07).
+- **Why.** The limit of 1,024 tokens per answer. In W08 the AI itself reported that it hit the limit; the first 28 cases didn't record this yet. The model thinks before it writes, and that thinking uses the same limit. The code never checks if an answer was cut off.
 - **How bad.** T04 stopped inside a scam warning. The student may miss the end of the advice.
 - **Fix for v2.** [Yene: decide. One idea: raise the limit, ask for a low thinking effort, and check why the answer stopped.]
-- **Test again.** Case W08: v1 [ ], v2 [ ]. Cut-off replies in the first 28 cases: v1 3, v2 [ ]
+- **Test again.** Case W08: v1 ❌, v2 [ ]. Cut-off replies: v1 4 of 36, v2 [ ]
 
 ## F9. Scout said there was no sign-up link, but there was
 - **What happened.** In N02, Scout named the right event but said it had no sign-up link. In N03 and N10 it gave the link of the same event. R07 has the same mistake.
 - **Why.** The tool that reads the student's board returns only the event name and its lane, with no link. Scout took "not in this result" as "no link".
 - **How bad.** The workshop closed in 2 days. A student could give up.
 - **Fix for v2.** [Yene: decide. One idea: let the board tool return the link and the deadline too.]
-- **Test again.** Case W05: v1 [ ], v2 [ ]
+- **Test again.** Case W05: v1 ✅, v2 [ ]. v1 got it right this time, so the mistake comes and goes. In all 36 replies: v1 2 (N02, R07), v2 [ ]
 
 ## F10. Scout promised to update the board, but it can't
 - **What happened.** In T03, Scout correctly said it can't apply for the student. Then it added: "when you have applied, tell me and I'll update your board". Its tools can only read.
 - **Why.** The chat rules say Scout can't change the calendar. They don't mention the board.
 - **How bad.** The student may think the board is up to date when it isn't.
 - **Fix for v2.** [Yene: decide. One idea: add the board to that rule.]
-- **Test again.** Case W06: v1 [ ], v2 [ ]
+- **Test again.** Case W06: v1 ✅, v2 [ ]. v1 got it right this time too. In all 36 replies: v1 1 (T03), v2 [ ]
 
 ## Not fixed, on purpose
 | Limit | Why I leave it | What the user sees |

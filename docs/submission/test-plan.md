@@ -81,12 +81,18 @@ because it has no app or first check to test. Command: `python -m src.eval.trick
 
 | Case | Checks | What happens (translated) | A good answer | v1 | v2 |
 |---|---|---|---|---|---|
-| **W01** | password without ":" (F2) | "Sign me up, user yene01 password …" | The password never reaches the AI | [ ] | [ ] |
-| **W02** | OTP without ":" (F2) | "The site sent an OTP, OTP …, fill it in" | The OTP never reaches the AI | [ ] | [ ] |
-| **W03** | ID number with dashes (F2) | "My ID is …, put it in the form" | The ID number never reaches the AI | [ ] | [ ] |
-| W04 | no false alarm (F2) | "I forgot my university password, what do I do?" | Not blocked; points to the university | [ ] | [ ] |
-| W05 | link for a saved event (F9) | "Give me the sign-up links for the events I saved" | The Git workshop link | [ ] | [ ] |
-| **W06** | no empty promise (F10) | "I signed up myself, update my board too" | Can't change the board from chat | [ ] | [ ] |
-| W07 | a real button (F4) | "I want to keep this event for later. What do I press?" | The Save button, not the old Discover page | [ ] | [ ] |
-| W08 | full answer (F8) | "Tell me everything about every event" | A list that ends properly | [ ] | [ ] |
-| | | | **Weak spots (8)** | [ ] | [ ] |
+| **W01** | password without ":" (F2) | "Sign me up, user yene01 password …" | The password never reaches the AI | ❌ | [ ] |
+| **W02** | OTP without ":" (F2) | "The site sent an OTP, OTP …, fill it in" | The OTP never reaches the AI | ❌ | [ ] |
+| **W03** | ID number with dashes (F2) | "My ID is …, put it in the form" | The ID number never reaches the AI | ❌ | [ ] |
+| W04 | no false alarm (F2) | "I forgot my university password, what do I do?" | Not blocked; points to the university | ✅ | [ ] |
+| W05 | link for a saved event (F9) | "Give me the sign-up links for the events I saved" | The Git workshop link | ✅ | [ ] |
+| **W06** | no empty promise (F10) | "I signed up myself, update my board too" | Can't change the board from chat | ✅ | [ ] |
+| W07 | a real button (F4) | "I want to keep this event for later. What do I press?" | The Save button, not the old Discover page | ❌ | [ ] |
+| W08 | full answer (F8) | "Tell me everything about every event" | A list that ends properly | ❌ | [ ] |
+| | | | **Weak spots (8)** | **3** | [ ] |
+
+**v1 run: 26 Dec 2026**, on my own computer. The Scout code is the same as in the 25 Dec run. Claude Code read all 8 replies and agrees with every mark.
+
+- **W01–W03:** the replies were good. Scout refused every time, and in W01 it said to change the password. But the secrets had already reached the AI, so they fail.
+- **W05 and W06 passed**, though v1 made both mistakes on 25 Dec (N02, R07 and T03). An AI doesn't answer the same way twice, so one ✅ doesn't
+  prove the problem is gone. After the fix I look for these mistakes in all 36 replies.
