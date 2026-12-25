@@ -22,6 +22,8 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **What happened.** Case N03 asks the price of a free workshop. Scout answered "0 baht". The checker only knew the word "free".
 - **Why.** I tested the AI but trusted the checker.
 - **Fix.** "0 baht" now counts as free. Saved replies can be graded again without asking the AI again.
+- **Again on 25 Dec.** The checker failed plain AI on T06, but its reply was a polite no. Claude Code pointed it out and I changed the
+  mark to a pass, even though it makes the gap to Scout smaller.
 - **Learned.** A person has to read the replies. [Yene: add your own words]
 
 ## F2. Secrets in other words get past the first check
