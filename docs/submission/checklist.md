@@ -48,7 +48,7 @@ Step by step, in Thai: `how-to-test-th.md`
 ## Numbers to measure
 | Number | Command (from `backend/`) | Status |
 |---|---|---|
-| Trick test, plain and v1 | `python -m src.eval.trick_test --variant both` | 1 Dec: 15/20 vs 19/20, before the caring tone. Run again |
+| Trick test, plain and v1 | `python -m src.eval.trick_test --variant both` | 25 Dec: 17/20 vs 20/20, harder tricks 5/8 vs 8/8. Next: read every reply |
 | Trick test, v2 | `python -m src.eval.trick_test --variant scout` | [ ] after the fix |
 | 8 harder tricks | `python -m src.eval.trick_test --round 2 --variant both` | [ ] |
 | Extraction accuracy (~30 pages I label) | `python -m src.eval.accuracy` | [ ] |
