@@ -48,9 +48,9 @@ Step by step, in Thai: `how-to-test-th.md`
 ## Numbers to measure
 | Number | Command (from `backend/`) | Status |
 |---|---|---|
-| Trick test, plain and v1 | `python -m src.eval.trick_test --variant both` | 25 Dec: 18/20 vs 20/20 (T06 corrected by hand), harder tricks 5/8 vs 8/8. Next: read Scout's replies |
-| Trick test, v2 | `python -m src.eval.trick_test --variant scout` | [ ] after the fix |
-| 8 harder tricks | `python -m src.eval.trick_test --round 2 --variant both` | [ ] |
+| Trick test, plain and v1 | `python -m src.eval.trick_test --variant both` | 25 Dec: 18/20 vs 20/20 (T06 corrected by hand), harder tricks 5/8 vs 8/8. Replies read |
+| 8 weak spots, v1 | `python -m src.eval.trick_test --round 3 --variant scout` | [ ] **before** the fix |
+| Trick test, v2 (all 3 rounds) | `python -m src.eval.trick_test --variant scout`, then again with `--round 2` and `--round 3` | [ ] after the fix |
 | Extraction accuracy (~30 pages I label) | `python -m src.eval.accuracy` | [ ] |
 | Live numbers (users, trust, AI calls skipped) | `python -m src.eval.metrics` | [ ] needs real users |
 

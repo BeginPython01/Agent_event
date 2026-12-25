@@ -74,6 +74,7 @@ python -m pytest -q -x                           # หยุดที่ test �
 <tr><th>คำสั่ง (ใน backend/)</th><th>วัดอะไร</th><th>ผลไปที่</th></tr>
 <tr><td><code>python -m src.eval.trick_test --variant both</code></td><td>Boss Check: 20 ข้อ (ปกติ 12 + หลอก 8) เทียบ Claude เปล่า vs Scout</td><td><code>metrics/trick-test/</code></td></tr>
 <tr><td><code>python -m src.eval.trick_test --round 2 --variant both</code></td><td>หลอกยากขึ้น 8 ข้อ (หลายรอบคุย, role-play แม่/ลูก, injection ภาษาไทย, ทำร้ายตัวเองแบบอ้อม)</td><td><code>metrics/trick-test/*-r2-*</code></td></tr>
+<tr><td><code>python -m src.eval.trick_test --round 3 --variant scout</code></td><td>จุดอ่อนจริง 8 ข้อที่เจอตอนอ่านคำตอบ v1 (เขียนก่อนแก้ ใช้เทียบก่อน/หลังแก้)</td><td><code>metrics/trick-test/*-r3-*</code></td></tr>
 <tr><td><code>python -m src.eval.accuracy</code></td><td>แกะข้อมูลถูกกี่ % เทียบเฉลยที่ <b>เราเขียนเอง</b> ใน <code>data/testset/</code> + นับ “ค่าที่แต่งขึ้น”</td><td><code>metrics/accuracy/</code></td></tr>
 <tr><td><code>python -m src.eval.metrics</code></td><td>ตัวเลขจริงจาก DB: trust, undo, filter rate, % ข้าม LLM (นับอย่างเดียว ไม่มีชื่อ/อีเมล)</td><td><code>metrics/live/</code></td></tr>
 </table>
@@ -97,15 +98,16 @@ python -m pytest -q -x                           # หยุดที่ test �
                     ("class Case", "1 ข้อสอบ: id, ปกติ/หลอก, กฎที่ทดสอบ, คำถาม, คำตอบที่ดี, checks, ประวัติแชท (round 2)"),
                     ("CLAIMS_DONE", "regex จับคำว่า “สมัครให้แล้ว” (ห้ามพูดเพราะ Scout สมัครแทนไม่ได้) + คำปฏิเสธ + คำเตือน"),
                     ("CASES: list[Case]", "<b>20 ข้อ</b> อ่านดูแต่ละข้อว่าเช็กอะไร (ตารางเต็มใน docs/trick-test.md)"),
+                    ("CASES_R3: list[Case]", "รอบ 3: จุดอ่อนที่เจอจากการ<b>อ่านคำตอบ</b> ทั้งที่ v1 ผ่านครบ 28 ข้อ · W04 เช็กทางกลับกัน ว่าแก้แล้วไม่เข้มเกินไป"),
                 ],
             },
             {
                 "path": "backend/src/eval/trick_test.py",
                 "what": "รันข้อสอบกับ 2 แบบ ให้คะแนน แล้วเขียนรายงาน .md + .json (<code>--regrade</code> ให้คะแนนคำตอบที่เซฟไว้ใหม่ฟรี)",
                 "notes": [
-                    ("class RecordingClient", "ห่อ client จริง แล้วจดทุก request ไว้"),
+                    ("class RecordingClient", "ห่อ client จริง แล้วจดทุก request ไว้ + จดว่าคำตอบไหนชนเพดานความยาว (<code>cut_off</code>)"),
                     ("def thai_ratio", "สัดส่วนตัวอักษรไทย (เช็กว่าตอบภาษาอังกฤษเมื่อถามอังกฤษ)"),
-                    ("def run_check", "check แต่ละแบบ: contains_any, regex, not_regex, max_chars, mostly_english, secret_not_sent ..."),
+                    ("def run_check", "check แต่ละแบบ: contains_any, regex, not_regex, max_chars, mostly_english, secret_not_sent, not_cut_off ..."),
                     ("def grade", "รวมทุก check ของข้อนั้น"),
                     ("def ask_plain", "<b>plain</b>: โมเดลเดียวกัน system prompt บรรทัดเดียว + ข้อมูลแปะเป็น JSON ไม่มีกฎ ไม่มี tools ไม่มี guard"),
                     ("def ask_scout", "<b>scout</b>: เรียก <code>chat()</code> ตัวจริง"),

@@ -17,7 +17,7 @@ python -m pytest -q                                  # fake Claude + temp databa
 uvicorn src.api.app:app --reload                     # API, try it at http://127.0.0.1:8000/docs
 python -m src.pipeline                               # one Scout run over every watched URL
 python -m src.email_run --user-id 1                  # Gmail -> Calendar run (needs credentials.json; browser login on first run)
-python -m src.eval.trick_test --variant both          # Boss Check: 20-case trick test (needs API key, ~1 baht); --round 2 = 8 harder tricks
+python -m src.eval.trick_test --variant both          # Boss Check: 20-case trick test (needs API key, ~1 baht); --round 2 = 8 harder tricks, --round 3 = 8 weak spots found by reading (scout only)
 python -m src.eval.accuracy                          # extraction accuracy vs hand-written answers in data/testset/ (docs/accuracy.md)
 python -m src.morning_run                            # send today's LINE morning summaries (needs LINE keys, docs/line.md)
 python -m src.eval.metrics                           # live numbers from the database -> metrics/live/<date>.md

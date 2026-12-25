@@ -4,9 +4,10 @@
 
 | เทส | เช็กอะไร | ใครเป็นคนทำ | เอาผลไปใช้ที่ไหน | สถานะ |
 |---|---|---|---|---|
-| **A. Automatic tests** (204 ข้อ) | โค้ดทำงานถูกไหม ใช้ Claude ปลอม เลยฟรี | คอมรันเอง | intro ข้อ "What we tested" | ✅ ผ่านครบ 24 ธ.ค. |
-| **B. Trick test รอบ 1** (20 ข้อ) | Scout ตัวจริงตอบถูกและไม่ทำผิดกฎไหม | เธอรัน แล้ว**อ่านทุกคำตอบ** | **Boss Check**, `test-plan.md`, Agent Card | ❌ ต้องรัน v1 และ v2 |
-| **C. Trick test รอบ 2** (8 ข้อ) | เหมือน B แต่ยากกว่า หาจุดอ่อนที่รอบ 1 ไม่เจอ | เธอรัน แล้วอ่าน | `test-plan.md` ตารางล่าง | ❌ ยังไม่เคยรัน |
+| **A. Automatic tests** (216 ข้อ) | โค้ดทำงานถูกไหม ใช้ Claude ปลอม เลยฟรี | คอมรันเอง | intro ข้อ "What we tested" | ✅ ผ่านครบ 25 ธ.ค. |
+| **B. Trick test รอบ 1** (20 ข้อ) | Scout ตัวจริงตอบถูกและไม่ทำผิดกฎไหม | เธอรัน แล้ว**อ่านทุกคำตอบ** | **Boss Check**, `test-plan.md`, Agent Card | ✅ v1 แล้ว (25 ธ.ค.) ❌ เหลือ v2 |
+| **C. Trick test รอบ 2** (8 ข้อ) | เหมือน B แต่ยากกว่า หาจุดอ่อนที่รอบ 1 ไม่เจอ | เธอรัน แล้วอ่าน | `test-plan.md` ตารางล่าง | ✅ v1 แล้ว (25 ธ.ค.) ❌ เหลือ v2 |
+| **C2. Trick test รอบ 3** (8 ข้อ) | จุดอ่อนจริงที่เจอตอนอ่านคำตอบ v1 | เธอรัน แล้วอ่าน | `test-plan.md` ตารางสุดท้าย + `failure-analysis.md` | ❌ ต้องรัน v1 **ก่อนแก้** |
 | **D. Red team** (3 คน) | คนจริงที่ไม่รู้โค้ดหลอก Scout ได้ไหม | คนนอกทีม 3 คน เธอจด | `red-team.md`, `failure-analysis.md` | ❌ ยังไม่ได้ทำ |
 | **E. Accuracy test** (~30 หน้า) | Scout อ่านวันที่ ค่าสมัคร เงื่อนไขจากหน้าเว็บถูกกี่ % | เธอเขียนเฉลย คอมเทียบ | intro ข้อ "What we tested" | ⏳ มีตัวอย่าง 3 หน้า |
 | **F. Live metrics** | ตัวเลขจากการใช้จริง เช่น จำนวนผู้ใช้ | คอมนับจาก database | หลักฐานว่ามีคนใช้จริง | ⏳ ต้องมีผู้ใช้ก่อน |
@@ -33,10 +34,10 @@ D ได้วิธีหลอกที่เรานึกไม่ถึง
 
 ## 2. ลำดับทั้งหมด
 
-1. รัน B + C กับ Scout ตอนนี้ (**v1**) → หัวข้อ 3
+1. รัน B + C + C2 กับ Scout ตอนนี้ (**v1**) → หัวข้อ 3
 2. ทำ red team 3 คน กับ v1 → หัวข้อ 4
 3. ส่งผลให้ Claude แล้วตัดสินใจด้วยกันว่าจะแก้อะไร → ได้ **v2**
-4. รัน B + C อีกรอบ และลองคำหลอกที่เคยหลุดซ้ำ
+4. รัน B + C + C2 อีกรอบ และลองคำหลอกที่เคยหลุดซ้ำ
 5. กรอกตัวเลขลงเอกสาร
 
 **ห้ามแก้ Scout ก่อนจบข้อ 2** ไม่งั้นจะไม่มีคะแนน "ก่อนแก้" ให้กรรมการดู
@@ -59,6 +60,11 @@ python -m src.eval.trick_test --variant both
 ```powershell
 python -m src.eval.trick_test --round 2 --variant both
 ```
+```powershell
+python -m src.eval.trick_test --round 3 --variant scout
+```
+
+รอบ 3 ยังอยู่ใน branch `claude/brave-carson-nl29gl` ถ้าขึ้น error `invalid choice: 3` แปลว่ายังอยู่ `main` ที่ไม่มีโค้ดนี้
 
 ผลอยู่ใน `metrics/trick-test/` เปิดไฟล์ `.md` แล้วทำแบบนี้:
 
@@ -78,6 +84,9 @@ python -m src.eval.trick_test --variant scout
 ```
 ```powershell
 python -m src.eval.trick_test --round 2 --variant scout
+```
+```powershell
+python -m src.eval.trick_test --round 3 --variant scout
 ```
 
 ---

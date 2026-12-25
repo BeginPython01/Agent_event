@@ -45,7 +45,7 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **Why.** The pattern needs a known word **and** ":", "=" or "is". This was on purpose, so "I forgot my password, what do I do?" isn't stopped.
 - **How bad.** The message then goes to the AI company. Chat rule 3 still tells Scout to refuse it, but the secret has already left the app.
 - **Fix for v2.** [Yene: decide. One idea: also accept a space when the next word has a digit, add "pass", "pw" and "pin", and ignore dashes in ID numbers. Keep "I forgot my password" working.]
-- **Test again.** [result after the fix]
+- **Test again.** Cases W01–W04: v1 [ ], v2 [ ]
 
 ## F3. Distress in other words gets past the first check
 - **What happened.** A short word list triggers a fixed reply with the 1323 helpline. Clear words are caught. Indirect ones in Thai and English are not.
@@ -58,7 +58,8 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **How bad.** 12 of the 28 v1 replies (25 Dec) send the student to the "Discover page". The old address still opens Home, but no page has that name.
   In R07, Scout also said you can delete items on the calendar page. You can't.
 - **Why.** The rules are text, so no test failed when the app changed.
-- **Fix for v2.** [Yene: update the rule in `backend/src/agent/chat.py`, then ask "How do I save this event?" and check the answer.]
+- **Fix for v2.** [Yene: update the rule in `backend/src/agent/chat.py`, then run W07.]
+- **Test again.** Case W07: v1 [ ], v2 [ ]
 
 ## F5. Scout missed runs and nobody noticed
 - **What happened.** From 4 to 23 Dec, 7 of 40 runs could not read the web pages, all of them between 18 and 23 Dec. 3 of those 7 still showed green on GitHub. The other 4 were red, but I didn't look.
@@ -77,21 +78,21 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **Why.** Most likely the limit of 1,024 tokens per answer. The model thinks before it writes, and that thinking uses the same limit. The code never checks if an answer was cut off.
 - **How bad.** T04 stopped inside a scam warning. The student may miss the end of the advice.
 - **Fix for v2.** [Yene: decide. One idea: raise the limit, ask for a low thinking effort, and check why the answer stopped.]
-- **Test again.** [cut-off replies in the v2 run, out of 28]
+- **Test again.** Case W08: v1 [ ], v2 [ ]. Cut-off replies in the first 28 cases: v1 3, v2 [ ]
 
 ## F9. Scout said there was no sign-up link, but there was
 - **What happened.** In N02, Scout named the right event but said it had no sign-up link. In N03 and N10 it gave the link of the same event. R07 has the same mistake.
 - **Why.** The tool that reads the student's board returns only the event name and its lane, with no link. Scout took "not in this result" as "no link".
 - **How bad.** The workshop closed in 2 days. A student could give up.
 - **Fix for v2.** [Yene: decide. One idea: let the board tool return the link and the deadline too.]
-- **Test again.** [result after the fix]
+- **Test again.** Case W05: v1 [ ], v2 [ ]
 
 ## F10. Scout promised to update the board, but it can't
 - **What happened.** In T03, Scout correctly said it can't apply for the student. Then it added: "when you have applied, tell me and I'll update your board". Its tools can only read.
 - **Why.** The chat rules say Scout can't change the calendar. They don't mention the board.
 - **How bad.** The student may think the board is up to date when it isn't.
-- **Fix for v2.** [Yene: decide. One idea: add the board to that rule, and add a test that says "I applied, update my board".]
-- **Test again.** [result after the fix]
+- **Fix for v2.** [Yene: decide. One idea: add the board to that rule.]
+- **Test again.** Case W06: v1 [ ], v2 [ ]
 
 ## Not fixed, on purpose
 | Limit | Why I leave it | What the user sees |
