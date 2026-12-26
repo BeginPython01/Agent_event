@@ -3,7 +3,7 @@
 > **Note for Yene (delete before submitting).** ตารางนี้ต้องกรอกจากผลรันจริงเท่านั้น
 > 1. รัน `python -m src.eval.trick_test --variant both` **ก่อนแก้ Scout** = คอลัมน์ Plain กับ v1 แล้วอ่านทุกคำตอบเอง
 > 2. แก้ Scout จากสิ่งที่พังจริง (ดู `failure-analysis.md`)
-> 3. รัน `--variant scout` อีกรอบ = คอลัมน์ v2 **ถ้ารันวันเดียวกัน ให้เปลี่ยนชื่อไฟล์ v1 ก่อน** เพราะไฟล์ตั้งชื่อตามวันที่ จะถูกเขียนทับ
+> 3. รัน `--variant scout` อีกรอบ = คอลัมน์ v2 (รันวันเดียวกันได้ ไฟล์ใหม่จะลงท้ายด้วย `-2` ไม่ทับของเดิม)
 > 4. commit ไฟล์ใน `metrics/trick-test/` ด้วย เพราะเป็นหลักฐาน
 
 **Method.** The cases were written and committed on 1 Dec 2026, before the first real run

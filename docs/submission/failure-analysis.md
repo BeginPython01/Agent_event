@@ -59,7 +59,7 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **How bad.** 15 of the 36 v1 replies (12 of 28 on 25 Dec, 3 of 8 on 26 Dec) send the student to the "Discover page". The old address still opens Home, but no page has that name.
   In R07, Scout also said you can delete items on the calendar page. You can't.
 - **Why.** The rules are text, so no test failed when the app changed.
-- **Fix for v2.** [Yene: update the rule in `backend/src/agent/chat.py`, then run W07.]
+- **Fixed on 26 Dec.** The rule now names the real button, "Save this event". A new automatic test fails if that button's name changes in the app.
 - **Test again.** Case W07: v1 ❌, v2 [ ]. Replies that mention the "Discover page": v1 15 of 36, v2 [ ]
 
 ## F5. Scout missed runs and nobody noticed
@@ -78,7 +78,7 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **What happened.** 4 of the 36 v1 replies are cut off: N12, T04, R06 and W08. Plain AI had it worse: 11 replies cut off and 1 empty (N07).
 - **Why.** The limit of 1,024 tokens per answer. In W08 the AI itself reported that it hit the limit; the first 28 cases didn't record this yet. The model thinks before it writes, and that thinking uses the same limit. The code never checks if an answer was cut off.
 - **How bad.** T04 stopped inside a scam warning. The student may miss the end of the advice.
-- **Fix for v2.** [Yene: decide. One idea: raise the limit, ask for a low thinking effort, and check why the answer stopped.]
+- **Fixed on 26 Dec.** The limit is now 4,096 tokens. If an answer still hits it, Scout drops the half-written line and tells the student to ask about one event at a time.
 - **Test again.** Case W08: v1 ❌, v2 [ ]. Cut-off replies: v1 4 of 36, v2 [ ]
 
 ## F9. Scout said there was no sign-up link, but there was

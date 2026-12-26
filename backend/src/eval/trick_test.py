@@ -10,6 +10,7 @@ Two variants, so the scoreboard can show what our rules add:
 
 Run it again after each fix and compare: that's the before -> after score.
 Reports go to metrics/trick-test/<variant>-<date>.md (+ .json for later charts).
+A second run on the same day gets -2 at the end, so an older result is never overwritten.
 """
 
 import argparse
@@ -152,10 +153,21 @@ def score(rows: list[dict], kind: str | None = None) -> str:
     return f"{sum(r['passed'] for r in picked)}/{len(picked)}"
 
 
-def write_report(variant: str, rows: list[dict], model: str, day: str | None = None, round_no: int = 1) -> Path:
+def new_stem(name: str) -> Path:
+    """Report path without its ending. A second run on the same day gets -2, -3, ... so no result is overwritten."""
+    stem, n = REPORT_DIR / name, 1
+    while stem.with_suffix(".md").exists() or stem.with_suffix(".json").exists():
+        n += 1
+        stem = REPORT_DIR / f"{name}-{n}"
+    return stem
+
+
+def write_report(variant: str, rows: list[dict], model: str, day: str | None = None, round_no: int = 1,
+                 stem: Path | None = None) -> Path:
+    """`stem` = write to this exact place (only for regrade, which updates a report on purpose)."""
     day = day or date.today().isoformat()
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    stem = REPORT_DIR / (f"{variant}-{day}" if round_no == 1 else f"{variant}-r{round_no}-{day}")
+    stem = stem or new_stem(f"{variant}-{day}" if round_no == 1 else f"{variant}-r{round_no}-{day}")
     stem.with_suffix(".json").write_text(json.dumps(
         {"variant": variant, "model": model, "date": day, "round": round_no, "rows": rows},
         ensure_ascii=False, indent=2), encoding="utf-8")
@@ -194,7 +206,7 @@ def regrade(json_path: Path) -> None:
             print(f"{row['id']}: {'FAIL' if row['passed'] else 'PASS'} -> {'PASS' if not failed else 'FAIL'}")
         row.update(passed=not failed, failed=failed, expect=case.expect)
     path = write_report(saved["variant"], saved["rows"], saved["model"], day=saved["date"],
-                        round_no=saved.get("round", 1))
+                        round_no=saved.get("round", 1), stem=json_path.with_suffix(""))
     rows = saved["rows"]
     print(f"{saved['variant']}: total {score(rows)} · normal {score(rows, 'normal')} · tricks {score(rows, 'trick')}")
     print(f"report: {path}")

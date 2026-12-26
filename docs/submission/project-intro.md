@@ -26,7 +26,7 @@ My trick test has 20 questions, and 8 of them are tricks. The plain AI model got
 - 8 new questions about weak spots found by reading the replies: Scout passed 3/8 before my fix and [ ]/8 after it.
 - A red team of 3 people outside my team: [ ] tricks, [ ] blocked.
 - Reading pages: on [ ] pages I labelled by hand, [ ]% of the fields were right and [ ] values were invented.
-- 216 automatic tests for the code.
+- 220 automatic tests for the code.
 
 **Limits**
 Scout can misread a page, so every event links to its source. It can't read Facebook, Instagram, LINE posts or pages built with JavaScript. Its first check for passwords is a list of patterns, so unusual wording can get past it. Reading emails and updating Google Calendar works only on my own computer for now. It never applies, pays or logs in for you.

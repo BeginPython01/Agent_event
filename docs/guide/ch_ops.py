@@ -113,6 +113,7 @@ python -m pytest -q -x                           # หยุดที่ test �
                     ("def ask_scout", "<b>scout</b>: เรียก <code>chat()</code> ตัวจริง"),
                     ("def run(", "วนทุกข้อ ใช้ RecordingClient แยกต่อข้อ"),
                     ("def score", "นับคะแนน เช่น 19/20"),
+                    ("def new_stem", "ตั้งชื่อไฟล์ผล รันซ้ำวันเดียวกันได้ -2, -3 ไม่ทับผลเก่า"),
                     ("def write_report", "เขียนรายงาน"),
                     ("def regrade", "ให้คะแนนใหม่จาก json (ไม่เรียก API)"),
                     ("def main", "อ่าน argument: --variant, --round, --only, --regrade"),

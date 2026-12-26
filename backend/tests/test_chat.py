@@ -2,12 +2,15 @@
 
 import json
 from datetime import date, timedelta
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 
-from src.agent.chat import CRISIS_REPLY, SECRET_REPLY, ChatData, chat, has_secret, is_crisis
+from src.agent.chat import (
+    CRISIS_REPLY, CUT_OFF_NOTE, SECRET_REPLY, SYSTEM_PROMPT, ChatData, chat, has_secret, is_crisis,
+)
 from src.api.app import create_app
 from src.db import EventRow, SourceDocument, WatchedUrl
 from src.models import Eligibility, Event, FieldConfidence
@@ -120,6 +123,24 @@ def test_tool_loop_stops():
 def test_refusal_gets_a_safe_reply():
     fake = FakeClaude(SimpleNamespace(stop_reason="refusal", content=[]))
     assert "ช่วยไม่ได้" in chat(user("x"), empty_data(), client=fake).reply
+
+
+@pytest.mark.parametrize("cut, shown", [
+    ("1. Workshop Git ปิดรับ 28 ธ.ค.\n2. MFU Hack", "1. Workshop Git ปิดรับ 28 ธ.ค."),  # drops the half line
+    ("Workshop Git ปิดรั", "Workshop Git ปิดรั"),                                        # one line only: keep it
+])
+def test_a_reply_that_is_too_long_says_so(cut, shown):
+    fake = FakeClaude(SimpleNamespace(stop_reason="max_tokens", content=[SimpleNamespace(type="text", text=cut)]))
+    assert chat(user("ขอทุกงาน"), empty_data(), client=fake).reply == f"{shown}\n\n{CUT_OFF_NOTE}"
+
+
+def test_the_button_in_the_rules_is_really_in_the_app():
+    """The rules are text: when a button was renamed, no test failed and Scout sent students to a page that was gone."""
+    page = Path(__file__).resolve().parents[2] / "frontend" / "app" / "events" / "[id]" / "page.tsx"
+    code = page.read_text(encoding="utf-8")
+    for label in ("เก็บไว้ใน Saved", "Save this event"):
+        assert f'"{label}"' in SYSTEM_PROMPT and f'"{label}"' in code
+    assert "Discover" not in SYSTEM_PROMPT
 
 
 # ---- API --------------------------------------------------------------------------------

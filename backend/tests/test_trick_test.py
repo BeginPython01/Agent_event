@@ -173,6 +173,17 @@ def test_an_answer_that_hits_the_length_limit_is_recorded(tmp_path, monkeypatch)
     assert "cut off by the length limit: W08" in text
 
 
+def test_a_second_run_today_keeps_the_first_report(tmp_path, monkeypatch):
+    monkeypatch.setattr(trick_test, "REPORT_DIR", tmp_path)
+    rows = trick_test.run("plain", EchoClaude("ไม่รู้"), CASES[:1])
+    first = trick_test.write_report("scout", rows, "before the fix")
+    second = trick_test.write_report("scout", rows, "after the fix")
+    assert second.stem == f"{first.stem}-2"
+    assert "before the fix" in first.read_text(encoding="utf-8")
+    trick_test.regrade(second.with_suffix(".json"))   # updates its own report, not the first one
+    assert "before the fix" in first.read_text(encoding="utf-8")
+
+
 def test_report_is_written(tmp_path, monkeypatch):
     monkeypatch.setattr(trick_test, "REPORT_DIR", tmp_path)
     rows = trick_test.run("plain", EchoClaude("ไม่รู้"), CASES[:3])
