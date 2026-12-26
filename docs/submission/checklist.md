@@ -41,7 +41,7 @@ Step by step, in Thai: `how-to-test-th.md`
 
 1. Run the trick test on today's Scout (**v1**) and read every reply. Do this before changing Scout, or there is no "before" to compare.
 2. Red team with 3 people, still on v1 (the code in `main`).
-3. Decide the fixes in `failure-analysis.md`, change Scout → **v2**. F4 and F8 are fixed on the branch, and W07 and W08 pass (27 Dec).
+3. Decide the fixes in `failure-analysis.md`, change Scout → **v2**. F2, F4, F8, F9 and F10 are fixed on the branch (27 Dec).
 4. Run the trick test again, plus the tricks that got through.
 5. Copy the numbers into `test-plan.md`, `agent-card.html` and `project-intro.md`.
 

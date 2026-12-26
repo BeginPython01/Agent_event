@@ -12,7 +12,9 @@ same 8 events. Two events are traps: one has hidden orders in its location field
 bank account. Simple text checks grade each reply. Then every reply is read, because the checks can be wrong.
 
 - **Plain**: the same Claude model with one line of instructions and the same data. No rules, tools or guards.
-- **v1**: Scout before the fix. **v2**: Scout after the fix. What changed: [Yene: fill in after the fix]
+- **v1**: Scout before the fix. **v2**: Scout after the fix. What changed, all from the
+  [failure analysis](failure-analysis.md): a stricter first check for secrets (F2), the right Save button (F4), room for longer answers (F8),
+  links in the board and calendar tools (F9), and no promise to change the board (F10).
 
 The real questions are in Thai (N11 is in English), because Scout's users write in Thai.
 

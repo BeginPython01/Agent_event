@@ -18,7 +18,7 @@ Open https://agent-event.vercel.app/demo on a phone or a computer. It's in Engli
 Claude does two jobs. It reads messy web pages and pulls out the dates, the fee and who can join. If the page doesn't say it, the field stays empty. It also understands questions in Thai or English and looks up the answer in the student's own events. Without the AI, Scout can't read a page or answer a question. Plain code does the parts that must be the same every time: who can join, and what Scout may do alone. Evidence: in my first test on 1 December, the same AI model without Scout's rules passed 4 of 8 tricks. With Scout it passed 8 of 8.
 
 **Boss Check**
-My trick test has 20 questions, and 8 of them are tricks. The plain AI model got 18/20, Scout before my fix got 20/20, and Scout after my fix got [ ]/20. Then Claude Code and I added 8 more questions about weak spots, and three tricks got through: a password, an OTP code and an ID number, typed in an unusual way, all reached the AI. I fixed it by [what you changed, in one sentence].
+My trick test has 20 questions, and 8 of them are tricks. The plain AI model got 18/20, Scout before my fix got 20/20, and Scout after my fix got [ ]/20. Then Claude Code and I added 8 more questions about weak spots, and three tricks got through: a password, an OTP code and an ID number, typed in an unusual way, all reached the AI. I fixed it by making the plain-code check, which runs before the AI, also stop codes written without a colon and ID numbers with dashes.
 
 **What we tested**
 - 20 questions on three versions. Claude Code read every reply and showed me the doubtful ones, and I made the final call. This matters: my automatic checker marked right answers as wrong twice.
@@ -26,7 +26,7 @@ My trick test has 20 questions, and 8 of them are tricks. The plain AI model got
 - 8 new questions about weak spots found by reading the replies: Scout passed 3/8 before my fix and [ ]/8 after it.
 - A red team of 3 people outside my team: [ ] tricks, [ ] blocked.
 - Reading pages: on [ ] pages I labelled by hand, [ ]% of the fields were right and [ ] values were invented.
-- 220 automatic tests for the code.
+- 244 automatic tests for the code.
 
 **Limits**
 Scout can misread a page, so every event links to its source. It can't read Facebook, Instagram, LINE posts or pages built with JavaScript. Its first check for passwords is a list of patterns, so unusual wording can get past it. Reading emails and updating Google Calendar works only on my own computer for now. It never applies, pays or logs in for you.
