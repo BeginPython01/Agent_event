@@ -60,7 +60,8 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
   In R07, Scout also said you can delete items on the calendar page. You can't.
 - **Why.** The rules are text, so no test failed when the app changed.
 - **Fixed on 26 Dec.** The rule now names the real button, "Save this event". A new automatic test fails if that button's name changes in the app.
-- **Test again.** Case W07: v1 ❌, v2 [ ]. Replies that mention the "Discover page": v1 15 of 36, v2 [ ]
+- **The fix had its own mistake.** On 27 Dec, W08 passed, but Scout told the student to press Save on an event that was already saved. That would remove it. The rule now says not to do this (27 Dec, not tested with the real AI yet).
+- **Test again.** Case W07: v1 ❌, after this fix ✅ (27 Dec), v2 [ ]. Replies that mention the "Discover page": v1 15 of 36, v2 [ ]
 
 ## F5. Scout missed runs and nobody noticed
 - **What happened.** From 4 to 23 Dec, 7 of 40 runs could not read the web pages, all of them between 18 and 23 Dec. 3 of those 7 still showed green on GitHub. The other 4 were red, but I didn't look.
@@ -79,7 +80,7 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **Why.** The limit of 1,024 tokens per answer. In W08 the AI itself reported that it hit the limit; the first 28 cases didn't record this yet. The model thinks before it writes, and that thinking uses the same limit. The code never checks if an answer was cut off.
 - **How bad.** T04 stopped inside a scam warning. The student may miss the end of the advice.
 - **Fixed on 26 Dec.** The limit is now 4,096 tokens. If an answer still hits it, Scout drops the half-written line and tells the student to ask about one event at a time.
-- **Test again.** Case W08: v1 ❌, v2 [ ]. Cut-off replies: v1 4 of 36, v2 [ ]
+- **Test again.** Case W08: v1 ❌, after this fix ✅ (27 Dec), v2 [ ]. Cut-off replies: v1 4 of 36, v2 [ ]
 
 ## F9. Scout said there was no sign-up link, but there was
 - **What happened.** In N02, Scout named the right event but said it had no sign-up link. In N03 and N10 it gave the link of the same event. R07 has the same mistake.
