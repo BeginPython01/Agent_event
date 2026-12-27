@@ -200,6 +200,8 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 *27 Dec 2026: Claude compared my documents with the official rules. One rule says a real step waits for a person to approve it, so Scout now asks before it moves a calendar event I already confirmed.*
 
+*27 Dec 2026: I decided the order of the reminders: urgent things and events I saved come first, then other events that close soon. Before this, a new event could come before one I had saved.*
+
 ---
 
 ## Template for a new entry
