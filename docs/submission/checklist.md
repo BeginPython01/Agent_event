@@ -18,7 +18,7 @@ there, or in the challenge pack. Ask support@ycess.com. If they send a list that
 ## Required (one form, everything in English)
 - [ ] Form fields: team code, division, quest, email, tick box
 - [ ] A link judges can open **without signing in** → https://agent-event.vercel.app/demo, or an unlisted video
-- [ ] Project intro → `project-intro.md` (the 9 official parts; fill in the `[ ]`)
+- [ ] Project intro → `project-intro.md` (the 9 official parts, cut to under 400 words on 27 Dec; 3 `[ ]` left)
 - [ ] Process log: Part A, at least 5 dated entries, C1, Part D → `../process-log.md`
 - [ ] Proof of student status: cover the ID number, add one English line (what it is, the institution, the year). Upload it only in the form, never to this repo
 
