@@ -272,7 +272,10 @@ and practise it, and that took quite a long time.
 
 **1. A choice you helped make.** What did you want? What other ideas did you consider, including ideas from AI or other people? What was decided in the end, and why?
 
-[Yene: a few sentences. You could pick one from section 10 of `PROJECT_BRIEF.md`]
+Scout is for school and university students in Thailand who feel they are forgetful and often miss events. They want an app that reminds them and
+finds events at the same time. So I wanted Scout to send a summary in the morning. The first plan was Telegram, because it is free with no limit, and
+LINE only if there was time. In the end I chose LINE, because most Thai people already use it and I didn't want anyone to install another app. I also
+wanted to try building with LINE.
 
 **2. A change in what you wanted.** Did working with AI change what you wanted to make, or how? Describe one example. How did you feel about it, and what did you decide to do?
 
