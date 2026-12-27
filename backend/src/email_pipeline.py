@@ -104,7 +104,7 @@ def process_emails(session: Session, user_id: int, gmail: GmailClient,
 
         application_id = match_application(insight, applications)
         link = _calendar_link(session, user_id, application_id)
-        existing = ExistingCalendarEvent(link.calendar_event_id, link.created_by_scout) if link else None
+        existing = ExistingCalendarEvent(link.calendar_event_id, link.created_by_scout, link.is_draft) if link else None
         decision = decide(insight, application_id, existing)
 
         # Remember we read it (only the insight, never the email text).
@@ -133,7 +133,7 @@ def process_emails(session: Session, user_id: int, gmail: GmailClient,
                        reason=decision.reason, source_ref=doc.source_ref, autonomy="auto", undo_payload=payload)
         else:
             summary.asked += 1
-            log_action(session, [user_id], "ask_user", insight.summary_th or decision.reason,
+            log_action(session, [user_id], decision.action, insight.summary_th or decision.reason,
                        reason=decision.reason, source_ref=doc.source_ref, autonomy="asked")
 
     return summary

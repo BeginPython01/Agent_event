@@ -30,7 +30,7 @@ from src import calendar
 from src.auth import InvalidToken, dev_login_from_env, verifier_from_env
 from src.agent.briefing import Briefing, briefing_text, build_briefing
 from src.agent.chat import ChatData, chat
-from src.agent.actions import UndoError, log_action, undo_action
+from src.agent.actions import UndoError, log_action, move_after_yes, undo_action
 from src.api.schemas import (
     AgentActionOut, ApplicationIn, ApplicationOut, BriefingItemOut, BriefingOut, CalendarItemOut, ChatIn, ChatOut, ConsentIn, ConsentOut, CreatedUser, DecisionIn, EventOut, LineCodeOut, LineStatusOut, MorningRunOut,
     ReportOut, RunSummaryOut, WatchedUrlIn, WatchedUrlOut,
@@ -358,6 +358,13 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
         action = db.get(AgentAction, action_id)
         if action is None or action.user_id != user.id or action.autonomy != "asked":
             raise HTTPException(status.HTTP_404_NOT_FOUND, "ไม่พบเรื่องที่รอตัดสินใจนี้")
+        if action.kind == "ask_move" and body.choice == "approve":
+            # Move first, mark "approved" after: if the calendar fails, the card stays open.
+            # get_calendar() is called only here, so other cards still work without Google Calendar.
+            try:
+                move_after_yes(db, action, get_calendar())
+            except LookupError as e:
+                raise HTTPException(status.HTTP_404_NOT_FOUND, f"หานัดในปฏิทินไม่เจอ: {e}")
         action.autonomy = "approved" if body.choice == "approve" else "rejected"
         word = "อนุมัติ" if body.choice == "approve" else "ปฏิเสธ"
         log_action(db, [user.id], "decision", f"คุณ{word}: {action.summary}", source_ref=action.source_ref,

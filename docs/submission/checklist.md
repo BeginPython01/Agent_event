@@ -36,8 +36,8 @@ Sources: yai.sg/judging, yai.sg/rules, yai.sg/university/ai-agents. In order of 
 
 - [ ] **Red team of 3 people.** The quest asks for it. Not done yet
 - [ ] **"Minimum to qualify" list.** If one item is missing, Completeness (20%) can't go above 2. Ask support@ycess.com where the list is
-- [ ] **"Any real-world step waits for a person to approve it"** (AI Agents, University). Scout adds a calendar draft by itself, which is fine to explain: it is marked as a draft until the student confirms. But `decide.py` also moves a **confirmed** event without asking
-- [ ] **"Don't use logos, brands, music or art that belong to someone else"** (rule 8). `/demo` shows other organisers' posters
+- [x] **"Any real-world step waits for a person to approve it"** (AI Agents, University). Scout adds a calendar draft by itself, which is fine to explain: it is marked as a draft until the student confirms. Moving a **confirmed** event now waits for a yes (27 Dec)
+- [ ] **"Don't use logos, brands, music or art that belong to someone else"** (rule 8). `/demo` shows other organisers' posters, only to show which event a card is, with a link to its page. Yene asks support@ycess.com if that's allowed. If the answer is no, use our own drawings
 - [ ] **"Twice a day"** in the spec and the Agent Card isn't true while the server often doesn't wake up (`failure-analysis.md` F5)
 - [ ] **"People beyond your circle rely on it, results in numbers."** No numbers from real users yet
 

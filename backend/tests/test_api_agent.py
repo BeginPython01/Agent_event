@@ -8,8 +8,8 @@ from fastapi.testclient import TestClient
 from src import calendar
 from src.agent.actions import log_action
 from src.api.app import create_app
-from src.db import Application, CalendarLink, EventRow, SourceDocument, WatchedUrl
-from src.models import Eligibility, Event, FieldConfidence, RawDocument
+from src.db import Application, CalendarLink, EventRow, ProcessedEmail, SourceDocument, WatchedUrl
+from src.models import Eligibility, EmailInsight, Event, FieldConfidence, RawDocument
 from src.extract import ExtractOutput
 from src.pipeline import save_email_events
 from tests.fakes import FakeCalendarClient
@@ -44,6 +44,61 @@ def test_decision_card_approve_moves_it_off_the_list(api):
     assert r.status_code == 200 and r.json()["autonomy"] == "approved"
     assert client.get("/me/decisions", headers=me).json() == []
     assert client.post(f"/me/decisions/{cards[0]['id']}", json={"choice": "reject"}, headers=me).status_code == 404
+
+
+LATER = SOON + timedelta(days=3)
+
+
+def add_move_card(api) -> str:
+    """A confirmed calendar event on SOON, plus Scout's card asking to move it to LATER. Returns the event id."""
+    _, Session, cal, _, uid = api
+    event_id = cal.create_event("AI Workshop", SOON, SOON, "")
+    insight = EmailInsight(category="schedule_changed", event_name="AI Workshop", event_start=LATER, confidence=0.9)
+    with Session() as db:
+        # Parents first, so the foreign keys are satisfied.
+        for row in [SourceDocument(id=1, source_ref="https://x", found_via="https://x", content_hash="h"),
+                    EventRow(id=1, document_id=1, name="AI Workshop", category="workshop", data={}),
+                    Application(id=1, user_id=uid, event_id=1, lane="applied"),
+                    CalendarLink(user_id=uid, application_id=1, calendar_event_id=event_id, is_draft=False),
+                    ProcessedEmail(user_id=uid, message_id="mail-1", category="schedule_changed",
+                                   insight=insight.model_dump(mode="json"), application_id=1)]:
+            db.add(row)
+            db.flush()
+        log_action(db, [uid], "ask_move", "AI Workshop เลื่อนวัน", source_ref="mail-1", autonomy="asked")
+        db.commit()
+    return event_id
+
+
+def test_yes_on_a_move_card_moves_the_event_and_can_be_undone(api):
+    client, _, cal, me, _ = api
+    event_id = add_move_card(api)
+    (card,) = client.get("/me/decisions", headers=me).json()
+
+    r = client.post(f"/me/decisions/{card['id']}", json={"choice": "approve"}, headers=me)
+    assert r.status_code == 200 and r.json()["undoable"] is True
+    assert cal.events[event_id]["start"] == LATER
+
+    client.post(f"/me/actions/{card['id']}/undo", headers=me)
+    assert cal.events[event_id]["start"] == SOON
+
+
+def test_no_on_a_move_card_leaves_the_event_alone(api):
+    client, _, cal, me, _ = api
+    event_id = add_move_card(api)
+    (card,) = client.get("/me/decisions", headers=me).json()
+
+    r = client.post(f"/me/decisions/{card['id']}", json={"choice": "reject"}, headers=me)
+    assert r.status_code == 200 and r.json()["undoable"] is False
+    assert cal.events[event_id]["start"] == SOON
+
+
+def test_move_card_stays_open_when_the_event_is_gone(api):
+    client, _, cal, me, _ = api
+    cal.delete_event(add_move_card(api))
+    (card,) = client.get("/me/decisions", headers=me).json()
+
+    assert client.post(f"/me/decisions/{card['id']}", json={"choice": "approve"}, headers=me).status_code == 404
+    assert len(client.get("/me/decisions", headers=me).json()) == 1  # not marked "approved": nothing was moved
 
 
 def test_undo_endpoint_reverses_calendar_change(api):

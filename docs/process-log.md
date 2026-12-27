@@ -198,6 +198,8 @@ One entry is one section of the project. Small steps are one-line notes between 
 **What I learned:** Even with a full score, I have to check the log of real replies first. Some marks that say "wrong" may be right, and some that say
 "right" may be wrong. Also, fixing one thing can break another, so after every fix I have to run the whole test again.
 
+*27 Dec 2026: Claude compared my documents with the official rules. One rule says a real step waits for a person to approve it, so Scout now asks before it moves a calendar event I already confirmed.*
+
 ---
 
 ## Template for a new entry

@@ -16,7 +16,7 @@ saved events. **Chat tools.** Four, all read-only: search events, saved events, 
 
 | Scout does it alone (logged, with undo) | Scout asks first | Scout never does |
 |---|---|---|
-| Add a draft to the calendar, move its own draft, set a reminder, skip pages that didn't change | Confirm a draft, save a new event, anything it isn't sure about | Apply, pay, log in, send email, change an event the student made |
+| Add a draft to the calendar, move its own draft, set a reminder, skip pages that didn't change | Confirm a draft, move an event the student confirmed, save a new event, anything it isn't sure about | Apply, pay, log in, send email, change an event the student made |
 
 ## Guardrails
 
