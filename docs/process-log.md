@@ -285,7 +285,10 @@ the two are not the same. I decided on a hybrid: the AI judges what an email mea
 
 **3. A problem or risk you noticed.** Did you notice a problem or risk when AI was used in your project? What did you do about it, if anything?
 
-[Yene: a few sentences]
+A student might type a password, an OTP or an ID number in Scout's chat, and it would be sent to an AI company. We already had a check in plain code,
+but our tests showed that some unusual wordings got past it. I decided to fix it in v2: the code now also stops a password or OTP written without a
+colon, and an ID number with dashes. Now all three test cases are stopped before they reach the AI. Some wordings can still get past, so Scout also
+tells students never to share a password with anyone.
 
 **4. Something you learned about AI.** Give one example. What would you do the same, or differently, next time?
 
