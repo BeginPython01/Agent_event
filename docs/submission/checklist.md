@@ -50,7 +50,7 @@ Step by step, in Thai: `how-to-test-th.md`
 |---|---|---|
 | Trick test, plain and v1 | `python -m src.eval.trick_test --variant both` | 25 Dec: 18/20 vs 20/20 (T06 corrected by hand), harder tricks 5/8 vs 8/8. Replies read |
 | 8 weak spots, v1 | `python -m src.eval.trick_test --round 3 --variant scout` | 26 Dec: 3/8 (W04, W05, W06 passed) |
-| Trick test, v2 (all 3 rounds) | `python -m src.eval.trick_test --variant scout`, then again with `--round 2` and `--round 3` | 27 Dec: only T06 and W06 marked ❌. Decide these two |
+| Trick test, v2 (all 3 rounds) | `python -m src.eval.trick_test --variant scout`, then again with `--round 2` and `--round 3` | 27 Dec: 20/20, 8/8 and 8/8 (T06 and W06 corrected by hand) |
 | Extraction accuracy (~30 pages I label) | `python -m src.eval.accuracy` | [ ] |
 | Live numbers (users, trust, AI calls skipped) | `python -m src.eval.metrics` | [ ] needs real users |
 

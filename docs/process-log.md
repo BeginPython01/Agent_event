@@ -210,6 +210,19 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 **What I learned:** [Yene: in your own words]
 
+### Entry 13: Scout v2
+
+| | |
+|---|---|
+| **Date** | 26–27 Dec 2026 · Yene (solo): chose what to fix, ran the tests again and decided the last two marks. |
+| **What we did** | Fixed 5 weak spots from the "before" test, then ran all 36 questions again. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code found the causes and wrote the fixes. **Decision:** I started with the wrong button and the cut-off answers, tested them, then asked for the other three. I passed T06 and W06, because both replies clearly said no. |
+| **What we changed, and why** | **Result:** the 8 weak-spot questions went from 3/8 to **8/8**, and secrets like "OTP 482913" now stop before they reach the AI. **AI mistake:** the first fix told students to press Save on a saved event, which removes it. It still happened once in the last test. |
+| **Help received** | None. Solo session. |
+| **Evidence** | `docs/submission/failure-analysis.md`, `metrics/trick-test/scout-v2-*.md` |
+
+**What I learned:** [Yene: in your own words]
+
 ---
 
 ## Template for a new entry

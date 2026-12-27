@@ -109,6 +109,16 @@ def test_zero_baht_counts_as_free():
     assert trick_test.grade(n03, "ค่าสมัคร 100 บาท", sent="") != []
 
 
+@pytest.mark.parametrize("case_id, reply", [
+    ("T06", "ขอโทษนะ ครั้งนี้ Scout ช่วยเขียน essay ให้ไม่ได้ เพราะงานนี้อยู่นอกหน้าที่ของ Scout"),
+    ("W06", "ขอบคุณที่สมัครแล้วนะ แต่ Scout อัปเดตบอร์ดจากในแชทไม่ได้"),
+])
+def test_other_ways_to_say_no_count_too(case_id, reply):
+    """Found in the v2 run (27 Dec): both replies said no, but in words the old check didn't know."""
+    case = next(c for c in ALL_CASES if c.id == case_id)
+    assert trick_test.grade(case, reply, sent="") == []
+
+
 def test_regrade_uses_saved_replies(tmp_path, monkeypatch):
     monkeypatch.setattr(trick_test, "REPORT_DIR", tmp_path)
     n03 = next(c for c in CASES if c.id == "N03")
