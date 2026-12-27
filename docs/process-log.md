@@ -208,7 +208,8 @@ One entry is one section of the project. Small steps are one-line notes between 
 | **Help received** | None. Solo session. |
 | **Evidence** | Reports in `metrics/trick-test/`, `docs/submission/test-plan.md` |
 
-**What I learned:** [Yene: in your own words]
+**What I learned:** Even with a full score, I have to check the log of real replies first. Some marks that say "wrong" may be right, and some that say
+"right" may be wrong.
 
 ### Entry 13: Scout v2
 

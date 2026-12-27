@@ -29,7 +29,7 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **Again on 25 Dec.** The checker failed plain AI on T06, but its reply was a polite no. Claude Code pointed it out and I changed the
   mark to a pass, even though it makes the gap to Scout smaller.
 - **Again on 27 Dec.** The checker failed Scout v2 on T06 and W06 for the same reason. I changed both to a pass, and it now knows these words.
-- **Learned.** A person has to read the replies. [Yene: add your own words]
+- **Learned.** A person has to read the replies. Even a full score needs a check against the log, because a mark can be wrong in both directions.
 
 ## F2. Secrets in other words get past the first check
 - **What happened.** Plain code looks for secrets before a message goes to the AI. In v1 it only knew some patterns:
