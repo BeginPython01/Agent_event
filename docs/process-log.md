@@ -292,7 +292,9 @@ tells students never to share a password with anyone.
 
 **4. Something you learned about AI.** Give one example. What would you do the same, or differently, next time?
 
-[Yene: a few sentences]
+Planning matters a lot. When I plan in a systematic way, the AI does better than I expected. Using AI is easy, but if I only take the easy way, I get
+a lot of "AI slop". If I work like a project manager and give it a good plan, the work goes fast and needs fewer fixes. For example, in this project I
+changed the plan a lot at the start and lost time. Next time I would write the requirements and the plan first, and only then start building.
 
 ### Sections 3 and 4
 Tick boxes: "What I did on my own" and "How I used AI". Fill them in on the official template.
