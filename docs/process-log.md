@@ -222,7 +222,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 | **Help received** | None. Solo session. |
 | **Evidence** | `docs/submission/failure-analysis.md`, `metrics/trick-test/scout-v2-*.md` |
 
-**What I learned:** [Yene: in your own words]
+**What I learned:** Fixing one thing can break another. So after every fix I have to run the whole test again, not only the part I fixed.
 
 ---
 
