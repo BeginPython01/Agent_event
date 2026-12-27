@@ -265,7 +265,7 @@ and practise it, and that took quite a long time.
 | Your team code | [on your confirmation email] |
 | Your member number | 1 |
 | How old are you? | [write this only on the official template, because this repo is public] |
-| Before this hackathon, how often did you use AI tools? | [Never / A few times / About once a month / About once a week / Almost every day] |
+| Before this hackathon, how often did you use AI tools? | Almost every day |
 | Before this hackathon, had you ever made something with AI? | [Yes / No / Not sure] |
 
 ### Section 2. In your own words
