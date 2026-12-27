@@ -41,6 +41,8 @@ One entry is one section of the project. Small steps are one-line notes between 
 | 9 | 1 Dec | **Morning summary on LINE** | A caring tone, and a LINE message on urgent days |
 | 10 | 6–15 Dec | **Design** | Two redesigns, and a public demo |
 | 11 | 24 Dec | **Speed and bug fixes** | Scout walks properly, and the app is faster |
+| 12 | 25–26 Dec | **The "before" score** | Plain AI and Scout v1 on every question, and 8 new ones about weak spots |
+| 13 | 26–27 Dec | **Scout v2** | 5 weak spots fixed, and all 36 questions run again |
 
 ### Entry 1: Idea and web reader
 
