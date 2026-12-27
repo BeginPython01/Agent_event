@@ -279,7 +279,9 @@ wanted to try building with LINE.
 
 **2. A change in what you wanted.** Did working with AI change what you wanted to make, or how? Describe one example. How did you feel about it, and what did you decide to do?
 
-[Yene: a few sentences]
+At first I thought AI would make better decisions than code. While building the email part, I saw that this was wrong. I wasn't very surprised, because
+I had half expected it. AI works by guessing, and it can hallucinate easily, for example when its context is full. Code is more systematic than AI, so
+the two are not the same. I decided on a hybrid: the AI judges what an email means, and code decides what Scout may do.
 
 **3. A problem or risk you noticed.** Did you notice a problem or risk when AI was used in your project? What did you do about it, if anything?
 
