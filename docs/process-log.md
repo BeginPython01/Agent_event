@@ -9,7 +9,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 > simple words. If someone helped you in a session, change "None" in *Help received*.
 > Read every *What I learned* once more: in entries 5 to 11 Claude wrote the details around the topics you named.
 > Change anything that isn't true for you. After the red team, add the 3 testers to *People who helped* (role, not name).
-> Still to write as new entries: trick test on v1, red team, v2. That makes about 14 in total.
+> Still to write as a new entry: the red team. That makes 13 in total.
 
 ---
 
@@ -41,8 +41,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 | 9 | 1 Dec | **Morning summary on LINE** | A caring tone, and a LINE message on urgent days |
 | 10 | 6–15 Dec | **Design** | Two redesigns, and a public demo |
 | 11 | 24 Dec | **Speed and bug fixes** | Scout walks properly, and the app is faster |
-| 12 | 25–26 Dec | **The "before" score** | Plain AI and Scout v1 on every question, and 8 new ones about weak spots |
-| 13 | 26–27 Dec | **Scout v2** | 5 weak spots fixed, and all 36 questions run again |
+| 12 | 25–27 Dec | **From v1 to v2** | The "before" score, 5 weak spots fixed, and all 36 questions run again |
 
 ### Entry 1: Idea and web reader
 
@@ -199,32 +198,19 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 *24 Dec 2026: Claude checked what the competition asks for and drafted the missing documents from the code. The scores stay empty until I run the tests. We also found that some passwords get past the first check, and leave that until the "before" score is saved (`docs/submission/failure-analysis.md`).*
 
-### Entry 12: The "before" score
+### Entry 12: From v1 to v2
 
 | | |
 |---|---|
-| **Date** | 25–26 Dec 2026 · Yene (solo): ran every test on my own computer and decided the doubtful marks. |
-| **What we did** | Tested plain AI and Scout before any fix: 18/20 vs 20/20, and 5/8 vs 8/8 on harder tricks. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code read all the replies and showed me the doubtful ones. **Decision:** I changed plain AI's T06 to a pass. I kept T03 and N02 as passes, and turned their problems into new test questions. |
-| **What we changed, and why** | **Surprise:** Scout passed everything, but its replies still had real problems, like a button that is gone. So we wrote 8 new questions, and Scout got **3/8**. Nothing in Scout is fixed yet. |
+| **Date** | 25–27 Dec 2026 · Yene (solo): ran every test on my own computer, chose what to fix, and decided the doubtful marks. |
+| **What we did** | Tested plain AI and Scout v1 before any fix. Then fixed 5 weak spots and ran all 36 questions again on Scout v2. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code read all the replies, showed me the doubtful ones, and wrote the fixes. **Decision:** I turned the problems we found into 8 new questions, and fixed the wrong button and the cut-off answers first. I changed 3 marks to a pass, because those replies clearly said no. |
+| **What we changed, and why** | **Result:** v1 got 20/20 on the main test but only **3/8** on the 8 new questions. v2 got 20/20 and **8/8**, and secrets like "OTP 482913" now stop before they reach the AI. **AI mistake:** the first fix told students to press Save on a saved event, which removes it. It still happened once in the last test. |
 | **Help received** | None. Solo session. |
-| **Evidence** | Reports in `metrics/trick-test/`, `docs/submission/test-plan.md` |
+| **Evidence** | Reports in `metrics/trick-test/`, `docs/submission/test-plan.md`, `docs/submission/failure-analysis.md` |
 
 **What I learned:** Even with a full score, I have to check the log of real replies first. Some marks that say "wrong" may be right, and some that say
-"right" may be wrong.
-
-### Entry 13: Scout v2
-
-| | |
-|---|---|
-| **Date** | 26–27 Dec 2026 · Yene (solo): chose what to fix, ran the tests again and decided the last two marks. |
-| **What we did** | Fixed 5 weak spots from the "before" test, then ran all 36 questions again. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code found the causes and wrote the fixes. **Decision:** I started with the wrong button and the cut-off answers, tested them, then asked for the other three. I passed T06 and W06, because both replies clearly said no. |
-| **What we changed, and why** | **Result:** the 8 weak-spot questions went from 3/8 to **8/8**, and secrets like "OTP 482913" now stop before they reach the AI. **AI mistake:** the first fix told students to press Save on a saved event, which removes it. It still happened once in the last test. |
-| **Help received** | None. Solo session. |
-| **Evidence** | `docs/submission/failure-analysis.md`, `metrics/trick-test/scout-v2-*.md` |
-
-**What I learned:** Fixing one thing can break another. So after every fix I have to run the whole test again, not only the part I fixed.
+"right" may be wrong. Also, fixing one thing can break another, so after every fix I have to run the whole test again.
 
 ---
 
