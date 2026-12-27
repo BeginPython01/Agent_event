@@ -2,8 +2,8 @@
 
 Team Scour · Quest: AI Agents · University division · AI model: Claude (`claude-haiku-5-5`)
 
-**User and need.** A university student whose campus events are spread over many news pages and emails, and who
-often finds them after the deadline. **One job:** find events this student can join, say what closes soon, and keep
+**User and need.** A school or university student in Thailand who feels forgetful and often misses events, because the
+news is spread over many pages and emails. They want one app that finds events and reminds them. **One job:** find events this student can join, say what closes soon, and keep
 track of the ones they saved or applied to.
 
 **What the AI decides.** For each chat message: answer, look something up, ask the student, or refuse. For each web

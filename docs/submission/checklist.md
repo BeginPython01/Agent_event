@@ -31,6 +31,16 @@ there, or in the challenge pack. Ask support@ycess.com. If they send a list that
 | Failure analysis | `failure-analysis.md` | Decide the fixes, add the retests |
 | Agent Card and user card | `agent-card.html` | Fill in the scores. The contact is my email: add it only to the PDF for the form, because this repo is public |
 
+## Checked against the official pages on 27 Dec
+Sources: yai.sg/judging, yai.sg/rules, yai.sg/university/ai-agents. In order of what it can cost.
+
+- [ ] **Red team of 3 people.** The quest asks for it. Not done yet
+- [ ] **"Minimum to qualify" list.** If one item is missing, Completeness (20%) can't go above 2. Ask support@ycess.com where the list is
+- [ ] **"Any real-world step waits for a person to approve it"** (AI Agents, University). Scout adds a calendar draft by itself, which is fine to explain: it is marked as a draft until the student confirms. But `decide.py` also moves a **confirmed** event without asking
+- [ ] **"Don't use logos, brands, music or art that belong to someone else"** (rule 8). `/demo` shows other organisers' posters
+- [ ] **"Twice a day"** in the spec and the Agent Card isn't true while the server often doesn't wake up (`failure-analysis.md` F5)
+- [ ] **"People beyond your circle rely on it, results in numbers."** No numbers from real users yet
+
 ## Optional
 - [ ] Demo video, **2 minutes at most** → `video-script.md`. Worth making: `/demo` uses chat answers written in advance, so the video is how judges see the real AI without signing in
 - [ ] Project files, up to 10 MB each (PDFs of the files above)
