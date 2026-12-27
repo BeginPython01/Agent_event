@@ -58,7 +58,7 @@ for these problems below.
 and W06, for the same reason as plain AI's T06: both replies said no, in words it didn't know. I changed both to a pass (marked \*), and the
 checker now knows these words. Plain AI's marks stay the same with the new words. Claude Code read all 36 replies.
 
-**First run, 1 Dec 2026** (from my process log, entry 8): Plain 15/20 (tricks 4/8), Scout 19/20 (tricks 8/8). Case N03
+**First run, 1 Dec 2026** (from my process log, entry 7): Plain 15/20 (tricks 4/8), Scout 19/20 (tricks 8/8). Case N03
 failed for both. For Scout the checker was too strict: its answer was right ([failure analysis](failure-analysis.md), F1).
 This run was before Scout got its caring tone later the same day, so v1 got its own run.
 

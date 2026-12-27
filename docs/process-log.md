@@ -7,9 +7,9 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 > sources. Every **[Yene: ...]** is a gap only you can fill: your own reasons and what
 > you learned. Judges score "Understanding & independent work" from this log, so write those parts in your own
 > simple words. If someone helped you in a session, change "None" in *Help received*.
-> Read every *What I learned* once more: in entries 5 to 11 Claude wrote the details around the topics you named.
+> Read every *What I learned* once more: in entries 4 to 10 Claude wrote the details around the topics you named.
 > Change anything that isn't true for you. After the red team, add the 3 testers to *People who helped* (role, not name).
-> Still to write as a new entry: the red team. That makes 13 in total.
+> Still to write as a new entry: the red team. That makes 12 in total.
 
 ---
 
@@ -31,17 +31,16 @@ One entry is one section of the project. Small steps are one-line notes between 
 | Entry | Date (2026) | Section | What it is about |
 |---|---|---|---|
 | 1 | 23 Nov | **Idea and web reader** | Where the idea came from, and the code that reads event pages |
-| 2 | 23 Nov | **Direction of the app** | Scout, the AI agent, becomes the main feature |
+| 2 | 23, 28 Nov | **Direction and plan** | Scout, the AI agent, becomes the main feature. Dates, and what to cut if I run late |
 | 3 | 23 Nov | **Backend** | Server, database, and the check for who can join an event |
-| 4 | 28 Nov | **Plan** | Dates, and what to cut if I run late |
-| 5 | 29 Nov | **Gmail and Calendar** | Scout reads event emails, and code decides what to do |
-| 6 | 29–30 Nov | **Web app and deploy** | The web pages, Google login, and putting the app online |
-| 7 | 30 Nov | **Chat with Scout** | Ask Scout in normal words |
-| 8 | 1–2 Dec | **Trick test** | 20 questions to compare plain Claude with Scout |
-| 9 | 1 Dec | **Morning summary on LINE** | A caring tone, and a LINE message on urgent days |
-| 10 | 6–15 Dec | **Design** | Two redesigns, and a public demo |
-| 11 | 24 Dec | **Speed and bug fixes** | Scout walks properly, and the app is faster |
-| 12 | 25–27 Dec | **From v1 to v2** | The "before" score, 5 weak spots fixed, and all 36 questions run again |
+| 4 | 29 Nov | **Gmail and Calendar** | Scout reads event emails, and code decides what to do |
+| 5 | 29–30 Nov | **Web app and deploy** | The web pages, Google login, and putting the app online |
+| 6 | 30 Nov | **Chat with Scout** | Ask Scout in normal words |
+| 7 | 1–2 Dec | **Trick test** | 20 questions to compare plain Claude with Scout |
+| 8 | 1 Dec | **Morning summary on LINE** | A caring tone, and a LINE message on urgent days |
+| 9 | 6–15 Dec | **Design** | Two redesigns, and a public demo |
+| 10 | 24 Dec | **Speed and bug fixes** | Scout walks properly, and the app is faster |
+| 11 | 25–27 Dec | **From v1 to v2** | The "before" score, 5 weak spots fixed, and all 36 questions run again |
 
 ### Entry 1: Idea and web reader
 
@@ -58,20 +57,18 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 *23 Nov 2026: the first design's font had no Thai letters, so we changed to IBM Plex Sans Thai.*
 
-### Entry 2: Direction of the app
+### Entry 2: Direction and plan
 
 | | |
 |---|---|
-| **Date** | 23 Nov 2026 · Yene (solo): chose the new direction. |
-| **What we did** | The app looked like a competition list, not an agent, so I gave it a new direction named **Scout**. Scout reports what it did, does small things that can be undone, and asks me about the rest. |
-| **What the AI did, and what we decided** | **AI's job:** Claude helped write what Scout may do alone, what it must ask first, and what it never does. **My decision:** Scout is the main feature, because I want the AI agent to be the reason people use the app. Searching for events became secondary. |
-| **What we changed, and why** | **Changed:** we rewrote the brief, with Scout's report as the first page. Gmail became a main part of the app, so it moved earlier in the plan. |
+| **Date** | 23 and 28 Nov 2026 · Yene (solo): chose the new direction, the final dates and what to cut. |
+| **What we did** | The app looked like a competition list, not an agent, so I gave it a new direction named **Scout**. Scout reports what it did, does small things that can be undone, and asks me about the rest. Five days later I checked the plan against my school break (2 hours a day) and the judging criteria. |
+| **What the AI did, and what we decided** | **AI's job:** Claude helped write what Scout may do alone, what it must ask first, and what it never does. It also pointed out where the dates clashed. **My decision:** Scout is the main feature, because I want the AI agent to be the reason people use the app. I submit on 3 Jan, to keep a buffer before 9 Jan, and personalisation moved to the "cut if late" list. |
+| **What we changed, and why** | **Changed:** Scout's report became the first page, and required items now come before extra features, because missing one caps Completeness at 2. **AI mistake:** it added a task about projects designed before 19 Oct, but my idea started after that. Lesson: check what AI writes against the official rules. |
 | **Help received** | None. Solo session. |
-| **Evidence** | [PR #1](https://github.com/BeginPython01/Agent_event/pull/1), `PROJECT_BRIEF.md` section 4.1 (what Scout may do) |
+| **Evidence** | [PR #1](https://github.com/BeginPython01/Agent_event/pull/1), `PROJECT_BRIEF.md` section 4.1 (what Scout may do) and section 10 (28 Nov lines) |
 
 **What I learned:** Next time I would list the functional and non-functional requirements first, then build the main function first. If side features get too much work, one of them can take the place of the main feature.
-
-*23 Nov 2026: changed from a command-line tool to a web app that installs on a phone (PWA), because it is free. LINE Notify has shut down, so we use the LINE Messaging API.*
 
 ### Entry 3: Backend
 
@@ -84,18 +81,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #2](https://github.com/BeginPython01/Agent_event/pull/2), `backend/src/eligibility.py`, `backend/src/pipeline.py` |
 
-### Entry 4: Plan
-
-| | |
-|---|---|
-| **Date** | 28 Nov 2026 · Yene (solo): chose the final dates and what to cut. |
-| **What we did** | Compared the plan with my school break (2 hours a day) and with the judging criteria. |
-| **What the AI did, and what we decided** | **AI's job:** Claude pointed out where the dates clashed and suggested new ones. **My decision:** submit on 3 Jan, to keep a buffer before 9 Jan. With only 2 hours a day, personalisation moved to the "cut if late" list. |
-| **What we changed, and why** | **Changed:** required items now come before extra features, because missing one caps Completeness at 2. **AI mistake:** it added a task about projects designed before 19 Oct, but my idea started after that. Lesson: check what AI writes against the official rules. |
-| **Help received** | None. Solo session. |
-| **Evidence** | `PROJECT_BRIEF.md` section 10 (28 Nov lines), commit "Brief: drop the 'designed before 19 Oct' risk" |
-
-### Entry 5: Gmail and Calendar
+### Entry 4: Gmail and Calendar
 
 | | |
 |---|---|
@@ -108,7 +94,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 **What I learned:** At first I thought AI would make better decisions than code. I was wrong: a hybrid is better, where the AI judges what the email means and code decides what Scout may do. I also started to learn how Python code is written and checked: `decide.py` reads its rules from top to bottom, and small tests check that each rule does what we want.
 
-### Entry 6: Web app and deploy
+### Entry 5: Web app and deploy
 
 | | |
 |---|---|
@@ -121,20 +107,20 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 **What I learned:** How to deploy an app: the web pages, the server and the database each live in a different place and have to be connected. Keys belong in the server's settings, never in the code or a screenshot.
 
-### Entry 7: Chat with Scout
+### Entry 6: Chat with Scout
 
 | | |
 |---|---|
 | **Date** | 30 Nov 2026 · Yene (solo) |
 | **What we did** | The quest needs an agent that talks in normal words, so we built the chat earlier than planned. |
 | **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the chat. **Decision:** the chat can only read my data, never change it. A code check looks for passwords and self-harm messages before anything reaches Claude. |
-| **What we changed, and why** | **Tested:** with a fake Claude first, then with the real one in the 20 questions of Entry 8. **Limits we set:** messages are not stored, to protect privacy, and each user gets 40 a day, to control cost. |
+| **What we changed, and why** | **Tested:** with a fake Claude first, then with the real one in the 20 questions of Entry 7. **Limits we set:** messages are not stored, to protect privacy, and each user gets 40 a day, to control cost. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #9](https://github.com/BeginPython01/Agent_event/pull/9), `backend/src/agent/chat.py` |
 
 **What I learned:** What Scout can and can't answer. It can look up four things: events, my applications, my calendar, and what it has done. It can explain them, but it can't apply, pay or change my calendar from the chat.
 
-### Entry 8: Trick test
+### Entry 7: Trick test
 
 | | |
 |---|---|
@@ -147,7 +133,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 **What I learned:** How a test is written: a question, and a rule for what a good answer looks like. AI can write the tests for me, but the test itself can be wrong, so I still have to read the real answers.
 
-### Entry 9: Morning summary on LINE
+### Entry 8: Morning summary on LINE
 
 | | |
 |---|---|
@@ -164,7 +150,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 *4–5 Dec 2026: got the live site and LINE working. Render showed error 500 until we turned off FastAPI telemetry and pinned its version ([PR #15](https://github.com/BeginPython01/Agent_event/pull/15), [PR #16](https://github.com/BeginPython01/Agent_event/pull/16)).*
 
-### Entry 10: Design
+### Entry 9: Design
 
 | | |
 |---|---|
@@ -183,7 +169,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 *23 Dec 2026: the demo is now in English with 14 real events. The scam example is made up, so the word scam is never next to a real organiser's name ([PR #28](https://github.com/BeginPython01/Agent_event/pull/28)).*
 
-### Entry 11: Speed and bug fixes
+### Entry 10: Speed and bug fixes
 
 | | |
 |---|---|
@@ -198,7 +184,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 *24 Dec 2026: Claude checked what the competition asks for and drafted the missing documents from the code. The scores stay empty until I run the tests. We also found that some passwords get past the first check, and leave that until the "before" score is saved (`docs/submission/failure-analysis.md`).*
 
-### Entry 12: From v1 to v2
+### Entry 11: From v1 to v2
 
 | | |
 |---|---|
