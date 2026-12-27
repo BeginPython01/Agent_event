@@ -246,7 +246,12 @@ One entry is one section of the project. Small steps are one-line notes between 
 ## Part C: At the end (write before submitting on 3 Jan)
 
 **C1. What did you do, and what do you wish you had done?**
-[Yene: in your own words]
+
+**What I did:** I built Scout alone, with Claude Code writing most of the code. I chose the problem, decided what Scout may and may not do, set up the
+accounts and the live site, ran every test on my own computer, and decided what to fix for v2.
+
+**What I wish I had done:** I wish I had worked in a group, because a group can discuss ideas together. Design is also my weak point. I had to go back
+and practise it, and that took quite a long time.
 
 ## Part D: Individual reflection
 
