@@ -266,7 +266,7 @@ and practise it, and that took quite a long time.
 | Your member number | 1 |
 | How old are you? | [write this only on the official template, because this repo is public] |
 | Before this hackathon, how often did you use AI tools? | Almost every day |
-| Before this hackathon, had you ever made something with AI? | [Yes / No / Not sure] |
+| Before this hackathon, had you ever made something with AI? | Yes: a video clip and a website |
 
 ### Section 2. In your own words
 
