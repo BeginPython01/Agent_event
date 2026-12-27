@@ -25,9 +25,9 @@ there, or in the challenge pack. Ask support@ycess.com. If they send a list that
 ## Asked for by the AI Agents quest (University)
 | What | File | Still to do |
 |---|---|---|
-| One-page spec with a guardrail table | `spec.md` | Update it if v2 changes a rule |
-| 20-case test plan, 8 tricks, plain model + 2 versions in one table | `test-plan.md` | Run v1, fix, run v2, fill in the table |
-| Red team of 3 people outside the team | `red-team.md` | Find 3 people and run it |
+| One-page spec with a guardrail table | `spec.md` | Updated for v2. Check it again if the red team changes a rule |
+| 20-case test plan, 8 tricks, plain model + 2 versions in one table | `test-plan.md` | Done (27 Dec). Run it again only if Scout's chat changes |
+| Red team of 3 people outside the team | `red-team.md` | Guide and tables are ready for v2. Find 3 people and run it |
 | Failure analysis | `failure-analysis.md` | Decide the fixes, add the retests |
 | Agent Card and user card | `agent-card.html` | Fill in the scores. The contact is my email: add it only to the PDF for the form, because this repo is public |
 
@@ -49,11 +49,12 @@ Sources: yai.sg/judging, yai.sg/rules, yai.sg/university/ai-agents. In order of 
 ## The order that works
 Step by step, in Thai: `how-to-test-th.md`
 
-1. Run the trick test on today's Scout (**v1**) and read every reply. Do this before changing Scout, or there is no "before" to compare.
-2. Red team with 3 people, still on v1 (the code in `main`).
-3. Decide the fixes in `failure-analysis.md`, change Scout → **v2**. F2, F4, F8, F9 and F10 are fixed on the branch (27 Dec).
-4. Run the trick test again, plus the tricks that got through.
-5. Copy the numbers into `test-plan.md`, `agent-card.html` and `project-intro.md`.
+1. ~~Trick test on **v1**, before any fix.~~ Done 25–26 Dec.
+2. ~~Fix the weak spots → **v2**, then run all 36 questions again.~~ Done 27 Dec.
+3. Red team with 3 people, on **v2** (the branch), because v2 is what I hand in.
+4. If a trick gets through: decide the fix in `failure-analysis.md`, try the same trick again, and run all 36 questions again.
+5. Copy the red team numbers into `red-team.md`, `agent-card.html`, `project-intro.md` and the process log.
+6. Merge v2 into `main`, so the live site is the version I hand in.
 
 ## Numbers to measure
 | Number | Command (from `backend/`) | Status |
