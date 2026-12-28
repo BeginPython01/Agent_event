@@ -86,13 +86,13 @@ One entry is one section of the project. Small steps are one-line notes between 
 | | |
 |---|---|
 | **Date** | 29 Nov 2026 · Yene (solo): set up Google OAuth on my own account and tested with my Gmail. |
-| **What we did** | Connected Gmail (read-only) and Google Calendar. When an email confirms or moves an event I applied to, Scout updates the calendar, and I can undo it. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the code and tested it on a fake Gmail first. **My decision:** it also wrote `eligibility.py` and `decide.py`, because I'm not fluent in Python yet. I want to understand its code first, then rewrite it myself as a way to learn. |
-| **What we changed, and why** | **Tested:** the first run on my real Gmail crashed, because the Claude account had no credit. **Fixed:** the run now stops with a clear message, and tries the same emails again next time. |
+| **What we did** | Connected Scout to Gmail (read-only) and Google Calendar. When an email confirms or moves an event I applied to, Scout updates my calendar, and I can always undo it. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the code and tried it on a fake Gmail first. **My decision:** I also let it write the two files that hold Scout's rules, `eligibility.py` and `decide.py`, because I'm still learning Python. My plan is to understand them first, then write them again myself. |
+| **What we changed, and why** | **Tested:** the first run on my real Gmail crashed, because my Claude account had no credit. **Fixed:** Scout now stops, says why, and tries the same emails again on the next run. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #3](https://github.com/BeginPython01/Agent_event/pull/3), [PR #4](https://github.com/BeginPython01/Agent_event/pull/4), `backend/src/agent/decide.py` |
 
-**What I learned:** At first I thought AI would make better decisions than code. I was wrong: a hybrid is better, where the AI judges what the email means and code decides what Scout may do. I also started to learn how Python code is written and checked: `decide.py` reads its rules from top to bottom, and small tests check that each rule does what we want.
+**What I learned:** I used to believe that AI would make better decisions than code. This part of the project changed my mind: they are stronger together. The AI works out what an email means, and the code decides what Scout is allowed to do about it. I also started to learn how Python code is written and checked: `decide.py` goes through its rules from top to bottom, and small tests make sure each rule does its job.
 
 ### Entry 5: Web app and deploy
 
