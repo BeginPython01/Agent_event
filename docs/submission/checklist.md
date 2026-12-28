@@ -3,8 +3,8 @@
 Checked against yai.sg (rules, FAQ, submission guide, challenge pack) on 24 Dec 2026.
 **Still open:** YAI's guide says the "Minimum to qualify" list is in our full challenge, on the private team page. It isn't there, in the
 challenge pack, or on any public page (checked again on 28 Dec: judging, rules, FAQ, the hand-in guide, the AI Agents page). Closest thing:
-"What a finished project shows" on yai.sg/university/ai-agents, but YAI calls that a summary. I ask support@ycess.com if it's the full list.
-If they send a list that says something different, their list wins.
+"What a finished project shows" on yai.sg/university/ai-agents, but YAI calls that a summary. **Decided on 28 Dec:** I don't ask YAI. I use that page, the "University" part of the Judging page and
+the hand-in guide as my list, and do all of it. If YAI ever sends a list, theirs wins.
 
 ## Dates (Thai time)
 | When | What |
@@ -39,9 +39,9 @@ Form: https://tally.so/r/aO4D2W (YAI also emailed me my team's own link on 27 De
 Sources: yai.sg/judging, yai.sg/rules, yai.sg/university/ai-agents. In order of what it can cost.
 
 - [ ] **Red team of 3 people.** The quest asks for it. Not done yet
-- [ ] **"Minimum to qualify" list.** If one item is missing, Completeness (20%) can't go above 2. Ask support@ycess.com where the list is
+- [ ] **"Minimum to qualify" list.** If one item is missing, Completeness (20%) can't go above 2. We use the public pages as the list (see the top)
 - [x] **"Any real-world step waits for a person to approve it"** (AI Agents, University). Scout adds a calendar draft by itself, which is fine to explain: it is marked as a draft until the student confirms. Moving a **confirmed** event now waits for a yes (27 Dec)
-- [ ] **"Don't use logos, brands, music or art that belong to someone else"** (rule 8). `/demo` shows other organisers' posters, only to show which event a card is, with a link to its page. The question to support@ycess.com is in the same email. If the answer is no, use our own drawings
+- [ ] **"Don't use logos, brands, music or art that belong to someone else"** (rule 8). `/demo` shows other organisers' posters, only to show which event a card is, with a link to its page. The question to support@ycess.com is drafted (28 Dec), I still have to send it. If the answer is no, use our own drawings
 - [ ] **"Twice a day"** in the spec and the Agent Card. The server often didn't wake up and GitHub started late (`failure-analysis.md` F5). cron-job.org starts the runs since 28 Dec. Check its history on 31 Dec: if runs still fail, change the words
 - [ ] **"People beyond your circle rely on it, results in numbers."** No numbers from real users yet
 
