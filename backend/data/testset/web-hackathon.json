@@ -1,0 +1,15 @@
+{
+  "title": "MFU Hackathon 2027",
+  "source_ref": "https://example.org/hackathon",
+  "today": "2026-12-01",
+  "events": [
+    {
+      "name_contains": "Hackathon",
+      "registration_deadline": "2027-01-31",
+      "event_start": "2027-02-20",
+      "event_end": "2027-02-21",
+      "fee_amount": 0,
+      "eligibility_status": "eligible"
+    }
+  ]
+}

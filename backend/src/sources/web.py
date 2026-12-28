@@ -86,6 +86,69 @@ def _main_content(soup: BeautifulSoup):
     return soup.body or soup
 
 
+# Meta tags a page uses to say "this is my cover picture" (for link previews).
+IMAGE_META = [("property", "og:image"), ("property", "og:image:url"), ("name", "twitter:image")]
+# Words that mean the picture is the site's logo or decoration, not a picture of this event.
+NOT_EVENT_IMAGE = ("logo", "favicon", "icon", "ribbon", "banner", "avatar", "placeholder")
+# A picture inside the article smaller than this (by its width/height attributes) is an icon, not a poster.
+MIN_POSTER_PX = 200
+
+
+def _clean_image_url(raw: str, base_url: str) -> str | None:
+    """Make a picture URL absolute and safe to show, or None if it isn't usable.
+
+    - "{$og_image}" style text is a template the site forgot to fill in: skip it.
+    - Only http(s) pictures; a logo or decoration is not a picture of the event.
+    - The page is https but the picture says http (MFU does this): ask for https,
+      otherwise the browser blocks it on our https site ("mixed content").
+    """
+    raw = raw.strip()
+    if not raw or "{" in raw:
+        return None
+    url = urljoin(base_url, raw)
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https"):
+        return None
+    if any(word in parsed.path.lower() for word in NOT_EVENT_IMAGE):
+        return None
+    if parsed.scheme == "http" and urlparse(base_url).scheme == "https":
+        url = "https" + url[len("http"):]
+    return url
+
+
+def _is_tiny(img) -> bool:
+    """True when the <img> says it is small (width or height under MIN_POSTER_PX)."""
+    for attr in ("width", "height"):
+        value = str(img.get(attr) or "").strip().removesuffix("px")
+        if value.isdigit() and int(value) < MIN_POSTER_PX:
+            return True
+    return False
+
+
+def find_image_url(html: str, base_url: str) -> str | None:
+    """Return the page's cover picture, or None.
+
+    1. The og:image / twitter:image meta tag: the picture the page itself picked
+       for link previews (usually the event poster).
+    2. If there is none, the first big <img> inside the article (not the menu).
+    We only take a URL the page itself contains, never guess one.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    for attr, value in IMAGE_META:
+        for tag in soup.find_all("meta", attrs={attr: value}):
+            url = _clean_image_url(tag.get("content") or "", base_url)
+            if url:
+                return url
+
+    for img in _main_content(soup).find_all("img", src=True):
+        if _is_tiny(img):
+            continue
+        url = _clean_image_url(img["src"], base_url)
+        if url:
+            return url
+    return None
+
+
 def html_to_text(html: str, base_url: str) -> tuple[str | None, str, list[str]]:
     """Turn raw HTML into (title, clean_text, links).
 
@@ -148,7 +211,8 @@ def fetch_url(url: str) -> RawDocument:
         print(f"[warn] Page text is {len(text):,} chars; only the first {MAX_TEXT_CHARS:,} are used.")
         text = text[:MAX_TEXT_CHARS]
 
-    return RawDocument(source_type="web", source_ref=url, title=title, text=text, links=links)
+    image_url = find_image_url(resp.text, base_url=resp.url)
+    return RawDocument(source_type="web", source_ref=url, title=title, text=text, links=links, image_url=image_url)
 
 
 def find_detail_links(listing: RawDocument, pattern: str, limit: int) -> list[str]:

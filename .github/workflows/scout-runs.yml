@@ -1,0 +1,67 @@
+# Scout's schedule (brief: twice a day, 07:30 and 20:00 Thai time).
+#   07:30  read every watched page, then send LINE morning summaries
+#   20:00  read every watched page
+# It calls the Scout API on Render, so the database password and API keys stay on Render.
+# Needs 2 repository secrets (Settings > Secrets and variables > Actions):
+#   SCOUT_API_URL  e.g. https://your-backend.onrender.com
+#   JOB_SECRET     the same random text as JOB_SECRET on Render
+# Without them the job just says "not set up yet" and stops. See docs/line.md step 5.
+name: Scout runs
+
+on:
+  schedule:
+    - cron: "30 0 * * *"   # 00:30 UTC = 07:30 Thai time (GitHub may start a few minutes late)
+    - cron: "0 13 * * *"   # 13:00 UTC = 20:00 Thai time
+  workflow_dispatch:        # "Run workflow" button, for testing
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      API_URL: ${{ secrets.SCOUT_API_URL }}
+      JOB_SECRET: ${{ secrets.JOB_SECRET }}
+    steps:
+      - name: Check setup
+        id: setup
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$JOB_SECRET" ]; then
+            echo "Not set up yet (add SCOUT_API_URL and JOB_SECRET secrets)"; echo "ready=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Render's free server sleeps, and while it sleeps it answers 429 or 502. In December 7 of 40 runs
+      # gave up too early because of that. So first knock on /health until it is really awake.
+      - name: Wake the server
+        if: steps.setup.outputs.ready == 'yes'
+        run: |
+          for try in $(seq 1 12); do
+            code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 90 "$API_URL/health" || true)
+            echo "try $try: $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 45
+          done
+          echo "::error::The server did not wake up in 9 minutes. Look at the logs on Render."
+          exit 1
+
+      - name: Read watched pages
+        id: pages
+        if: steps.setup.outputs.ready == 'yes'
+        continue-on-error: true   # a broken site shouldn't stop the morning summary (the last step still reports it)
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 600 --retry 2 --retry-delay 30 \
+               -X POST "$API_URL/jobs/pipeline" -H "X-Job-Secret: $JOB_SECRET"
+
+      - name: Send LINE morning summaries
+        if: steps.setup.outputs.ready == 'yes' && (github.event.schedule == '30 0 * * *' || github.event_name == 'workflow_dispatch')
+        # Retrying is safe: Scout sends at most one summary per student per day.
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 120 --retry 3 --retry-delay 30 --retry-all-errors \
+               -X POST "$API_URL/jobs/morning" -H "X-Job-Secret: $JOB_SECRET"
+
+      # continue-on-error alone makes the whole run look green even when no page was read.
+      - name: Report a failed page run
+        if: always() && steps.pages.outcome == 'failure'
+        run: |
+          echo "::error::Scout could not read the watched pages. Open the step 'Read watched pages' to see why."
+          exit 1

@@ -1,0 +1,1 @@
+Scout: the AI agent that finds campus events you can join

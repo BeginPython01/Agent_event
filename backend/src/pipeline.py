@@ -6,7 +6,7 @@
                               Claude extract ─> save events ─> eligibility ─> log
 
 Run it with:  python -m src.pipeline
-(Later, GitHub Actions will run this twice a day.)
+On the server, GitHub Actions calls POST /jobs/pipeline at 07:30 and 20:00 (.github/workflows/scout-runs.yml).
 
 `fetch` and `extract` are parameters so tests can pass fakes: no internet,
 no API key, and we can count exactly how many times the LLM was called.
@@ -18,14 +18,16 @@ import time
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta, timezone
 
 import anthropic
 from dotenv import load_dotenv
-from sqlalchemy import select
+from sqlalchemy import Select, and_, or_, select
 from sqlalchemy.orm import Session
+from sqlalchemy.sql.elements import ColumnElement
 
 from src.agent.actions import log_action
+from src.dedupe import find_duplicate
 from src.db import EventRow, SourceDocument, User, WatchedUrl, make_session_factory, user_profile, utcnow
 from src.eligibility import check_eligibility
 from src.extract import ExtractError, ExtractOutput, extract_events
@@ -42,9 +44,15 @@ class RunSummary:
     pages_skipped: int = 0  # unchanged since last run -> no LLM call
     llm_calls: int = 0
     events_saved: int = 0
+    duplicates_skipped: int = 0  # same event already saved from another page
     input_tokens: int = 0
     output_tokens: int = 0
     errors: list[str] = field(default_factory=list)
+
+
+# Old pages without a picture: how many to re-open per run, and how often per page.
+MAX_PICTURE_REFETCH = 5
+PICTURE_RECHECK_DAYS = 7
 
 
 def short_title(title: str | None) -> str:
@@ -98,6 +106,7 @@ class _Run:
             self.summary.pages_skipped += 1
             log_action(self.session, watchers, "skip_unchanged",
                        f"หน้า “{short_title(doc.title)}” ไม่มีอะไรเปลี่ยน ข้ามการเรียก AI", source_ref=url)
+            self.refresh_missing_pictures(url)
             return
 
         detail_urls = find_detail_links(doc, pattern, max_items)
@@ -142,6 +151,7 @@ class _Run:
         saved = self.session.scalar(select(SourceDocument).where(SourceDocument.source_ref == doc.source_ref))
         if saved and saved.content_hash == page_hash:
             saved.last_checked_at = utcnow()
+            self.add_missing_picture(saved, doc)
             self.summary.pages_skipped += 1
             return "unchanged"
 
@@ -166,7 +176,25 @@ class _Run:
         saved.last_checked_at = utcnow()
         self.session.flush()  # gives `saved` an id so events can point to it
 
+        # Events already saved from OTHER pages, to catch the same event posted twice.
+        others = {
+            row.id: Event.model_validate(row.data)
+            for row in self.session.scalars(select(EventRow).where(EventRow.document_id != saved.id))
+        }
+        duplicates: list[str] = []
+        kept: list[Event] = []
         for event in result.events:
+            if find_duplicate(event, others) is not None:
+                duplicates.append(event.name)
+                continue
+            kept.append(event)
+        if duplicates:
+            self.summary.duplicates_skipped += len(duplicates)
+            log_action(self.session, watchers, "dedupe",
+                       f"ข้าม {len(duplicates)} กิจกรรมที่มีอยู่แล้วจากหน้าอื่น", reason="\n".join(duplicates),
+                       source_ref=doc.source_ref)
+
+        for event in kept:
             row = EventRow(
                 document_id=saved.id, name=event.name, category=event.category,
                 event_start=event.event_start, registration_deadline=event.registration_deadline,
@@ -174,7 +202,7 @@ class _Run:
             )
             self.session.add(row)
             new_events.append(row)
-        self.summary.events_saved += len(result.events)
+        self.summary.events_saved += len(kept)
 
         note = f" (ข้าม {result.skipped_past} งานที่จบไปแล้ว)" if result.skipped_past else ""
         log_action(self.session, watchers, "extract",
@@ -182,6 +210,51 @@ class _Run:
         return "new"
 
     # -- helpers -------------------------------------------------------------
+    def add_missing_picture(self, saved: SourceDocument, doc: RawDocument) -> None:
+        """Give an event saved before we read pictures its page's og:image.
+
+        Unchanged pages skip Claude, so without this, events found before this
+        feature would never get a picture. Plain code, no LLM call. Same rule as
+        extract.py: only when the page holds exactly one event.
+        """
+        if not doc.image_url:
+            return
+        rows = list(self.session.scalars(select(EventRow).where(EventRow.document_id == saved.id)))
+        if len(rows) == 1 and not rows[0].data.get("image_url"):
+            # Assign a new dict: SQLAlchemy only notices a JSON change when the value is replaced.
+            rows[0].data = {**rows[0].data, "image_url": doc.image_url}
+
+    def refresh_missing_pictures(self, listing_url: str) -> None:
+        """Re-open a few old detail pages whose event still has no picture.
+
+        When a listing page doesn't change, we never open its detail pages again,
+        so events saved before we read pictures would keep the drawing forever.
+        Plain code, no LLM. Polite limits: at most MAX_PICTURE_REFETCH pages per
+        run, and each page at most once every PICTURE_RECHECK_DAYS days.
+        """
+        cutoff = utcnow() - timedelta(days=PICTURE_RECHECK_DAYS)
+        docs = self.session.scalars(select(SourceDocument).where(
+            SourceDocument.found_via == listing_url, SourceDocument.is_listing.is_(False)))
+        opened = 0
+        for saved in docs:
+            if opened >= MAX_PICTURE_REFETCH:
+                break
+            checked = saved.last_checked_at
+            if checked.tzinfo is None:  # SQLite forgets the timezone; our times are UTC
+                checked = checked.replace(tzinfo=timezone.utc)
+            rows = list(self.session.scalars(select(EventRow).where(EventRow.document_id == saved.id)))
+            if checked > cutoff or len(rows) != 1 or rows[0].data.get("image_url"):
+                continue
+            opened += 1
+            saved.last_checked_at = utcnow()  # count the try even if it fails, so we don't retry every run
+            time.sleep(self.delay)
+            try:
+                detail = self.fetch(saved.source_ref)
+            except FetchError:
+                continue
+            self.summary.pages_read += 1
+            self.add_missing_picture(saved, detail)
+
     def log_filtered(self, new_events: list[EventRow], watchers: list[int]) -> None:
         """Tell each user how many of the NEW events they can't join, and why."""
         if not new_events:
@@ -209,7 +282,11 @@ def run_pipeline(
     today: date | None = None,
     delay: float = DELAY_BETWEEN_REQUESTS,
 ) -> RunSummary:
-    """Process every watched URL once. Commits at the end."""
+    """Process every watched URL once.
+
+    Commits after each one, so what we already read (and paid Claude for) is safe if a later site
+    goes wrong or the server stops half way.
+    """
     today = today or date.today()
     if extract is None:
         client: anthropic.Anthropic | None = None
@@ -235,9 +312,68 @@ def run_pipeline(
             run.process_source(url, pattern, max_items, watchers)
         except FetchError as e:
             run.error(watchers, f"เปิดหน้า {url} ไม่ได้", str(e), url)
-    session.commit()
+        except Exception as e:  # noqa: BLE001 - one strange page must not stop everyone else's sites
+            session.rollback()  # throw away this site's half-finished work
+            run.error(watchers, f"อ่าน {url} ไม่สำเร็จ", f"{type(e).__name__}: {e}", url)
+        session.commit()
     return run.summary
 
+
+def email_source(user_id: int) -> str:
+    """The `found_via` value for events a user's own emails told us about.
+
+    Web pages are shared by every user who watches them, but an email belongs
+    to one person, so its events are tagged with that user only.
+    """
+    return f"email:{user_id}"
+
+
+def user_events(user_id: int) -> Select[tuple[EventRow]]:
+    """The query for every saved event from this user's sources (watched pages or own emails).
+
+    It also answers "may this user see event N?": add `.where(EventRow.id == N)`.
+    """
+    urls = select(WatchedUrl.url).where(WatchedUrl.user_id == user_id)
+    return select(EventRow).join(SourceDocument).where(or_(
+        SourceDocument.found_via.in_(urls),
+        SourceDocument.source_ref.in_(urls),
+        SourceDocument.found_via == email_source(user_id),
+    ))
+
+
+def not_past(today: date) -> ColumnElement[bool]:
+    """The same rule as extract.is_past(), but checked by the database.
+
+    Why twice: finished events pile up forever. Loading all of them only to throw them away in Python
+    made Home slower every week. tests/test_pipeline.py checks that both versions always agree.
+    Dates are saved as "2026-12-24", so comparing them as text puts them in the right order.
+    """
+    dates = [EventRow.data[name].as_string() for name in ("event_end", "event_start", "registration_deadline")]
+    return or_(*(d >= today.isoformat() for d in dates), and_(*(d.is_(None) for d in dates)))
+
+
+def user_event_rows(db: Session, user: User, today: date | None = None) -> list[EventRow]:
+    """This user's saved events. With `today`: only the ones that aren't over yet."""
+    query = user_events(user.id)
+    if today is not None:
+        query = query.where(not_past(today))
+    return db.scalars(query).all()
+
+
+def save_email_events(session: Session, user_id: int, docs: list[RawDocument], extract: Extractor,
+                      today: date | None = None) -> RunSummary:
+    """Run extract.py on "new_opportunity" emails and save their events for this user.
+
+    We reuse process_document() (hash check, dedupe, logging) so emails and web
+    pages follow exactly the same rules. Only the text's hash and the events are
+    stored, never the email text itself (PDPA).
+    """
+    run = _Run(session, fetch=None, extract=extract, today=today or date.today(), delay=0)
+    for doc in docs:
+        # A message id is only unique inside one mailbox, so add the user id.
+        private = doc.model_copy(update={"source_ref": f"email:{user_id}:{doc.source_ref}"})
+        run.process_document(private, found_via=email_source(user_id), watchers=[user_id], new_events=[])
+    return run.summary
 
 if __name__ == "__main__":
     load_dotenv()

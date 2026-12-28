@@ -9,3 +9,7 @@ __pycache__/
 
 # local data
 *.db
+
+# Google OAuth files - never commit
+credentials.json
+token.json
