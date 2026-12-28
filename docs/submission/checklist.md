@@ -23,8 +23,39 @@ Form: https://tally.so/r/aO4D2W (YAI also emailed me my team's own link on 27 De
 - [ ] Form fields: team code, division, quest, email, tick box
 - [ ] A link judges can open **without signing in** → https://agent-event.vercel.app/demo, or an unlisted video
 - [ ] Project intro → `project-intro.md` (the 9 official parts, cut to about 400 words on 27 Dec; 3 `[ ]` left)
-- [ ] Process log: Part A, at least 5 dated entries, C1, Part D → `../process-log.md`
+- [ ] Process log: Part A, at least 5 dated entries, C1, Part D → `../process-log.md`, handed in as `Scout-Process-Log.docx` (see below)
 - [ ] Proof of student status: cover the ID number, add one English line (what it is, the institution, the year). Upload it only in the form, never to this repo
+
+## Scout-Process-Log.docx (the official Word template)
+On 28 Dec Claude copied `../process-log.md` into YAI's own template (https://yai.sg/kit/YAI-Process-Log-Template.docx).
+The file stays on my computer only: **never commit it**, because it will hold my team code and age.
+Boxes were left empty when our log has nothing for them. Fill them in my own words, don't guess.
+
+**Part A: About our team**
+- [ ] Team code (from the registration email)
+- [ ] A2: tick what the YAI team did (e.g. Explained something)
+- [ ] A1: the model for Claude (claude.ai), if I remember it
+- [ ] After the red team: add the 3 testers in A2 (role, not name)
+
+**Part B: Entries 1–11**
+- [ ] In every entry, tick **Where the idea came from**
+- [ ] In every entry, tick **What we did with it**
+- [ ] Fill **What we expected to get**, **What we asked it or showed it** and **What it gave back** (empty in all 11)
+- [ ] Fill **Something the AI got wrong, or that surprised us** (only Entries 2 and 11 have it)
+- [ ] Read every box once more and change anything that isn't true for me
+
+**Part B: Entry 12 (red team)**
+- [ ] Fill the empty table after the red team is done
+
+**Part D: Individual reflection**
+- [ ] Section 1: team code and age
+- [ ] Section 3 (What I did on my own): tick all 6 rows
+- [ ] Section 4 (How I used AI): tick all 6 rows
+- [ ] Section 5: skip (solo)
+
+**Before uploading**
+- [ ] Copy any change I make in `../process-log.md` into the Word file too (or the other way round), so both say the same
+- [ ] No full names, school names or home addresses
 
 ## Asked for by the AI Agents quest (University)
 | What | File | Still to do |
