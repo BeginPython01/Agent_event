@@ -7,7 +7,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 > sources. Every **[Yene: ...]** is a gap only you can fill: your own reasons and what
 > you learned. Judges score "Understanding & independent work" from this log, so write those parts in your own
 > simple words. If someone helped you in a session, change "None" in *Help received*.
-> Entries 4 to 8 were read again and confirmed on 28 Dec; 9 and 10 are waiting for your OK. After the red team, add the 3 testers to *People who helped* (role, not name).
+> Entries 4 to 8 were read again and confirmed on 28 Dec. Entry 10 now has your own words; Entry 9 is waiting for your OK. After the red team, add the 3 testers to *People who helped* (role, not name).
 > Still to write as a new entry: the red team. That makes 12 in total.
 
 ---
@@ -179,7 +179,7 @@ One entry is one section of the project. Small steps are one-line notes between 
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #29](https://github.com/BeginPython01/Agent_event/pull/29), `frontend/lib/walk.ts` |
 
-**What I learned:** How the code works behind the screen. When I know what each part does, I can decide what to keep and what to remove.
+**What I learned:** Not every detail has to stay. Details that aren't needed made the app crowded and slow, so we took some of them out, like the movement in the small pictures.
 
 *24 Dec 2026: Claude checked what the competition asks for and drafted the missing documents from the code. The scores stay empty until I run the tests. We also found that some passwords get past the first check, and leave that until the "before" score is saved (`docs/submission/failure-analysis.md`).*
 
