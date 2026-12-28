@@ -112,13 +112,13 @@ One entry is one section of the project. Small steps are one-line notes between 
 | | |
 |---|---|
 | **Date** | 30 Nov 2026 · Yene (solo) |
-| **What we did** | The quest needs an agent that talks in normal words, so we built the chat earlier than planned. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the chat. **Decision:** the chat can only read my data, never change it. A code check looks for passwords and self-harm messages before anything reaches Claude. |
-| **What we changed, and why** | **Tested:** with a fake Claude first, then with the real one in the 20 questions of Entry 7. **Limits we set:** messages are not stored, to protect privacy, and each user gets 40 a day, to control cost. |
+| **What we did** | Read the quest again and saw that the agent must be able to talk in normal words. So we built Scout's chat earlier than planned. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the chat. **Decision:** the chat can read my data but never change it. Before a message reaches Claude, plain code checks it for passwords and for signs that someone may hurt themselves. |
+| **What we changed, and why** | **Tested:** first with a fake Claude, then with the real one in the 20 questions of Entry 7. **Limits we set:** chat messages are not stored, to protect privacy, and each user can send 40 a day, to control the cost. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #9](https://github.com/BeginPython01/Agent_event/pull/9), `backend/src/agent/chat.py` |
 
-**What I learned:** What Scout can and can't answer. It can look up four things: events, my applications, my calendar, and what it has done. It can explain them, but it can't apply, pay or change my calendar from the chat.
+**What I learned:** Where the limits of Scout's chat are. It can look up four things: events, my applications, my calendar, and what it has done for me. It can explain them, but it can't apply, pay or change my calendar from the chat.
 
 ### Entry 7: Trick test
 

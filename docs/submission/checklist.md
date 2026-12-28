@@ -76,4 +76,5 @@ Step by step, in Thai: `how-to-test-th.md`
 - [ ] Scout v2 is merged into `main`. The live site is still v1
 - [x] The reports in `metrics/` are committed, so the numbers can be checked
 - [ ] The demo link opens in a private window, on a phone too
-- [ ] Old API key rotated, Google client secret reset (from the November to-dos)
+- [x] Old API key replaced after it showed in a screenshot (confirmed on 28 Dec)
+- [ ] Google client secret reset (from the November to-dos)
