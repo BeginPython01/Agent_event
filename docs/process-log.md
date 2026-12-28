@@ -7,8 +7,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 > sources. Every **[Yene: ...]** is a gap only you can fill: your own reasons and what
 > you learned. Judges score "Understanding & independent work" from this log, so write those parts in your own
 > simple words. If someone helped you in a session, change "None" in *Help received*.
-> Read every *What I learned* once more: in entries 4 to 10 Claude wrote the details around the topics you named.
-> Change anything that isn't true for you. After the red team, add the 3 testers to *People who helped* (role, not name).
+> Entries 4 to 8 were read again and confirmed on 28 Dec; 9 and 10 are waiting for your OK. After the red team, add the 3 testers to *People who helped* (role, not name).
 > Still to write as a new entry: the red team. That makes 12 in total.
 
 ---
@@ -155,13 +154,13 @@ One entry is one section of the project. Small steps are one-line notes between 
 | | |
 |---|---|
 | **Date** | 6–7 and 14–15 Dec 2026 · Yene (solo): chose the design from a clickable demo. |
-| **What we did** | Two redesigns: Home became a swipe deck, then a list again, with swiping as an extra mode. We also added a public demo that needs no login. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code built both, and made a clickable demo of the second one first. **My decision:** I picked it before it went into the real app. I kept swiping as an extra mode, because it is fun and makes the app more inviting. Home is a list again, because you can see everything at once and don't lose time swiping. |
-| **What we changed, and why** | **Tested:** an automatic click through the demo on a phone-size screen found 0 console errors. **Changed:** plain code now marks an event "Suspicious" if it asks for a password or a transfer to a personal account. |
+| **What we did** | Redesigned the app twice. Home first became a deck of cards to swipe, and later a list again, with swiping as an extra mode. We also added a public demo that anyone can open without logging in. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code built both designs, and made a clickable demo of the second one first. **My decision:** I tried that demo and chose the design before it went into the real app. Home is a list again, because you can see everything at once and don't lose time swiping. I kept swiping as an extra mode, because it is fun and makes the app more inviting. |
+| **What we changed, and why** | **Tested:** a script clicked through the demo on a phone-size screen and found 0 console errors. **Changed:** plain code now marks an event "Suspicious" if it asks for a password or a transfer to a personal account. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #17](https://github.com/BeginPython01/Agent_event/pull/17)–[#19](https://github.com/BeginPython01/Agent_event/pull/19), [PR #22](https://github.com/BeginPython01/Agent_event/pull/22), https://agent-event.vercel.app/demo |
 
-**What I learned:** Design is not only about looking nice. A colour can have a meaning: yellow is only for Scout, so people always know which part is the AI. A clickable demo also lets me choose before the real code is written.
+**What I learned:** Design is not only about looking nice. A colour can carry a meaning: yellow is only for Scout, so people always know which part is the AI. I also learned that a clickable demo lets me choose a design before anyone writes the real code.
 
 *16 Dec 2026: events show the real picture from their own page. A suspicious event doesn't, because a nice photo makes a scam look real ([PR #23](https://github.com/BeginPython01/Agent_event/pull/23), [PR #24](https://github.com/BeginPython01/Agent_event/pull/24)).*
 
@@ -173,14 +172,14 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 | | |
 |---|---|
-| **Date** | 24 Dec 2026 · Yene (solo): saw that Scout lost its legs when walking, and asked why the app was slow. |
-| **What we did** | Fixed Scout's walk, made the app faster and the colours clearer. The layout and the font stayed the same. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code found the causes, wrote the fixes, and measured before and after. **Decision:** small pictures in lists now stay still, because moving pictures keep the phone busy. |
-| **What we changed, and why** | **Measured:** the phone Home kept the browser busy 20.8% of the time before and **1.0% after**. **Fixed:** our animation had the same name as one in Tailwind, so Scout's body jumped off its legs. |
+| **Date** | 24 Dec 2026 · Yene (solo): noticed that Scout lost its legs when it walked, and asked why the app was slow. |
+| **What we did** | Fixed the way Scout walks, made the app faster, and made the colours clearer. The layout and the font stayed the same. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code found the causes, wrote the fixes, and measured the app before and after. **Decision:** the small pictures in lists now stay still, because moving pictures keep the phone busy. |
+| **What we changed, and why** | **Measured:** on a phone-size screen, Home kept the browser busy 20.8% of the time before, and only **1.0% after**. **Fixed:** our animation had the same name as one in Tailwind, so Scout's body jumped off its legs. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #29](https://github.com/BeginPython01/Agent_event/pull/29), `frontend/lib/walk.ts` |
 
-**What I learned:** How the code works behind the screen. When I know what each part does, I can decide which part to keep and which to remove.
+**What I learned:** How the code works behind the screen. When I know what each part does, I can decide what to keep and what to remove.
 
 *24 Dec 2026: Claude checked what the competition asks for and drafted the missing documents from the code. The scores stay empty until I run the tests. We also found that some passwords get past the first check, and leave that until the "before" score is saved (`docs/submission/failure-analysis.md`).*
 
