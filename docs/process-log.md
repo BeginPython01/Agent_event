@@ -7,7 +7,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 > sources. Every **[Yene: ...]** is a gap only you can fill: your own reasons and what
 > you learned. Judges score "Understanding & independent work" from this log, so write those parts in your own
 > simple words. If someone helped you in a session, change "None" in *Help received*.
-> Entries 4 to 8 were read again and confirmed on 28 Dec. Entry 10 now has your own words; Entry 9 is waiting for your OK. After the red team, add the 3 testers to *People who helped* (role, not name).
+> Entries 4 to 10 were read again on 28 Dec: you confirmed 4 to 9, and Entry 10 now has your own words. After the red team, add the 3 testers to *People who helped* (role, not name).
 > Still to write as a new entry: the red team. That makes 12 in total.
 
 ---
