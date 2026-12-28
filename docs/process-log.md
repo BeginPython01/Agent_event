@@ -138,13 +138,13 @@ One entry is one section of the project. Small steps are one-line notes between 
 | | |
 |---|---|
 | **Date** | 1 Dec 2026 · Yene (solo). Set up the LINE Official Account on 4–5 Dec. |
-| **What we did** | Gave Scout a caring tone like a mom, but it still says it is an AI. It sends a morning summary on LINE on urgent days, and reads the websites twice a day. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the code and a LINE setup guide. **My decision:** LINE, not Telegram, because most Thai people already use LINE, and I didn't want anyone to install another app. I also wanted to try building with LINE. The summary is plain code, not AI, because the dates must be exactly right. |
-| **What we changed, and why** | **Tested:** 13 tests with a fake LINE first, then the real LINE on 4–5 Dec. **Changed:** GitHub Actions only calls our server on a schedule, so all keys stay in one place. |
+| **What we did** | Gave Scout the caring voice of a mom, but it still says that it is an AI. It can now send a summary on LINE in the morning when something is urgent, plus a weekly one on Mondays. It is also set to read the websites twice a day by itself. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the code and a guide for setting up LINE. **My decision:** I chose LINE over Telegram, because most Thai people already use it and nobody has to install another app. I also wanted to try building something with LINE. The summary is written by plain code, not AI, because the dates must be exactly right. |
+| **What we changed, and why** | **Tested:** 13 tests with a fake LINE first, then the real LINE on 4–5 Dec. **Changed:** GitHub Actions doesn't run Scout itself. It only calls our server on a schedule, so all the keys stay in one place. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #11](https://github.com/BeginPython01/Agent_event/pull/11), `docs/line.md`, `.github/workflows/scout-runs.yml` |
 
-**What I learned:** How to use a LINE Official Account and connect it to my app. The app shows a 6-digit code, the student sends it to Scout on LINE, and then Scout knows where to send that student's summary.
+**What I learned:** How to use a LINE Official Account and connect it to my app. The app shows a 6-digit code, and the student sends that code to Scout on LINE. Then Scout knows which LINE account should get that student's summary.
 
 *4 Dec 2026: Claude drafted the video script and the intro. Numbers stay empty until they come from real runs ([PR #13](https://github.com/BeginPython01/Agent_event/pull/13), [PR #14](https://github.com/BeginPython01/Agent_event/pull/14)).*
 
