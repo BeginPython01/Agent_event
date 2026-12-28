@@ -35,6 +35,8 @@ This URL contains your password: paste it only into Render, never into chat or g
 
 ## Notes
 - Render free sleeps after 15 min without visitors; the first request then takes ~30-60 s.
+- Since 18 Dec 2026 Render refuses to wake up for most GitHub Actions machines (instant 502/429). So `scout-runs.yml` asks
+  `https://<name>.vercel.app/wake` (`frontend/app/wake/route.ts`) to knock instead. New Vercel address → change `WEB_URL` in that file.
 - Gmail/Calendar runs (`python -m src.email_run`) still run on your own computer until Phase 5. Set the same
   `DATABASE_URL` in your local `backend/.env` so their results show up on the website.
 - Twice-a-day runs + LINE morning summary: set `JOB_SECRET` on Render and 2 GitHub secrets (`docs/line.md` steps 3 and 5).

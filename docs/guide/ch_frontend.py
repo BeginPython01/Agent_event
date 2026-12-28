@@ -227,6 +227,7 @@ npx tsc --noEmit &amp;&amp; npm run lint &amp;&amp; npm run build   # เช็�
             {"path": "frontend/app/discover/page.tsx", "what": "ลิงก์เก่าก่อน redesign ตอนนี้พาไปหน้าแรก"},
             {"path": "frontend/app/events/[id]/page.tsx", "what": "รายละเอียดงาน: วันสำคัญ, เหตุผลที่ Scout แนะนำ, ลิงก์ต้นฉบับ + ลิงก์สมัคร (นักศึกษากดสมัครเอง Scout ไม่สมัครแทน)"},
             {"path": "frontend/app/profile/page.tsx", "what": "โปรไฟล์: ข้อมูลที่ Scout ใช้เช็กสิทธิ์ + ครบกี่ % + ปุ่มแก้ไข"},
+            {"path": "frontend/app/wake/route.ts", "what": "ไม่ใช่หน้าเว็บ แต่เป็น <b>route handler</b> (โค้ดที่รันบน server ของ Vercel): GitHub Actions เรียก <code>/wake</code> แล้วมันไปเคาะ <code>/health</code> ของ backend ให้ตื่น ตอบกลับว่า <code>{ awake: true/false }</code>"},
             {"path": "frontend/app/demo/page.tsx", "what": "แค่เปิดโหมด demo แล้วพาไปหน้าแรก ลิงก์นี้คือที่แชร์ให้กรรมการ"},
         ],
         "exercise": """<p>เพิ่มแท็บ “ออนไลน์” ในหน้าแรก แก้ <code>frontend/lib/deck.ts</code> 3 จุด: เพิ่ม <code>"online"</code> ใน type <code>TabId</code>, เพิ่มแท็บใน <code>listTabs</code> และเพิ่มบรรทัดนี้ใน <code>listRows</code></p>

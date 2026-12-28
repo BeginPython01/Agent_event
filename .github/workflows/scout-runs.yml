@@ -20,6 +20,7 @@ jobs:
     env:
       API_URL: ${{ secrets.SCOUT_API_URL }}
       JOB_SECRET: ${{ secrets.JOB_SECRET }}
+      WEB_URL: https://agent-event.vercel.app   # public address, not a secret
     steps:
       - name: Check setup
         id: setup
@@ -30,18 +31,20 @@ jobs:
             echo "ready=yes" >> "$GITHUB_OUTPUT"
           fi
 
-      # Render's free server sleeps, and while it sleeps it answers 429 or 502. In December 7 of 40 runs
-      # gave up too early because of that. So first knock on /health until it is really awake.
+      # Render's free server sleeps when nobody visits. Since 18 Dec 2026 it also refuses to wake up for most
+      # of GitHub's machines (the ones on Azure): it answers 502 or 429 straight away, however long we wait.
+      # So if our own knock is refused, ask our website (on Vercel) to knock for us, then check again.
       - name: Wake the server
         if: steps.setup.outputs.ready == 'yes'
         run: |
-          for try in $(seq 1 12); do
+          for try in $(seq 1 10); do
             code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 90 "$API_URL/health" || true)
             echo "try $try: $code"
             if [ "$code" = "200" ]; then exit 0; fi
-            sleep 45
+            echo "  website knocks: $(curl --silent --show-error --max-time 75 "$WEB_URL/wake" 2>&1 | head -c 200)"
+            sleep 15
           done
-          echo "::error::The server did not wake up in 9 minutes. Look at the logs on Render."
+          echo "::error::The server did not wake up. Look at the logs on Render, and open $WEB_URL/wake yourself."
           exit 1
 
       - name: Read watched pages
