@@ -25,6 +25,7 @@ ActionKind = Literal[
     "reminder_set",
     "route_to_extract",  # a new event in an email -> extract.py, like a web page
     "ask_user",
+    "ask_move",  # like ask_user, but a "yes" makes Scout move the event
     "ignore",
 ]
 
@@ -35,6 +36,7 @@ class ExistingCalendarEvent:
 
     event_id: str
     created_by_scout: bool
+    is_draft: bool  # False = the student confirmed it, so it's a real plan now
 
 
 @dataclass
@@ -86,6 +88,10 @@ def decide(
         if not calendar_event.created_by_scout:
             # Hard "never" in 4.1: Scout doesn't touch events the user made.
             return Decision("ask_user", "never", "ผู้จัดเลื่อนวัน แต่นัดนี้คุณสร้างเอง Scout จะไม่แก้ให้ กรุณาย้ายเอง")
+        if not calendar_event.is_draft:
+            # A draft is Scout's own note. A confirmed event is the student's plan, so they decide.
+            return Decision("ask_move", "ask",
+                            f"คุณยืนยันนัดนี้แล้ว Scout เลยไม่ย้ายเอง กดตกลงเพื่อย้ายไปวันที่ {insight.event_start:%d/%m/%Y}")
         return Decision("calendar_move", "auto", "ผู้จัดแจ้งเลื่อนวัน จึงย้ายนัดให้ตามวันใหม่")
 
     if category == "organizer_reminder":

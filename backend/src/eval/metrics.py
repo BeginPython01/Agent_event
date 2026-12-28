@@ -38,7 +38,8 @@ def collect(db: Session, today: date | None = None) -> dict:
         AgentAction.kind.in_(CALENDAR_KINDS), AgentAction.undo_payload.is_not(None))).scalars().all()
     undone = sum(a == "undone" for a in auto)
     # Questions Scout asked ("รอคุณตัดสินใจ") and how the student answered.
-    answers = Counter(db.scalars(select(AgentAction.autonomy).where(AgentAction.kind == "ask_user")).all())
+    answers = Counter(db.scalars(
+        select(AgentAction.autonomy).where(AgentAction.kind.in_(("ask_user", "ask_move")))).all())
 
     # Eligibility right now, over every upcoming event each student can see.
     elig = Counter()

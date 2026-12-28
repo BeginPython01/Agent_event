@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from src.agent.actions import undo_action
-from src.db import AgentAction, Application, EventRow, ProcessedEmail, SourceDocument, User, make_session_factory
+from src.db import AgentAction, Application, CalendarLink, EventRow, ProcessedEmail, SourceDocument, User, make_session_factory
 from src.email_pipeline import process_emails
 from src.email_triage import TriageError, TriageOutput
 from src.models import EmailInsight, RawDocument, ScheduleChange
@@ -76,6 +76,22 @@ def test_confirmation_then_reschedule_then_undo(db):
     assert move.autonomy == "auto" and move.undo_payload
     undo_action(db, 1, move.id, cal)
     assert event["start"] == DEC_10  # back where it was
+
+
+def test_confirmed_event_is_not_moved_without_asking(db):
+    cal = FakeCalendarClient()
+    process_emails(db, 1, gmail("confirm"), fake_triage, cal)
+    db.query(CalendarLink).one().is_draft = False  # the student pressed "confirm"
+    db.commit()
+
+    summary = process_emails(db, 1, gmail("confirm", "moved"), fake_triage, cal)
+    db.commit()
+
+    (event,) = cal.events.values()
+    assert event["start"] == DEC_10  # still the date the student confirmed
+    assert (summary.auto_actions, summary.asked) == (0, 1)
+    card = db.query(AgentAction).filter_by(kind="ask_move").one()
+    assert card.autonomy == "asked" and card.undo_payload is None  # nothing done yet, so nothing to undo
 
 
 def test_vague_email_asks_and_changes_nothing(db):

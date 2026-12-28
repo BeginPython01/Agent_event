@@ -282,7 +282,9 @@ function briefing(): Briefing {
     const n = daysLeft(d);
     if (n >= 0 && n <= 7) items.push({ kind: "new_event", text: `New, closes ${when(n)}: ${e.event.name}`, days_left: n, event_id: e.id, urgent: false });
   }
-  items.sort((a, b) => Number(!a.urgent) - Number(!b.urgent) || (a.days_left ?? -1) - (b.days_left ?? -1));
+  // Same order as the backend: urgent, then saved events, then new ones.
+  const isNew = (i: BriefingItem) => Number(i.kind === "new_event");
+  items.sort((a, b) => Number(!a.urgent) - Number(!b.urgent) || isNew(a) - isNew(b) || (a.days_left ?? -1) - (b.days_left ?? -1));
   const top = items.slice(0, 6);
   const urgent = top.filter((i) => i.urgent).length;
   const headline = urgent ? `Hi! ${urgent} urgent thing${urgent === 1 ? "" : "s"} today. Look at ${urgent === 1 ? "it" : "these"} first.`

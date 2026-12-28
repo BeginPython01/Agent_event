@@ -5,7 +5,8 @@ Why plain code and not Claude:
 - dates must be exactly right; code can't "hallucinate" a deadline
 - the same text will go to LINE later, so it must be short and predictable
 
-Rules: only things in the next HORIZON_DAYS days, most urgent first, at most MAX_ITEMS lines.
+Rules: only things in the next HORIZON_DAYS days, at most MAX_ITEMS lines, in the order a mom would say them:
+urgent things first, then what the student saved, then new events that close soon.
 """
 
 from dataclasses import dataclass, field
@@ -80,8 +81,9 @@ def build_briefing(calendar: list, events: list, applications: list, pending_dec
             items.append(BriefingItem("new_event", f"งานใหม่ ปิดรับ{when_th(days)}: {e.event.name}{maybe}",
                                       days, e.id))
 
-    # Most urgent first: urgent flag, then fewest days left.
-    items.sort(key=lambda i: (not i.urgent, i.days_left if i.days_left is not None else -1))
+    # Urgent first, then saved events, then new ones. Inside each group: fewest days left first.
+    # (False sorts before True, so "not urgent" and "is new" both push an item down.)
+    items.sort(key=lambda i: (not i.urgent, i.kind == "new_event", i.days_left if i.days_left is not None else -1))
     items = items[:MAX_ITEMS]
 
     lane_counts: dict[str, int] = {}

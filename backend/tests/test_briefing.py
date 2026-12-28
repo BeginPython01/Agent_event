@@ -35,6 +35,14 @@ def test_urgent_deadline_comes_first_with_a_nudge():
     assert b.items[0].urgent and "ด่วน" in b.headline
 
 
+def test_order_is_urgent_then_saved_then_new_events():
+    """Like a mom: first what matters and what you saved, then other things that close soon."""
+    b = build_briefing(
+        calendar=[cal(6, "deadline", "Saved, closes later", "interested", 1), cal(2, "deadline", "Saved, closes soon", "interested", 2)],
+        events=[ev(3, "Not saved, closes first", 1)], applications=[], pending_decisions=0, today=TODAY)
+    assert [i.event_id for i in b.items] == [2, 1, 3]
+
+
 def test_only_upcoming_things():
     b = build_briefing(
         calendar=[cal(10, "deadline", "Far away", "interested"), cal(-1, "deadline", "Gone", "interested")],

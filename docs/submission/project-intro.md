@@ -1,32 +1,34 @@
-# Project intro (English)
+# Project intro
 
-## Short (about 50 words)
-Scout is an AI agent for university students. It reads campus news pages and event emails, checks which
-events I can actually join, keeps my Google Calendar up to date, and sends a short morning summary.
-It does small, safe actions by itself (all undoable) and asks me before anything bigger.
+> **Note for Yene (delete before submitting).**
+> - ก๊อปตั้งแต่ "One sentence" ลงไปวางในช่อง **Project intro** ของฟอร์ม หัวข้อตรงกับ template ทางการทั้ง 9 ข้อ
+> - เหลือช่อง `[ ]` 3 จุด: ลิงก์วิดีโอ, ตัวเลข red team, บทบาทของคนทดสอบ ข้อไหนไม่ได้ทำให้**ลบประโยคนั้น** อย่าเดา
+> - ถ้าทำ accuracy test ให้เพิ่มใน What we tested: "On [N] pages I labelled by hand, [x]% of the fields were right and [n] values were invented."
+> - อ่านแล้วแก้ให้เป็นคำของตัวเอง เพราะกรรมการให้คะแนน "Understanding & independent work" จากหน้านี้กับ process log
 
-## Full (about 250 words)
-I'm a first-year Software Engineering student at Mae Fah Luang University. Campus events are posted across
-many news pages and emails, and I kept finding out about them after the deadline. Search engines didn't help,
-because the problem isn't finding a list: it's noticing in time, knowing whether I can join, and keeping my
-calendar right when organisers change dates.
+**One sentence**
+Scout is an AI agent for students in Thailand. It reads the event pages they choose, finds what they can join, and reminds them the way a mom would.
 
-Scout is an agent built for that. Twice a day it reads the pages I follow and the emails about events I applied
-for. Claude extracts event details (dates, deadline, fee, who can join) with a strict rule: if the text doesn't say
-it, leave it empty. Plain code, not AI, then checks eligibility against my profile and answers "eligible", "not
-eligible" or "unsure", so it never hides an event just because information is missing.
+**The idea or problem**
+I once missed an exam because I forgot to pay the fee. My mom nags me about exactly the small things I forget. So Scout reminds me the way she does: first what's urgent and what I saved, then other events that close soon, in short words and without scolding. It also watches the websites for me.
 
-Scout follows an autonomy table. Small, reversible actions (adding a draft to my calendar, moving an event when
-an email gives the new date) it does by itself and logs on a timeline with the reason and source, each with an
-undo button. Anything unclear goes to "waiting for you". It never applies for me, never asks for passwords, and
-treats web pages and emails as data, not instructions.
+**How to use or watch it**
+Open https://agent-event.vercel.app/demo (English, no sign-in), save an event, then ask Scout a question. The events are real, except two marked "(example)". The student is made up and the chat answers are written in advance. The real AI is in this video: [unlisted link, 2 minutes at most].
 
-I can also chat with Scout in Thai or English, and get a morning summary in the app or on LINE. I tested it with
-a [28]-case trick test and an accuracy set I labelled myself. Results: [fill in from metrics/].
+**AI's job, with one piece of evidence**
+Claude reads messy pages, pulls out dates, fees and rules for joining, and answers questions. Plain code decides who can join and what Scout may do alone, because that must be the same every time. Evidence: on 8 hard tricks, the same AI passed 5 alone and 8 inside Scout.
 
-## How I used AI (disclosure)
-- Claude Code helped write most of the code and tests and explained each part; I made the product decisions,
-  tested it, and wrote the accuracy labels and this intro's facts myself. [check and edit]
-- Scout itself uses Claude (Haiku) for reading pages and for chat. Eligibility, the morning summary and all
-  safety guards are plain code.
-- Full details and dates: `docs/process-log.md`.
+**Boss Check**
+20 questions, 8 of them tricks: plain AI 18/20, Scout before my fix 20/20, after it 20/20. The full score hid weak spots, so we added 8 questions: 3/8 before, 8/8 after. For example, a password had reached the AI. Now plain code stops it first.
+
+**What we tested**
+All 36 questions before and after the fix, and 252 automatic tests. My checker marked right answers wrong 4 times, so I made the final call. Red team of 3 people outside my team: [ ] tricks, [ ] blocked.
+
+**Limits**
+Scout can misread a page, so every event links to its source. It can't read Facebook, Instagram or LINE. A secret typed in an unusual way can still get past the first check. Email and Google Calendar work only on my computer for now.
+
+**Help and credits**
+Claude Code (Claude Opus 5.5, then 5.6) wrote most of the code and tests and drafted my documents. I planned with claude.ai. Scout runs on Claude Haiku (`claude-haiku-5-5`). Red team: [3 people, by role]. Event posters belong to their organisers. Full list: my process log.
+
+**Who did what**
+I work alone. I chose the problem, the design and what Scout may do, and ran the tests. My proudest decision: the chat can only read my data. A wrong application can't be taken back, so the student should press the button.

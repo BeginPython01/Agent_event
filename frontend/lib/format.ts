@@ -44,7 +44,7 @@ export function categoryName(category: string): string {
 const ACTION: Record<string, [th: string, en: string]> = {
   calendar_add_draft: ["ใส่นัดร่าง", "Draft added"], calendar_move: ["ย้ายนัด", "Date moved"],
   reminder_set: ["ตั้งเตือน", "Reminder set"], calendar_confirm: ["ยืนยันนัด", "Date confirmed"],
-  ask_user: ["ถามคุณ", "Asked you"], decision: ["คุณตัดสินใจ", "You decided"], undo: ["ย้อนกลับ", "Undone"],
+  ask_user: ["ถามคุณ", "Asked you"], ask_move: ["ถามก่อนย้ายนัด", "Asked before moving"], decision: ["คุณตัดสินใจ", "You decided"], undo: ["ย้อนกลับ", "Undone"],
   read_source: ["อ่านเว็บ", "Read a site"], extract: ["แกะข้อมูล", "Extracted"],
   skip_unchanged: ["ข้าม (ไม่เปลี่ยน)", "Skipped (no change)"], filter_out: ["ตัดออก", "Filtered out"],
   dedupe: ["ตัดซ้ำ", "Duplicate removed"], route_to_extract: ["เจอกิจกรรมในอีเมล", "Event found in email"],

@@ -12,6 +12,7 @@ import type { Face } from "@/components/art/svg";
 import { api, type ChatMessage } from "./api";
 
 const HISTORY = 12; // messages sent each time: enough context, still cheap
+const MAX_CHARS = 2000; // the server refuses longer messages, so a long answer would break the next question
 
 export type Shown = ChatMessage & { local?: boolean };
 
@@ -42,7 +43,7 @@ export function useChat() {
     setBusy(true);
     setError(null);
     try {
-      const toSend = next.filter((m) => !m.local).map(({ role, content }) => ({ role, content }));
+      const toSend = next.filter((m) => !m.local).map(({ role, content }) => ({ role, content: content.slice(0, MAX_CHARS) }));
       const res = await api.chat(toSend.slice(-HISTORY));
       if (res.guard === "secret") {
         // Blocked (password, ID number): keep it on screen only, never send it again.

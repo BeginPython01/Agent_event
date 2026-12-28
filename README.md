@@ -10,7 +10,7 @@ AI agent that follows university activities and emails about events you signed u
 - Google login, saved events, calendar, chat with Scout, warnings for suspicious events, morning summary on LINE
 - Gmail → Google Calendar with undo (runs on your own computer for now: `python -m src.email_run`)
 
-**Built with:** Next.js + Tailwind (Vercel), FastAPI + SQLAlchemy (Render), Postgres + Google login (Supabase), Claude, LINE Messaging API, GitHub Actions for the schedule
+**Built with:** Next.js + Tailwind (Vercel), FastAPI + SQLAlchemy (Render), Postgres + Google login (Supabase), Claude, LINE Messaging API, cron-job.org and GitHub Actions for the schedule
 
 ## Setup
 

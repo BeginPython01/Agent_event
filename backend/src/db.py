@@ -170,8 +170,9 @@ class ProcessedEmail(Base):
 class CalendarLink(Base):
     """Which Google Calendar event belongs to which application.
 
-    created_by_scout matters for the autonomy table (brief 4.1): Scout may move
+    created_by_scout matters for the autonomy table (brief 4.1): Scout may edit
     events it created itself, but must NEVER edit an event the user made.
+    is_draft matters too: once the user confirms an event, Scout asks before moving it.
     """
 
     __tablename__ = "calendar_links"
