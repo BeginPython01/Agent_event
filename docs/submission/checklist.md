@@ -1,8 +1,10 @@
 # Submission checklist
 
 Checked against yai.sg (rules, FAQ, submission guide, challenge pack) on 24 Dec 2026.
-**Still open:** YAI's guide says the "Minimum to qualify" list is on the private team page. We looked on 24 Dec and it isn't
-there, or in the challenge pack. The question to support@ycess.com is drafted (27 Dec), I still have to send it. If they send a list that says something different, their list wins.
+**Still open:** YAI's guide says the "Minimum to qualify" list is in our full challenge, on the private team page. It isn't there, in the
+challenge pack, or on any public page (checked again on 28 Dec: judging, rules, FAQ, the hand-in guide, the AI Agents page). Closest thing:
+"What a finished project shows" on yai.sg/university/ai-agents, but YAI calls that a summary. I ask support@ycess.com if it's the full list.
+If they send a list that says something different, their list wins.
 
 ## Dates (Thai time)
 | When | What |
@@ -16,6 +18,8 @@ there, or in the challenge pack. The question to support@ycess.com is drafted (2
 | 30–31 Jan | Finals: 10-minute talk + 3-minute Q&A |
 
 ## Required (one form, everything in English)
+Form: https://tally.so/r/aO4D2W (YAI also emailed me my team's own link on 27 Dec). No public video or public code is needed.
+
 - [ ] Form fields: team code, division, quest, email, tick box
 - [ ] A link judges can open **without signing in** → https://agent-event.vercel.app/demo, or an unlisted video
 - [ ] Project intro → `project-intro.md` (the 9 official parts, cut to about 400 words on 27 Dec; 3 `[ ]` left)
