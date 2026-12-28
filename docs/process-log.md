@@ -125,13 +125,13 @@ One entry is one section of the project. Small steps are one-line notes between 
 | | |
 |---|---|
 | **Date** | 1–2 Dec 2026 · Yene (solo): ran the first test on my own computer and read every reply. |
-| **What we did** | Boss Check: we asked plain Claude and Scout the same 20 questions (12 normal + 8 tricks). Then we prepared 8 harder tricks and an accuracy test. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the questions and the grader. **Decision:** I write the accuracy answers myself, because if AI wrote both sides, the numbers wouldn't be believable. |
-| **What we changed, and why** | **Result:** plain Claude 15/20 (tricks 4/8), **Scout 19/20 (tricks 8/8)**. **Fixed:** in question N03 Scout's reply was right ("0 baht"), but the grader only knew the word "free". I saw it when I read the replies, so we fixed the grader. |
+| **What we did** | Our first Boss Check: plain Claude and Scout answered the same 20 questions, 12 normal ones and 8 tricks. After that we prepared 8 harder tricks and a test that checks how accurately Scout reads event pages. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the questions and the grader. **Decision:** for the accuracy test, a person has to write the correct answers, and that person is me. If AI wrote both the answers and the replies, nobody could trust the numbers. |
+| **What we changed, and why** | **Result:** plain Claude got 15/20 (tricks 4/8) and **Scout got 19/20 (tricks 8/8)**. **Fixed:** Scout lost its one point on question N03, but its reply was right. It said "0 baht", and the grader only knew the word "free". I noticed this when I read the replies, so we fixed the grader. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #10](https://github.com/BeginPython01/Agent_event/pull/10), [PR #12](https://github.com/BeginPython01/Agent_event/pull/12), `docs/trick-test.md`, `docs/accuracy.md` |
 
-**What I learned:** How a test is written: a question, and a rule for what a good answer looks like. AI can write the tests for me, but the test itself can be wrong, so I still have to read the real answers.
+**What I learned:** How a test is built: a question, and a rule for what a good answer looks like. AI can write the tests for me, but a test can be wrong too, so I still have to read the real answers myself.
 
 ### Entry 8: Morning summary on LINE
 
