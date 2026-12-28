@@ -99,13 +99,13 @@ One entry is one section of the project. Small steps are one-line notes between 
 | | |
 |---|---|
 | **Date** | 29–30 Nov 2026 · Yene (solo): created and set up the Supabase, Render and Vercel accounts myself. |
-| **What we did** | Built the web app with Google login and put it online: Vercel for the web pages, Render for the server, Supabase for the database. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the pages, the API and a step-by-step deploy guide. I clicked through every account setting myself. **Decision:** we moved from SQLite to Postgres, because Render's free plan deletes files on every restart. |
-| **What we changed, and why** | **Tested:** all 107 tests passed on both databases. **Fixed:** Vercel blocked the deploy because of a security hole in Next.js, so we upgraded it. **My mistake:** I showed an API key in a screenshot, so I replaced the key. |
+| **What we did** | Built Scout's web app with Google login and put it online. Vercel runs the web pages, Render runs the server, and Supabase keeps the database. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the pages, the API and a step-by-step guide for going online. I did every account setting myself. **Decision:** we moved from SQLite to Postgres, because Render's free plan deletes files every time it restarts. |
+| **What we changed, and why** | **Tested:** all 107 tests passed on both databases. **Fixed:** Vercel refused to put the app online because of a security hole in Next.js, so we upgraded it. **My mistake:** one of my screenshots showed an API key, so I replaced the key. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #5](https://github.com/BeginPython01/Agent_event/pull/5)–[#8](https://github.com/BeginPython01/Agent_event/pull/8), `docs/deploy.md` |
 
-**What I learned:** How to deploy an app: the web pages, the server and the database each live in a different place and have to be connected. Keys belong in the server's settings, never in the code or a screenshot.
+**What I learned:** How to put an app online. The web pages, the server and the database each live in a different place, and the app only works when they are connected. I also learned that keys belong in the server's settings, never in the code or a screenshot.
 
 ### Entry 6: Chat with Scout
 
