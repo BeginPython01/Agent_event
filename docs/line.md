@@ -48,6 +48,19 @@ It then runs by itself at 07:30 (pages + LINE) and 20:00 (pages only), Thai time
 These 2 secrets (plus `JOB_SECRET` on Render) also turn on the twice-a-day page reading, so you can do this step before LINE is ready
 (without LINE keys the summary step just says LINE isn't set up).
 
+### Outside timer: cron-job.org (the main one since 28 Dec)
+GitHub starts its runs 5 to 8 hours late, and the free server is often still asleep. So cron-job.org calls the same addresses on time, and GitHub is the backup.
+All jobs use time zone `Asia/Bangkok`. The jobs that start work use `POST` and the header `X-Job-Secret` = the same text as on Render.
+
+| Job | Address | Crontab expression |
+|---|---|---|
+| Wake the server | `GET /health` | `*/5 7,19 * * *` |
+| Read pages, morning | `POST /jobs/pipeline` | `30 7 * * *` |
+| LINE summaries | `POST /jobs/morning` | `40 7 * * *` |
+| Read pages, evening | `POST /jobs/pipeline` | `0 20 * * *` |
+
+cron-job.org stops waiting after 30 seconds and shows "failed", but Scout still finishes the run. Don't knock all day: it would use about 744 of Render's 750 free hours a month.
+
 ## 6. Try it as a student
 1. Web app → **ตั้งค่า** → **เชื่อม LINE** → add Scout as a friend → send the 6-digit code shown (or tap **เปิด LINE พร้อมรหัส**).
 2. Scout replies "เชื่อม LINE กับ Scout แล้ว ✅", and the web card turns into "เชื่อมแล้ว ✓" by itself (it checks every 3 seconds).

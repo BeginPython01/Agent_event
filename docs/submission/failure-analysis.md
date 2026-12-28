@@ -75,7 +75,10 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **Fix.** The run now wakes the server first, and a failed read turns the whole run red ([PR #29](https://github.com/BeginPython01/Agent_event/pull/29)).
 - **Test again.** Only half solved. Of the 7 runs from 24 to 27 Dec, after the fix, 3 worked and 4 failed. All 4 failed runs are red now, so the problem
   is no longer hidden. But in each of them the server answered 429 or 502 for 9 minutes and never woke up. I don't know why yet.
-- **Also late.** GitHub starts the runs hours after the planned time. The 07:30 run on 27 Dec started at 13:14.
+- **Also late.** GitHub starts the runs hours after the planned time. The last 14 runs (21 to 28 Dec) all started about 5 to 8 hours late, so the "morning" summary came in the afternoon.
+- **Second fix (28 Dec).** I am moving the schedule to an outside timer, cron-job.org. It knocks on the server every 5 minutes for at least 30 minutes before each run, then starts the run.
+  GitHub stays as a backup: unchanged pages are skipped, and a student gets at most one LINE summary a day. My first test call worked (200).
+- **Test the second fix.** [after 3 days: how many of the runs started on time and worked]
 
 ## F6. The runs worked, but had nothing to read
 - **What happened.** All 33 successful runs from 4 to 23 Dec read 0 pages.
