@@ -1,0 +1,24 @@
+# TEMPORARY experiment, deleted before this branch is merged.
+# Question: does Render refuse to wake the server for GitHub's Azure runners, and can those runners
+# get in once someone else has woken it? Only calls /health (no data, no secrets, no LINE).
+name: Debug wake (temporary)
+on:
+  push:
+    branches: [claude/affectionate-lovelace-lq5lh1]
+    paths: [.github/workflows/debug-wake.yml]
+jobs:
+  knock:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3, 4]
+    steps:
+      - run: |
+          for try in $(seq 1 12); do
+            start=$(date -u +%T)
+            curl --silent --output body.txt --dump-header head.txt --max-time 90 \
+                 --write-out "$start try $try: %{http_code} after %{time_total}s\n" https://scout-i4h1.onrender.com/health || true
+            grep -iE '^(x-render|rndr|retry-after|server|cf-ray|cf-mitigated)' head.txt | tr -d '\r' | paste -sd' ' || true
+            sleep 20
+          done
