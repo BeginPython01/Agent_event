@@ -6,7 +6,7 @@ plus a weekly look-ahead on Monday. Free plan: 200 messages/month, replies don't
 
 ```
 student sends code on LINE ──> LINE ──> POST /line/webhook (Render) ──> saves LINE user id
-GitHub Actions 07:30 ──> POST /jobs/pipeline, then /jobs/morning (Render) ──> LINE push ──> student's phone
+cron-job.org 07:30 (GitHub = backup) ──> POST /jobs/pipeline, then /jobs/morning (Render) ──> LINE push ──> student's phone
 ```
 
 ## 1. Create Scout's LINE Official Account (you, once)

@@ -1,7 +1,7 @@
 # Failure analysis
 
 > **Note for Yene (delete before submitting).** F1–F6 เป็นเรื่องที่เกิดจริงและเช็กแล้ว แต่ช่อง `[Yene: ...]` ต้องเป็นคำของเธอ
-> F2, F4, F8, F9, F10 แก้ใน v2 แล้ว ที่ยังว่างคือ F6 (ตัวเลขจากระบบจริง), F7 (red team) และวิธีแก้ F11
+> F2, F4, F8, F9, F10 แก้ใน v2 แล้ว ที่ยังว่างคือ F5 (ผล cron-job.org ดูวันที่ 31 ธ.ค.), F6 (ตัวเลขจากระบบจริง), F7 (red team) และวิธีแก้ F11
 > เรื่องที่ red team เจอ ใส่ที่ F7 ถ้ามีมากกว่า 1 เรื่อง เพิ่มต่อเป็น F12, F13, ... ถ้าไม่มีเลย ลบ F7
 
 What went wrong, why, and what I did about it. Failures I decided not to fix are at the end.
@@ -14,7 +14,7 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 | F2 | Some passwords, OTPs and ID numbers get past the first check | Claude Code, trying other wordings (24 Dec) | Fixed in v2 (27 Dec) |
 | F3 | Some signs of distress get past the first check | Claude Code, trying other wordings (24 Dec) | Kept as it is: the second layer catches it |
 | F4 | Scout points to a page that no longer exists | Claude Code, comparing the chat rules with the app (24 Dec) | Fixed in v2 (27 Dec) |
-| F5 | Scout missed runs and nobody noticed | Claude Code, reading the run history (24 Dec) | **Not solved.** Failed runs are red now, but the server often doesn't wake up |
+| F5 | Scout missed runs and nobody noticed | Claude Code, reading the run history (24 Dec) | **Testing a second fix.** Failed runs are red now, and an outside timer starts the runs since 28 Dec |
 | F6 | The runs worked, but had nothing to read | Claude Code, reading the run history (24 Dec) | Improved, needs real users |
 | F7 | [red team finding] | [tester 1, 2 or 3] | [ ] |
 | F8 | Some answers stop in the middle of a word | Claude Code, reading the v1 replies (25 Dec) | Fixed in v2 (27 Dec) |
@@ -76,7 +76,7 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **Test again.** Only half solved. Of the 7 runs from 24 to 27 Dec, after the fix, 3 worked and 4 failed. All 4 failed runs are red now, so the problem
   is no longer hidden. But in each of them the server answered 429 or 502 for 9 minutes and never woke up. I don't know why yet.
 - **Also late.** GitHub starts the runs hours after the planned time. The last 14 runs (21 to 28 Dec) all started about 5 to 8 hours late, so the "morning" summary came in the afternoon.
-- **Second fix (28 Dec).** I am moving the schedule to an outside timer, cron-job.org. It knocks on the server every 5 minutes for at least 30 minutes before each run, then starts the run.
+- **Second fix (28 Dec).** I moved the schedule to an outside timer, cron-job.org. It knocks on the server every 5 minutes for at least 30 minutes before each run, then starts the run.
   GitHub stays as a backup: unchanged pages are skipped, and a student gets at most one LINE summary a day. My first test call worked (200).
 - **Test the second fix.** [after 3 days: how many of the runs started on time and worked]
 
