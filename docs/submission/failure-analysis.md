@@ -74,10 +74,13 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **Why.** The server answered 429 or 502, most likely because the free server was still waking up. The step was allowed to fail so the morning summary could still go out, which hid the problem.
 - **Fix.** The run now wakes the server first, and a failed read turns the whole run red ([PR #29](https://github.com/BeginPython01/Agent_event/pull/29)).
 - **Test again.** Only half solved. Of the 7 runs from 24 to 27 Dec, after the fix, 3 worked and 4 failed. All 4 failed runs are red now, so the problem
-  is no longer hidden. But in each of them the server answered 429 or 502 for 9 minutes and never woke up. I don't know why yet.
+  is no longer hidden. But in each of them the server answered 429 or 502 for 9 minutes and never woke up.
 - **Also late.** GitHub starts the runs hours after the planned time. The last 14 runs (21 to 28 Dec) all started about 5 to 8 hours late, so the "morning" summary came in the afternoon.
 - **Second fix (28 Dec).** I moved the schedule to an outside timer, cron-job.org. It knocks on the server every 5 minutes for at least 30 minutes before each run, then starts the run.
   GitHub stays as a backup: unchanged pages are skipped, and a student gets at most one LINE summary a day. My first test call worked (200).
+- **The real reason (29 Dec).** The backup on GitHub still failed, so we made it write down Render's own reason: `hibernate-rate-limited`. Render limits who may wake a sleeping
+  free server, and it refuses GitHub's ubuntu computers. In a test, 3 of them knocked 36 times and never woke it. Waiting longer could not help.
+- **Third fix (29 Dec).** The backup now runs on a macOS computer. In the test both macOS computers got through on the first try, in under a minute.
 - **Test the second fix.** [after 3 days: how many of the runs started on time and worked]
 
 ## F6. The runs worked, but had nothing to read

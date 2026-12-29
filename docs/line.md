@@ -49,7 +49,9 @@ These 2 secrets (plus `JOB_SECRET` on Render) also turn on the twice-a-day page 
 (without LINE keys the summary step just says LINE isn't set up).
 
 ### Outside timer: cron-job.org (the main one since 28 Dec)
-GitHub starts its runs 5 to 8 hours late, and the free server is often still asleep. So cron-job.org calls the same addresses on time, and GitHub is the backup.
+GitHub starts its runs 5 to 8 hours late. So cron-job.org calls the same addresses on time, and GitHub is the backup.
+The backup runs on a macOS computer, because Render refuses to wake the free server for GitHub's ubuntu ones (`hibernate-rate-limited`).
+To test only the waking: **Run workflow** → tick **Only wake the server**. It reads no pages and sends no LINE messages.
 All jobs use time zone `Asia/Bangkok`. The jobs that start work use `POST` and the header `X-Job-Secret` = the same text as on Render.
 
 | Job | Address | Crontab expression |

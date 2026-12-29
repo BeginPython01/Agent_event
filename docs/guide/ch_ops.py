@@ -145,8 +145,8 @@ python -m pytest -q -x                           # หยุดที่ test �
 def run_chapters():
     gh = {
         "id": "github", "toc": ".github: รันอัตโนมัติ",
-        "title": "13 · .github/workflows: นาฬิกาปลุกของ Scout",
-        "intro": "<p>GitHub Actions รันฟรีตามเวลาที่ตั้ง (cron) เราใช้มัน <b>แค่ยิง HTTP request</b> ไปที่ Render ไม่ได้รัน Python บน GitHub</p>",
+        "title": "13 · .github/workflows: นาฬิกาปลุกสำรองของ Scout",
+        "intro": "<p>GitHub Actions รันฟรีตามเวลาที่ตั้ง (cron) เราใช้มัน <b>แค่ยิง HTTP request</b> ไปที่ Render ไม่ได้รัน Python บน GitHub ตั้งแต่ 28 ธ.ค. ตัวหลักคือ cron-job.org ส่วนอันนี้เป็น<b>ตัวสำรอง</b> (ดู <code>docs/line.md</code> ข้อ 5)</p>",
         "items": [
             {
                 "path": ".github/workflows/scout-runs.yml",
@@ -155,16 +155,16 @@ def run_chapters():
                 "why": [
                     "key ทั้งหมด (Claude, DB, LINE) อยู่ที่ Render ที่เดียว GitHub รู้แค่ URL + JOB_SECRET = จุดที่ secret รั่วได้น้อยลง",
                     "cron ใช้เวลา UTC: <code>30 0 * * *</code> = 00:30 UTC = 07:30 ไทย (ไทย = UTC+7)",
-                    "Render ฟรีหลับ และตอนหลับตอบ 429/502 เลยเคาะ <code>/health</code> จนกว่าจะตื่นก่อน (เดิมใน ธ.ค. พลาดไป 7 จาก 40 รอบ)",
+                    "Render ฟรีหลับ เลยเคาะ <code>/health</code> ให้ตื่นก่อน และรันบน <b>macOS</b> เพราะ Render ไม่ยอมให้เครื่อง ubuntu ของ GitHub ปลุก (<code>hibernate-rate-limited</code>) เหมือนเบอร์ที่โดนบล็อก โทรซ้ำกี่รอบก็ไม่ติด ต้องใช้เบอร์อื่น",
                     "อ่านเว็บพัง (<code>continue-on-error</code>) ไม่ทำให้สรุปเช้าไม่ส่ง แต่ขั้นสุดท้ายทำให้ทั้งรอบเป็นสีแดง ไม่งั้นพังเงียบ ๆ โดยไม่มีใครรู้",
                     "retry ส่ง LINE ได้ปลอดภัย เพราะ backend ส่งไม่เกินวันละครั้งต่อคน",
                     "ยังไม่ตั้ง secret = บอก “Not set up yet” แล้วจบ ไม่ fail",
                 ],
                 "notes": [
-                    ("on:", "เมื่อไหร่ที่รัน: 2 cron + ปุ่มกดเอง"),
+                    ("on:", "เมื่อไหร่ที่รัน: 2 cron + ปุ่มกดเอง ติ๊ก <code>wake_only</code> = ลองปลุกอย่างเดียว ไม่อ่านเว็บ ไม่ส่ง LINE"),
                     ("jobs:", "ดึง secret มาเป็น env"),
                     ("- name: Check setup", "เช็กว่าตั้ง secret ครบไหม เขียนผลลง <code>GITHUB_OUTPUT</code> ให้ขั้นต่อไปใช้"),
-                    ("- name: Wake the server", "ถาม <code>/health</code> ซ้ำสูงสุด 12 ครั้ง ห่างกัน 45 วิ"),
+                    ("- name: Wake the server", "ถาม <code>/health</code> ซ้ำสูงสุด 12 ครั้ง ห่างกัน 45 วิ และจดเหตุผลของ Render (<code>x-render-routing</code>) ลง log"),
                     ("- name: Read watched pages", "<code>curl -X POST $API_URL/jobs/pipeline -H \"X-Job-Secret: ...\"</code> รอได้ถึง 10 นาที"),
                     ("- name: Send LINE morning summaries", "เฉพาะรอบ 07:30 หรือกดเอง"),
                     ("- name: Report a failed page run", "อ่านเว็บพลาด = รอบนี้ขึ้นสีแดง"),

@@ -203,6 +203,8 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 *28 Dec 2026: I moved the schedule to an outside timer, cron-job.org, and set it up myself. Claude compared 6 services first. GitHub had started the last 14 runs about 5 to 8 hours late, and the free server was often still asleep.*
 
+*29 Dec 2026: Claude found out why the backup on GitHub kept failing. Render refuses to wake a sleeping free server for GitHub's ubuntu computers, so waiting longer didn't help. The backup now runs on a macOS computer.*
+
 ---
 
 ## Template for a new entry
