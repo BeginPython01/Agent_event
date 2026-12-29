@@ -22,40 +22,11 @@ on:
         default: false
 
 jobs:
-  # Render's free server sleeps. When some GitHub computers knock on it, Render answers 429 or 502 right away
-  # and doesn't wake it, however long that computer keeps knocking. So 4 computers in different places knock at
-  # the same time. One that gets through is enough: then the server is awake for all of them.
-  wake:
-    name: Wake the server (${{ matrix.runner }} ${{ matrix.number }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { runner: ubuntu-latest, number: 1 }
-          - { runner: macos-14, number: 2 }   # macOS computers are in another network than the ubuntu ones
-          - { runner: macos-15, number: 3 }
-          - { runner: macos-15-intel, number: 4 }
-    runs-on: ${{ matrix.runner }}
-    continue-on-error: true   # one computer that can't get through is fine, the next job checks the result
-    env:
-      API_URL: ${{ secrets.SCOUT_API_URL }}
-    steps:
-      - name: Knock until it answers
-        run: |
-          if [ -z "$API_URL" ]; then echo "Not set up yet"; exit 0; fi
-          for try in $(seq 1 12); do
-            code=$(curl --silent --output /dev/null --dump-header headers.txt --write-out '%{http_code}' --max-time 90 "$API_URL/health" || true)
-            why=$(grep -i -E '^(x-render-routing|retry-after):' headers.txt | tr -d '\r' | tr '\n' ' ' || true)
-            echo "$(date -u +%T) try $try: $code $why"
-            if [ "$code" = "200" ]; then exit 0; fi
-            sleep 45
-          done
-          echo "::warning::This computer could not wake the server."
-          exit 1
-
   run:
-    needs: wake
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: Render limits who may wake a sleeping free server ("hibernate-rate-limited"), and
+    # GitHub's ubuntu computers almost always get refused. The macOS ones get through (tested on 29 Dec).
+    runs-on: macos-15-intel
+    timeout-minutes: 40
     env:
       API_URL: ${{ secrets.SCOUT_API_URL }}
       JOB_SECRET: ${{ secrets.JOB_SECRET }}
@@ -69,16 +40,19 @@ jobs:
             echo "ready=yes" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Check that the server is awake
+      # Render's free server sleeps. Waking it takes about a minute, and Render holds the request until then.
+      # A 429 or 502 that comes back at once means Render refused to wake it: x-render-routing says why.
+      - name: Wake the server
         if: steps.setup.outputs.ready == 'yes'
         run: |
-          for try in 1 2 3; do
-            code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 90 "$API_URL/health" || true)
-            echo "try $try: $code"
+          for try in $(seq 1 12); do
+            code=$(curl --silent --output /dev/null --dump-header headers.txt --write-out '%{http_code}' --max-time 90 "$API_URL/health" || true)
+            why=$(grep -i '^x-render-routing:' headers.txt | tr -d '\r' || true)
+            echo "try $try: $code $why"
             if [ "$code" = "200" ]; then exit 0; fi
-            sleep 15
+            sleep 45
           done
-          echo "::error::No GitHub computer could wake the server. Look at the 'Wake the server' jobs and the logs on Render."
+          echo "::error::The server did not wake up in 9 minutes. The tries above show Render's reason."
           exit 1
 
       - name: Read watched pages
