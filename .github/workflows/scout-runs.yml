@@ -1,8 +1,9 @@
-# Scout's backup schedule (brief: twice a day, 07:30 and 20:00 Thai time).
-# The main timer is cron-job.org (docs/line.md step 5). Running twice is safe: unchanged pages are skipped,
-# and a student gets at most one LINE summary a day.
+# Scout's runs, twice a day (Thai time).
 #   07:30  read every watched page, then send LINE morning summaries
-#   20:00  read every watched page
+#   20:30  read every watched page
+# cron-job.org is the clock: it presses "Run workflow" here through the GitHub API (docs/line.md step 5).
+# GitHub's own schedule below is the backup, because GitHub starts it 5 to 8 hours late. Running twice is safe:
+# unchanged pages are skipped, and a student gets at most one LINE summary a day.
 # It calls the Scout API on Render, so the database password and API keys stay on Render.
 # Needs 2 repository secrets (Settings > Secrets and variables > Actions):
 #   SCOUT_API_URL  e.g. https://your-backend.onrender.com
@@ -12,14 +13,22 @@ name: Scout runs
 
 on:
   schedule:
-    - cron: "30 0 * * *"   # 00:30 UTC = 07:30 Thai time (GitHub may start a few minutes late)
-    - cron: "0 13 * * *"   # 13:00 UTC = 20:00 Thai time
-  workflow_dispatch:        # "Run workflow" button, for testing
+    - cron: "30 0 * * *"   # 00:30 UTC = 07:30 Thai time (but GitHub starts it hours late)
+    - cron: "30 13 * * *"  # 13:30 UTC = 20:30 Thai time
+  workflow_dispatch:        # started by cron-job.org, or by hand with the "Run workflow" button
     inputs:
-      wake_only:
-        description: "Only wake the server (reads no pages, sends no LINE messages)"
-        type: boolean
-        default: false
+      what:
+        description: "What to do"
+        type: choice
+        default: by time
+        options:
+          - by time       # read pages, and send LINE summaries only before noon (cron-job.org uses this)
+          - everything    # read pages and send LINE summaries now
+          - only wake     # test: reads no pages, sends no LINE messages
+
+# Two runs never work at the same time: the second one waits.
+concurrency:
+  group: scout-runs
 
 jobs:
   run:
@@ -40,6 +49,23 @@ jobs:
             echo "ready=yes" >> "$GITHUB_OUTPUT"
           fi
 
+      # Decided once, here, so the steps below only ask "pages?" and "line?".
+      - name: Decide what to do
+        id: plan
+        env:
+          WHAT: ${{ inputs.what }}                    # empty when GitHub's own schedule starts the run
+          SCHEDULE: ${{ github.event.schedule }}      # empty when cron-job.org or a person starts it
+        run: |
+          hour=$(TZ=Asia/Bangkok date +%H)
+          pages=yes; line=no
+          if [ "$WHAT" = "only wake" ]; then pages=no
+          elif [ "$WHAT" = "everything" ]; then line=yes
+          elif [ "$SCHEDULE" = "30 0 * * *" ]; then line=yes                # the morning backup, even when it is late
+          elif [ -z "$SCHEDULE" ] && [ "$hour" -lt 12 ]; then line=yes      # started on time in the morning
+          fi
+          echo "Thai hour $hour: pages=$pages line=$line"
+          echo "pages=$pages" >> "$GITHUB_OUTPUT"; echo "line=$line" >> "$GITHUB_OUTPUT"
+
       # Render's free server sleeps. Waking it takes about a minute, and Render holds the request until then.
       # A 429 or 502 that comes back at once means Render refused to wake it: x-render-routing says why.
       - name: Wake the server
@@ -57,14 +83,14 @@ jobs:
 
       - name: Read watched pages
         id: pages
-        if: steps.setup.outputs.ready == 'yes' && !inputs.wake_only
+        if: steps.setup.outputs.ready == 'yes' && steps.plan.outputs.pages == 'yes'
         continue-on-error: true   # a broken site shouldn't stop the morning summary (the last step still reports it)
         run: |
           curl --fail-with-body --silent --show-error --max-time 600 --retry 2 --retry-delay 30 \
                -X POST "$API_URL/jobs/pipeline" -H "X-Job-Secret: $JOB_SECRET"
 
       - name: Send LINE morning summaries
-        if: steps.setup.outputs.ready == 'yes' && !inputs.wake_only && (github.event.schedule == '30 0 * * *' || github.event_name == 'workflow_dispatch')
+        if: steps.setup.outputs.ready == 'yes' && steps.plan.outputs.line == 'yes'
         # Retrying is safe: Scout sends at most one summary per student per day.
         run: |
           curl --fail-with-body --silent --show-error --max-time 120 --retry 3 --retry-delay 30 --retry-all-errors \

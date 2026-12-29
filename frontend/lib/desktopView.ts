@@ -74,10 +74,10 @@ export function timeLeftPct(e: EventOut): number {
   return Math.max(6, Math.min(100, 100 - d * 3));
 }
 
-/** Scout reads websites at 07:30 and 20:00 (see .github/workflows/scout-runs.yml, Thai time). */
-const RUNS = [7.5, 20];
+/** Scout reads websites at 07:30 and 20:30 (see .github/workflows/scout-runs.yml, Thai time). */
+const RUNS = [7.5, 20.5];
 
-/** Next run time as "20:00", and how far we are from the last run to the next one (0-100). */
+/** Next run time as "20:30", and how far we are from the last run to the next one (0-100). */
 export function nextRun(now = new Date()): { label: string; pct: number } {
   const h = now.getHours() + now.getMinutes() / 60;
   const next = RUNS.find((r) => r > h) ?? RUNS[0] + 24;

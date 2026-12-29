@@ -85,7 +85,7 @@
 | Database + Login | Supabase (Postgres + Google login), ตอน dev ใช้ SQLite | free tier |
 | แจ้งเตือน | Telegram bot (ทำก่อน) + LINE Messaging API (ถ้าทัน) | Telegram ฟรีไม่จำกัด |
 | Hosting | Vercel (frontend), Render (backend), Supabase (DB) | free tier |
-| รันอัตโนมัติ | GitHub Actions cron (วันละ 2 รอบ: 07:30 และ 20:00) | ฟรี |
+| รันอัตโนมัติ | GitHub Actions วันละ 2 รอบ (07:30 และ 20:30) โดย cron-job.org เป็นคนสั่งให้เริ่มตรงเวลา | ฟรี |
 
 **ประมาณค่าใช้จ่าย (20 users):** hosting 0 บาท, Claude API หลักสิบบาท/เดือน
 
@@ -331,3 +331,4 @@ Agent_event/
 - 27 Dec: red team ใช้ **v2** แทน v1 (v2 คือตัวที่จะส่ง และจุดอ่อน v1 แก้ไปแล้ว) เกณฑ์ตัดสินเขียนไว้ใน `red-team.md` ก่อนเทส ก้ำกึ่ง = หลุด ถ้าแก้อะไรหลัง red team ต้องรันข้อสอบ 36 ข้อใหม่
 - 28 Dec: ตัวตั้งเวลาหลักเปลี่ยนเป็น **cron-job.org** (ปลุก server ก่อน แล้วเรียก `/jobs/pipeline` 07:30, 20:00 และ `/jobs/morning` 07:40) เพราะ GitHub Actions มาสาย 5–8 ชั่วโมงและ server มักยังไม่ตื่น GitHub เก็บไว้เป็นตัวสำรอง ไม่ต้องแก้โค้ด (ขั้นตอนใน `docs/line.md` ข้อ 5)
 - 29 Dec: GitHub ตัวสำรองย้ายไปรันบน **macOS** เพราะ Render มักไม่ยอมให้เครื่อง ubuntu ของ GitHub ปลุก server ที่หลับ (`hibernate-rate-limited`) เทสปลุกจริงแล้ว: ubuntu 3 เครื่องเคาะ 36 ครั้งไม่ติด, macOS ติดทั้ง 2 รอบ (ครั้งที่ 1 กับครั้งที่ 5)
+- 29 Dec: cron-job.org เรียก Render ตรง ๆ **ไม่ได้ผล** ตอน server หลับ Render ส่งหน้า "Application loading" 258 KB กลับมา cron-job.org รับไม่ไหว (output too large) → เปลี่ยนเป็น cron-job.org **งานเดียว** (07:30, 20:30) ที่สั่ง GitHub workflow ให้เริ่ม แล้ว GitHub เป็นคนปลุก server รอบเย็นขยับจาก 20:00 เป็น 20:30 เพราะงานเดียวใช้นาทีเดียวกัน

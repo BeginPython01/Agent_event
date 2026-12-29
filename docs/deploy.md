@@ -5,7 +5,7 @@
 | Database | Supabase Postgres | Render's free disk is wiped on every restart, so SQLite would lose data |
 | Backend (FastAPI) | Render, Web Service, Free | runs Python, deploys from GitHub on every push to `main` |
 | Frontend (Next.js) | Vercel, Hobby | made by the Next.js team, zero config |
-| Timer | cron-job.org, Free (GitHub Actions = backup) | made for exact times; GitHub starts our runs 5 to 8 hours late |
+| Timer | cron-job.org, Free, starts a GitHub Actions workflow | cron-job.org is on time; GitHub can wake Render. Neither can do both |
 
 ## 1. Database URL (Supabase)
 Supabase → **Connect** (top bar) → **Session pooler** → copy the URI and put your database password in place of `[YOUR-PASSWORD]`.
@@ -38,8 +38,9 @@ This URL contains your password: paste it only into Render, never into chat or g
 - Render free sleeps after 15 min without visitors; the first request then takes ~30-60 s.
 - Gmail/Calendar runs (`python -m src.email_run`) still run on your own computer until Phase 5. Set the same
   `DATABASE_URL` in your local `backend/.env` so their results show up on the website.
-- Twice-a-day runs + LINE morning summary: set `JOB_SECRET` on Render (`docs/line.md` step 3), then add the jobs on cron-job.org
-  (table in `docs/line.md` step 5). It wakes the server first, then reads the pages (07:30, 20:00) and sends LINE (07:40), Thai time.
-- GitHub Actions is the backup timer and needs its 2 secrets (`docs/line.md` step 5). Running both is safe: unchanged pages are
+- Twice-a-day runs + LINE morning summary: set `JOB_SECRET` on Render (`docs/line.md` step 3), then follow `docs/line.md` step 5.
+  cron-job.org starts the GitHub workflow at 07:30 and 20:30 (Thai time). The workflow wakes the server, reads the pages, and sends LINE in the morning.
+- GitHub also has its own schedule in the workflow as a backup. Running both is safe: unchanged pages are
   skipped, and a student gets at most one summary a day.
-- New `JOB_SECRET`? Change it in all 3 places: Render, cron-job.org and GitHub. A timer with the old one gets 403.
+- New `JOB_SECRET`? Change it in both places: Render and GitHub. A run with the old one gets 403.
+- The GitHub key on cron-job.org expires. After that day the runs stop with 401: make a new one (`docs/line.md` step 5b).

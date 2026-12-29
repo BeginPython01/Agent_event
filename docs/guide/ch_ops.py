@@ -145,12 +145,12 @@ python -m pytest -q -x                           # หยุดที่ test �
 def run_chapters():
     gh = {
         "id": "github", "toc": ".github: รันอัตโนมัติ",
-        "title": "13 · .github/workflows: นาฬิกาปลุกสำรองของ Scout",
-        "intro": "<p>GitHub Actions รันฟรีตามเวลาที่ตั้ง (cron) เราใช้มัน <b>แค่ยิง HTTP request</b> ไปที่ Render ไม่ได้รัน Python บน GitHub ตั้งแต่ 28 ธ.ค. ตัวหลักคือ cron-job.org ส่วนอันนี้เป็น<b>ตัวสำรอง</b> (ดู <code>docs/line.md</code> ข้อ 5)</p>",
+        "title": "13 · .github/workflows: คนปลุก Scout",
+        "intro": "<p>GitHub Actions รันฟรีตามเวลาที่ตั้ง (cron) เราใช้มัน <b>แค่ยิง HTTP request</b> ไปที่ Render ไม่ได้รัน Python บน GitHub <b>cron-job.org</b> เป็นนาฬิกาที่สั่งให้ workflow นี้เริ่มตรงเวลา เพราะ GitHub เริ่มเองช้า 5–8 ชั่วโมง (ดู <code>docs/line.md</code> ข้อ 5)</p>",
         "items": [
             {
                 "path": ".github/workflows/scout-runs.yml",
-                "what": "07:30 = อ่านเว็บ + ส่ง LINE, 20:00 = อ่านเว็บอย่างเดียว (เวลาไทย) และมีปุ่ม Run workflow ไว้ทดสอบ",
+                "what": "07:30 = อ่านเว็บ + ส่ง LINE, 20:30 = อ่านเว็บอย่างเดียว (เวลาไทย) และมีปุ่ม Run workflow ไว้ทดสอบ",
                 "analogy": "เหมือนตั้ง <b>นาฬิกาปลุก</b> ที่โทรไปปลุกพนักงาน (Render) ให้เริ่มงาน นาฬิกาไม่ต้องรู้วิธีทำงาน รู้แค่เบอร์โทร (SCOUT_API_URL) กับรหัสลับ (JOB_SECRET)",
                 "why": [
                     "key ทั้งหมด (Claude, DB, LINE) อยู่ที่ Render ที่เดียว GitHub รู้แค่ URL + JOB_SECRET = จุดที่ secret รั่วได้น้อยลง",
@@ -161,12 +161,13 @@ def run_chapters():
                     "ยังไม่ตั้ง secret = บอก “Not set up yet” แล้วจบ ไม่ fail",
                 ],
                 "notes": [
-                    ("on:", "เมื่อไหร่ที่รัน: 2 cron + ปุ่มกดเอง ติ๊ก <code>wake_only</code> = ลองปลุกอย่างเดียว ไม่อ่านเว็บ ไม่ส่ง LINE"),
+                    ("on:", "เมื่อไหร่ที่รัน: cron-job.org สั่ง, ปุ่มกดเอง หรือ 2 cron สำรอง เลือก <code>only wake</code> = ลองปลุกอย่างเดียว ไม่อ่านเว็บ ไม่ส่ง LINE"),
                     ("jobs:", "ดึง secret มาเป็น env"),
                     ("- name: Check setup", "เช็กว่าตั้ง secret ครบไหม เขียนผลลง <code>GITHUB_OUTPUT</code> ให้ขั้นต่อไปใช้"),
+                    ("- name: Decide what to do", "ดูว่าใครสั่งและกี่โมง แล้วสรุปเป็น 2 คำตอบ: อ่านเว็บไหม ส่ง LINE ไหม ขั้นต่อไปแค่ถาม 2 คำตอบนี้"),
                     ("- name: Wake the server", "ถาม <code>/health</code> ซ้ำสูงสุด 12 ครั้ง ห่างกัน 45 วิ และจดเหตุผลของ Render (<code>x-render-routing</code>) ลง log"),
                     ("- name: Read watched pages", "<code>curl -X POST $API_URL/jobs/pipeline -H \"X-Job-Secret: ...\"</code> รอได้ถึง 10 นาที"),
-                    ("- name: Send LINE morning summaries", "เฉพาะรอบ 07:30 หรือกดเอง"),
+                    ("- name: Send LINE morning summaries", "เฉพาะรอบเช้า หรือกดเองแล้วเลือก everything"),
                     ("- name: Report a failed page run", "อ่านเว็บพลาด = รอบนี้ขึ้นสีแดง"),
                 ],
             },
