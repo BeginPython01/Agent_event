@@ -1,4 +1,6 @@
-# Scout's schedule (brief: twice a day, 07:30 and 20:00 Thai time).
+# Scout's backup schedule (brief: twice a day, 07:30 and 20:00 Thai time).
+# The main timer is cron-job.org (docs/line.md step 5). Running twice is safe: unchanged pages are skipped,
+# and a student gets at most one LINE summary a day.
 #   07:30  read every watched page, then send LINE morning summaries
 #   20:00  read every watched page
 # It calls the Scout API on Render, so the database password and API keys stay on Render.
@@ -13,9 +15,46 @@ on:
     - cron: "30 0 * * *"   # 00:30 UTC = 07:30 Thai time (GitHub may start a few minutes late)
     - cron: "0 13 * * *"   # 13:00 UTC = 20:00 Thai time
   workflow_dispatch:        # "Run workflow" button, for testing
+    inputs:
+      wake_only:
+        description: "Only wake the server (reads no pages, sends no LINE messages)"
+        type: boolean
+        default: false
 
 jobs:
+  # Render's free server sleeps. When some GitHub computers knock on it, Render answers 429 or 502 right away
+  # and doesn't wake it, however long that computer keeps knocking. So 4 computers in different places knock at
+  # the same time. One that gets through is enough: then the server is awake for all of them.
+  wake:
+    name: Wake the server (${{ matrix.runner }} ${{ matrix.number }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, number: 1 }
+          - { runner: ubuntu-latest, number: 2 }
+          - { runner: ubuntu-latest, number: 3 }
+          - { runner: macos-latest, number: 4 }   # macOS computers are in another network than the ubuntu ones
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: true   # one computer that can't get through is fine, the next job checks the result
+    env:
+      API_URL: ${{ secrets.SCOUT_API_URL }}
+    steps:
+      - name: Knock until it answers
+        run: |
+          if [ -z "$API_URL" ]; then echo "Not set up yet"; exit 0; fi
+          for try in $(seq 1 12); do
+            code=$(curl --silent --output /dev/null --dump-header headers.txt --write-out '%{http_code}' --max-time 90 "$API_URL/health" || true)
+            why=$(grep -i -E '^(x-render-routing|retry-after):' headers.txt | tr -d '\r' | tr '\n' ' ' || true)
+            echo "$(date -u +%T) try $try: $code $why"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 45
+          done
+          echo "::warning::This computer could not wake the server."
+          exit 1
+
   run:
+    needs: wake
     runs-on: ubuntu-latest
     env:
       API_URL: ${{ secrets.SCOUT_API_URL }}
@@ -30,30 +69,28 @@ jobs:
             echo "ready=yes" >> "$GITHUB_OUTPUT"
           fi
 
-      # Render's free server sleeps, and while it sleeps it answers 429 or 502. In December 7 of 40 runs
-      # gave up too early because of that. So first knock on /health until it is really awake.
-      - name: Wake the server
+      - name: Check that the server is awake
         if: steps.setup.outputs.ready == 'yes'
         run: |
-          for try in $(seq 1 12); do
+          for try in 1 2 3; do
             code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 90 "$API_URL/health" || true)
             echo "try $try: $code"
             if [ "$code" = "200" ]; then exit 0; fi
-            sleep 45
+            sleep 15
           done
-          echo "::error::The server did not wake up in 9 minutes. Look at the logs on Render."
+          echo "::error::No GitHub computer could wake the server. Look at the 'Wake the server' jobs and the logs on Render."
           exit 1
 
       - name: Read watched pages
         id: pages
-        if: steps.setup.outputs.ready == 'yes'
+        if: steps.setup.outputs.ready == 'yes' && !inputs.wake_only
         continue-on-error: true   # a broken site shouldn't stop the morning summary (the last step still reports it)
         run: |
           curl --fail-with-body --silent --show-error --max-time 600 --retry 2 --retry-delay 30 \
                -X POST "$API_URL/jobs/pipeline" -H "X-Job-Secret: $JOB_SECRET"
 
       - name: Send LINE morning summaries
-        if: steps.setup.outputs.ready == 'yes' && (github.event.schedule == '30 0 * * *' || github.event_name == 'workflow_dispatch')
+        if: steps.setup.outputs.ready == 'yes' && !inputs.wake_only && (github.event.schedule == '30 0 * * *' || github.event_name == 'workflow_dispatch')
         # Retrying is safe: Scout sends at most one summary per student per day.
         run: |
           curl --fail-with-body --silent --show-error --max-time 120 --retry 3 --retry-delay 30 --retry-all-errors \
