@@ -22,7 +22,7 @@ on:
         type: choice
         default: by time
         options:
-          - by time       # read pages, and send LINE summaries only before noon (cron-job.org uses this)
+          - by time       # read pages, and send LINE summaries only from 06:00 to 12:00 (cron-job.org uses this)
           - everything    # read pages and send LINE summaries now
           - only wake     # test: reads no pages, sends no LINE messages
 
@@ -33,7 +33,7 @@ concurrency:
 jobs:
   run:
     # Not ubuntu-latest: Render limits who may wake a sleeping free server ("hibernate-rate-limited"), and
-    # GitHub's ubuntu computers are refused most of the time. A macOS one woke it in both tests on 29 Dec.
+    # GitHub's ubuntu computers are refused most of the time. A macOS one woke it in all 3 tests on 29 Dec.
     runs-on: macos-15-intel
     timeout-minutes: 40
     env:
@@ -61,7 +61,7 @@ jobs:
           if [ "$WHAT" = "only wake" ]; then pages=no
           elif [ "$WHAT" = "everything" ]; then line=yes
           elif [ "$SCHEDULE" = "30 0 * * *" ]; then line=yes                # the morning backup, even when it is late
-          elif [ -z "$SCHEDULE" ] && [ "$hour" -lt 12 ]; then line=yes      # started on time in the morning
+          elif [ -z "$SCHEDULE" ] && [ "$hour" -ge 6 ] && [ "$hour" -lt 12 ]; then line=yes   # started in the morning
           fi
           echo "Thai hour $hour: pages=$pages line=$line"
           echo "pages=$pages" >> "$GITHUB_OUTPUT"; echo "line=$line" >> "$GITHUB_OUTPUT"

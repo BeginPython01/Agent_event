@@ -79,8 +79,10 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **Second fix (28 Dec): it failed too.** I moved the schedule to an outside timer, cron-job.org, that called the server directly. My test call worked, but only because the server was awake.
   On 29 Dec all 4 jobs showed "Failed (output too large)": a sleeping Render answers with a 258 KB loading page, and cron-job.org accepts only a few KB.
 - **The real reason for the GitHub failures (29 Dec).** We made the log write down Render's own reason: `hibernate-rate-limited`. Render limits who may wake a sleeping free server, and it refuses GitHub's
-  ubuntu computers most of the time. In a test, 3 of them knocked 36 times and never woke it. A macOS computer woke it in both tests, on the first and on the fifth try.
+  ubuntu computers most of the time. In a test, 3 of them knocked 36 times and never woke it. A macOS computer woke it in all 3 tests: on the first, the fifth and the fifth try.
 - **Third fix (29 Dec).** Each service does the half it is good at: cron-job.org is on time and only tells GitHub to start, and a macOS computer at GitHub wakes the server and does the run.
+- **First full test (29 Dec).** The whole run worked: wake the server, read the pages, call LINE. It waited 10 minutes for a free macOS computer and passed midnight, so it thought it was morning and
+  called the LINE step too. It sent 0 messages. "Morning" now means 06:00 to 12:00.
 - **Lesson.** Test a wake-up while the server is really asleep. A test on an awake server proves nothing.
 - **Test the third fix.** [after 3 days: how many of the runs started on time and worked]
 

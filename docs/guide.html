@@ -9990,7 +9990,7 @@ npx tsc --noEmit &amp;&amp; npm run lint &amp;&amp; npm run build   # เช็�
 <span class="ln">22</span><span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">choice</span>
 <span class="ln">23</span><span class="w">        </span><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">by time</span>
 <span class="ln">24</span><span class="w">        </span><span class="nt">options</span><span class="p">:</span>
-<span class="ln">25</span><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">by time</span><span class="w">       </span><span class="c1"># read pages, and send LINE summaries only before noon (cron-job.org uses this)</span>
+<span class="ln">25</span><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">by time</span><span class="w">       </span><span class="c1"># read pages, and send LINE summaries only from 06:00 to 12:00 (cron-job.org uses this)</span>
 <span class="ln">26</span><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">everything</span><span class="w">    </span><span class="c1"># read pages and send LINE summaries now</span>
 <span class="ln">27</span><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">only wake</span><span class="w">     </span><span class="c1"># test: reads no pages, sends no LINE messages</span>
 <span class="ln">28</span>
@@ -10002,7 +10002,7 @@ npx tsc --noEmit &amp;&amp; npm run lint &amp;&amp; npm run build   # เช็�
 <pre class="code"><span class="ln">33</span><span class="nt">jobs</span><span class="p">:</span>
 <span class="ln">34</span><span class="w">  </span><span class="nt">run</span><span class="p">:</span>
 <span class="ln">35</span><span class="w">    </span><span class="c1"># Not ubuntu-latest: Render limits who may wake a sleeping free server ("hibernate-rate-limited"), and</span>
-<span class="ln">36</span><span class="w">    </span><span class="c1"># GitHub's ubuntu computers are refused most of the time. A macOS one woke it in both tests on 29 Dec.</span>
+<span class="ln">36</span><span class="w">    </span><span class="c1"># GitHub's ubuntu computers are refused most of the time. A macOS one woke it in all 3 tests on 29 Dec.</span>
 <span class="ln">37</span><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">macos-15-intel</span>
 <span class="ln">38</span><span class="w">    </span><span class="nt">timeout-minutes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
 <span class="ln">39</span><span class="w">    </span><span class="nt">env</span><span class="p">:</span>
@@ -10032,7 +10032,7 @@ npx tsc --noEmit &amp;&amp; npm run lint &amp;&amp; npm run build   # เช็�
 <span class="ln">61</span><span class="w">          </span><span class="no">if [ "$WHAT" = "only wake" ]; then pages=no</span>
 <span class="ln">62</span><span class="w">          </span><span class="no">elif [ "$WHAT" = "everything" ]; then line=yes</span>
 <span class="ln">63</span><span class="w">          </span><span class="no">elif [ "$SCHEDULE" = "30 0 * * *" ]; then line=yes                # the morning backup, even when it is late</span>
-<span class="ln">64</span><span class="w">          </span><span class="no">elif [ -z "$SCHEDULE" ] &amp;&amp; [ "$hour" -lt 12 ]; then line=yes      # started on time in the morning</span>
+<span class="ln">64</span><span class="w">          </span><span class="no">elif [ -z "$SCHEDULE" ] &amp;&amp; [ "$hour" -ge 6 ] &amp;&amp; [ "$hour" -lt 12 ]; then line=yes   # started in the morning</span>
 <span class="ln">65</span><span class="w">          </span><span class="no">fi</span>
 <span class="ln">66</span><span class="w">          </span><span class="no">echo "Thai hour $hour: pages=$pages line=$line"</span>
 <span class="ln">67</span><span class="w">          </span><span class="no">echo "pages=$pages" &gt;&gt; "$GITHUB_OUTPUT"; echo "line=$line" &gt;&gt; "$GITHUB_OUTPUT"</span>

@@ -54,7 +54,7 @@ Repo → **Settings** → **Secrets and variables** → **Actions** → **New re
 - `JOB_SECRET` = the same text as on Render
 
 Test: **Actions** tab → **Scout runs** → **Run workflow**, then choose:
-- **by time**: read pages, and send LINE only before noon (this is what cron-job.org uses)
+- **by time**: read pages, and send LINE only from 06:00 to 12:00 Thai time (this is what cron-job.org uses)
 - **everything**: read pages and send LINE now. The log shows e.g. `{"sent":1,"quiet":0,...}`
 - **only wake**: only wake the server, for testing
 
@@ -79,7 +79,7 @@ Copy it straight into cron-job.org. Never paste it into a chat, a file or a scre
 | Header `Content-Type` | `application/json` |
 | Request body | `{"ref":"main"}` |
 
-**Test run** should answer 200 or 204, and a new run appears in the **Actions** tab within a minute.
+**Test run** should answer 200 or 204, and a new run appears in the **Actions** tab within a minute. It can say *Queued* for 10 minutes or so, until GitHub has a free macOS computer.
 401 = the key is wrong or expired. 403 or 404 = the key has no access to this repo or to Actions.
 
 GitHub's own schedule stays in the workflow as a backup. Running twice is safe: unchanged pages are skipped, and a student gets at most one summary a day.
