@@ -155,7 +155,7 @@ def run_chapters():
                 "why": [
                     "key ทั้งหมด (Claude, DB, LINE) อยู่ที่ Render ที่เดียว GitHub รู้แค่ URL + JOB_SECRET = จุดที่ secret รั่วได้น้อยลง",
                     "cron ใช้เวลา UTC: <code>30 0 * * *</code> = 00:30 UTC = 07:30 ไทย (ไทย = UTC+7)",
-                    "Render ฟรีหลับ เลยเคาะ <code>/health</code> ให้ตื่นก่อน และรันบน <b>macOS</b> เพราะ Render ไม่ยอมให้เครื่อง ubuntu ของ GitHub ปลุก (<code>hibernate-rate-limited</code>) เหมือนเบอร์ที่โดนบล็อก โทรซ้ำกี่รอบก็ไม่ติด ต้องใช้เบอร์อื่น",
+                    "Render ฟรีหลับ เลยเคาะ <code>/health</code> ให้ตื่นก่อน และรันบน <b>macOS</b> เพราะ Render มักไม่ยอมให้เครื่อง ubuntu ของ GitHub ปลุก (<code>hibernate-rate-limited</code>) เหมือนเบอร์ที่โดนบล็อก ต้องโทรจากเบอร์อื่น",
                     "อ่านเว็บพัง (<code>continue-on-error</code>) ไม่ทำให้สรุปเช้าไม่ส่ง แต่ขั้นสุดท้ายทำให้ทั้งรอบเป็นสีแดง ไม่งั้นพังเงียบ ๆ โดยไม่มีใครรู้",
                     "retry ส่ง LINE ได้ปลอดภัย เพราะ backend ส่งไม่เกินวันละครั้งต่อคน",
                     "ยังไม่ตั้ง secret = บอก “Not set up yet” แล้วจบ ไม่ fail",

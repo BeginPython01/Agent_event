@@ -24,7 +24,7 @@ on:
 jobs:
   run:
     # Not ubuntu-latest: Render limits who may wake a sleeping free server ("hibernate-rate-limited"), and
-    # GitHub's ubuntu computers almost always get refused. The macOS ones get through (tested on 29 Dec).
+    # GitHub's ubuntu computers are refused most of the time. A macOS one woke it in both tests on 29 Dec.
     runs-on: macos-15-intel
     timeout-minutes: 40
     env:

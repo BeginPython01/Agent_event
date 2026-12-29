@@ -79,8 +79,8 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **Second fix (28 Dec).** I moved the schedule to an outside timer, cron-job.org. It knocks on the server every 5 minutes for at least 30 minutes before each run, then starts the run.
   GitHub stays as a backup: unchanged pages are skipped, and a student gets at most one LINE summary a day. My first test call worked (200).
 - **The real reason (29 Dec).** The backup on GitHub still failed, so we made it write down Render's own reason: `hibernate-rate-limited`. Render limits who may wake a sleeping
-  free server, and it refuses GitHub's ubuntu computers. In a test, 3 of them knocked 36 times and never woke it. Waiting longer could not help.
-- **Third fix (29 Dec).** The backup now runs on a macOS computer. In the test both macOS computers got through on the first try, in under a minute.
+  free server, and it refuses GitHub's ubuntu computers most of the time. In a test, 3 of them knocked 36 times and never woke it.
+- **Third fix (29 Dec).** The backup now runs on a macOS computer. It woke the server in both tests: once on the first try, once on the fifth. Two tests are not many, so I keep watching it.
 - **Test the second fix.** [after 3 days: how many of the runs started on time and worked]
 
 ## F6. The runs worked, but had nothing to read
