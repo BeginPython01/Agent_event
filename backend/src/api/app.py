@@ -490,7 +490,7 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
 
     @app.post("/jobs/pipeline", response_model=RunSummaryOut, tags=["jobs"], dependencies=[Depends(check_job_secret)])
     def pipeline_job(db: Session = Depends(get_db)):
-        """One Scout run over every watched page (07:30 and 20:00). Unchanged pages cost nothing."""
+        """One Scout run over every watched page (07:30 and 20:30). Unchanged pages cost nothing."""
         return RunSummaryOut(**asdict(run_pipeline(db)))
 
     @app.post("/jobs/morning", response_model=MorningRunOut, tags=["jobs"], dependencies=[Depends(check_job_secret)])

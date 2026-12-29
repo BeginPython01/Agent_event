@@ -203,7 +203,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <text x="20" y="28" class="h">แหล่งข้อมูล</text>
 <rect x="20" y="44" width="190" height="62" rx="12" class="bx"/><text x="34" y="70" class="t">เว็บข่าว MFU + เว็บที่ user เพิ่ม</text><text x="34" y="92" class="s">sources/web.py อ่านอย่างสุภาพ</text>
 <rect x="20" y="180" width="190" height="62" rx="12" class="bx"/><text x="34" y="206" class="t">Gmail ของนักศึกษา</text><text x="34" y="228" class="s">sources/gmail.py (readonly)</text>
-<rect x="20" y="330" width="190" height="62" rx="12" class="bx"/><text x="34" y="356" class="t">GitHub Actions (นาฬิกาปลุก)</text><text x="34" y="378" class="s">07:30 และ 20:00 ทุกวัน</text>
+<rect x="20" y="330" width="190" height="62" rx="12" class="bx"/><text x="34" y="356" class="t">GitHub Actions (นาฬิกาปลุก)</text><text x="34" y="378" class="s">07:30 และ 20:30 ทุกวัน</text>
 <!-- backend -->
 <rect x="250" y="16" width="460" height="430" rx="20" class="big"/>
 <text x="268" y="42" class="h">Backend: FastAPI บน Render (backend/src)</text>
@@ -242,7 +242,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <div class="box analogy"><b>เปรียบเทียบ</b>นึกถึง Scout เป็น <b>ร้านอาหาร</b>: แหล่งข้อมูล (เว็บ, อีเมล) คือตลาดสด
 <code>pipeline.py</code> คือครัวที่เอาวัตถุดิบมาทำ, Claude คือเชฟที่หั่นของเก่ง แต่บางทีก็มั่ว,
 <code>eligibility.py</code> คือผู้จัดการที่เช็กใบสั่งตามกฎเป๊ะ ๆ, ฐานข้อมูล Supabase คือตู้เย็น,
-<code>api/app.py</code> คือพนักงานหน้าร้านที่รับออร์เดอร์, frontend คือหน้าร้านที่ลูกค้าเห็น, GitHub Actions คือนาฬิกาปลุกให้ครัวเปิดตอน 07:30 และ 20:00
+<code>api/app.py</code> คือพนักงานหน้าร้านที่รับออร์เดอร์, frontend คือหน้าร้านที่ลูกค้าเห็น, cron-job.org คือนาฬิกาปลุกตอน 07:30 และ 20:30 ส่วน GitHub Actions คือคนที่เดินไปเปิดครัว
 ส่วน LINE คือ delivery ที่ส่งสรุปไปถึงบ้าน</div>
 <h3>4 ที่ที่โค้ดรันอยู่</h3>
 <table>
@@ -259,7 +259,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <p>สมมติคณะลงข่าว <b>“Workshop Git &amp; GitHub เบื้องต้น ปิดรับ 12 ธ.ค. 2569”</b> ในเว็บข่าว MFU มาดูว่ามันเดินทางผ่านไฟล์ไหนบ้าง</p>
 <ol class="steps">
-<li><b>07:30 นาฬิกาปลุกดัง</b><br>GitHub Actions ยิง <code>POST /jobs/pipeline</code> ไปที่ Render พร้อม header <code>X-Job-Secret</code> (รหัสลับที่รู้กันแค่ GitHub กับ Render)
+<li><b>07:30 นาฬิกาปลุกดัง</b><br>cron-job.org สั่ง GitHub Actions ให้เริ่ม แล้ว GitHub ปลุก server และยิง <code>POST /jobs/pipeline</code> ไปที่ Render พร้อม header <code>X-Job-Secret</code> (รหัสลับที่รู้กันแค่ GitHub กับ Render)
 <div class="where">.github/workflows/scout-runs.yml → api/app.py <code>pipeline_job()</code> + <code>check_job_secret()</code></div></li>
 <li><b>อ่านหน้ารวมข่าว</b><br>รวม URL ที่หลายคนติดตามซ้ำกันให้เหลืออันเดียว เช็ก robots.txt ส่ง User-Agent บอกว่าเราเป็นใคร แปลง HTML เป็นข้อความ (อ่านแค่ <code>&lt;main&gt;</code>)
 <div class="where">pipeline.py <code>run_pipeline()</code> → sources/web.py <code>fetch_url()</code>, <code>html_to_text()</code></div></li>
@@ -1292,7 +1292,7 @@ python -m src.main --url https://mfu.ac.th/news/news-seminar.html --follow news-
 <span class="ln">6</span><span class="sd">                              Claude extract ─&gt; save events ─&gt; eligibility ─&gt; log</span>
 <span class="ln">7</span>
 <span class="ln">8</span><span class="sd">Run it with:  python -m src.pipeline</span>
-<span class="ln">9</span><span class="sd">On the server, GitHub Actions calls POST /jobs/pipeline at 07:30 and 20:00 (.github/workflows/scout-runs.yml).</span>
+<span class="ln">9</span><span class="sd">On the server, GitHub Actions calls POST /jobs/pipeline at 07:30 and 20:30 (.github/workflows/scout-runs.yml).</span>
 <span class="ln">10</span>
 <span class="ln">11</span><span class="sd">`fetch` and `extract` are parameters so tests can pass fakes: no internet,</span>
 <span class="ln">12</span><span class="sd">no API key, and we can count exactly how many times the LLM was called.</span>
@@ -4045,7 +4045,7 @@ GitHub Actions 07:30 → POST /jobs/morning → build_briefing() → ด่ว�
 <span class="ln">490</span>
 <span class="ln">491</span>    <span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/jobs/pipeline"</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">RunSummaryOut</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"jobs"</span><span class="p">],</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">check_job_secret</span><span class="p">)])</span>
 <span class="ln">492</span>    <span class="k">def</span><span class="w"> </span><span class="nf">pipeline_job</span><span class="p">(</span><span class="n">db</span><span class="p">:</span> <span class="n">Session</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_db</span><span class="p">)):</span>
-<span class="ln">493</span><span class="w">        </span><span class="sd">"""One Scout run over every watched page (07:30 and 20:00). Unchanged pages cost nothing."""</span>
+<span class="ln">493</span><span class="w">        </span><span class="sd">"""One Scout run over every watched page (07:30 and 20:30). Unchanged pages cost nothing."""</span>
 <span class="ln">494</span>        <span class="k">return</span> <span class="n">RunSummaryOut</span><span class="p">(</span><span class="o">**</span><span class="n">asdict</span><span class="p">(</span><span class="n">run_pipeline</span><span class="p">(</span><span class="n">db</span><span class="p">)))</span>
 <span class="ln">495</span>
 <span class="ln">496</span>    <span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/jobs/morning"</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">MorningRunOut</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"jobs"</span><span class="p">],</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">check_job_secret</span><span class="p">)])</span>
@@ -9958,87 +9958,125 @@ npx tsc --noEmit &amp;&amp; npm run lint &amp;&amp; npm run build   # เช็�
 <p>รัน <code>npm run dev</code> เปิด <code>http://localhost:3000/demo</code> แล้วลองกดแท็บใหม่ จะเห็นว่าแท็บทำงานเลยโดยไม่ได้แตะกฎใน <code>page.tsx</code> แต่เส้นสีฟ้าใต้แท็บจะกว้างไม่พอดี เพราะ page.tsx เขียนไว้ว่ามี 3 แท็บ (<code>grid-cols-3</code>, <code>w-1/3</code>) ลองหาแล้วแก้เป็น 4 ดู (เสร็จแล้วจะเก็บหรือ <code>git checkout</code> ทิ้งก็ได้)</p></div>
 </section>
 <section class="chapter" id="github">
-<h2>13 · .github/workflows: นาฬิกาปลุกของ Scout</h2>
-<p>GitHub Actions รันฟรีตามเวลาที่ตั้ง (cron) เราใช้มัน <b>แค่ยิง HTTP request</b> ไปที่ Render ไม่ได้รัน Python บน GitHub</p>
+<h2>13 · .github/workflows: คนปลุก Scout</h2>
+<p>GitHub Actions รันฟรีตามเวลาที่ตั้ง (cron) เราใช้มัน <b>แค่ยิง HTTP request</b> ไปที่ Render ไม่ได้รัน Python บน GitHub <b>cron-job.org</b> เป็นนาฬิกาที่สั่งให้ workflow นี้เริ่มตรงเวลา เพราะ GitHub เริ่มเองช้า 5–8 ชั่วโมง (ดู <code>docs/line.md</code> ข้อ 5)</p>
 <div class="file" id="f-github-workflows-scout-runs-yml">
-<h4><code>.github/workflows/scout-runs.yml</code> <span class="muted">· 67 บรรทัด</span></h4>
-<p>07:30 = อ่านเว็บ + ส่ง LINE, 20:00 = อ่านเว็บอย่างเดียว (เวลาไทย) และมีปุ่ม Run workflow ไว้ทดสอบ</p>
+<h4><code>.github/workflows/scout-runs.yml</code> <span class="muted">· 104 บรรทัด</span></h4>
+<p>07:30 = อ่านเว็บ + ส่ง LINE, 20:30 = อ่านเว็บอย่างเดียว (เวลาไทย) และมีปุ่ม Run workflow ไว้ทดสอบ</p>
 <div class="box analogy"><b>เปรียบเทียบ</b>เหมือนตั้ง <b>นาฬิกาปลุก</b> ที่โทรไปปลุกพนักงาน (Render) ให้เริ่มงาน นาฬิกาไม่ต้องรู้วิธีทำงาน รู้แค่เบอร์โทร (SCOUT_API_URL) กับรหัสลับ (JOB_SECRET)</div>
-<div class="box why"><b>ทำไมออกแบบแบบนี้</b><ul><li>key ทั้งหมด (Claude, DB, LINE) อยู่ที่ Render ที่เดียว GitHub รู้แค่ URL + JOB_SECRET = จุดที่ secret รั่วได้น้อยลง</li><li>cron ใช้เวลา UTC: <code>30 0 * * *</code> = 00:30 UTC = 07:30 ไทย (ไทย = UTC+7)</li><li>Render ฟรีหลับ และตอนหลับตอบ 429/502 เลยเคาะ <code>/health</code> จนกว่าจะตื่นก่อน (เดิมใน ธ.ค. พลาดไป 7 จาก 40 รอบ)</li><li>อ่านเว็บพัง (<code>continue-on-error</code>) ไม่ทำให้สรุปเช้าไม่ส่ง แต่ขั้นสุดท้ายทำให้ทั้งรอบเป็นสีแดง ไม่งั้นพังเงียบ ๆ โดยไม่มีใครรู้</li><li>retry ส่ง LINE ได้ปลอดภัย เพราะ backend ส่งไม่เกินวันละครั้งต่อคน</li><li>ยังไม่ตั้ง secret = บอก “Not set up yet” แล้วจบ ไม่ fail</li></ul></div>
-<details class="src"><summary>📄 อ่านโค้ดเต็ม + คำอธิบายทีละช่วง</summary><pre class="code"><span class="ln">1</span><span class="c1"># Scout's schedule (brief: twice a day, 07:30 and 20:00 Thai time).</span>
+<div class="box why"><b>ทำไมออกแบบแบบนี้</b><ul><li>key ทั้งหมด (Claude, DB, LINE) อยู่ที่ Render ที่เดียว GitHub รู้แค่ URL + JOB_SECRET = จุดที่ secret รั่วได้น้อยลง</li><li>cron ใช้เวลา UTC: <code>30 0 * * *</code> = 00:30 UTC = 07:30 ไทย (ไทย = UTC+7)</li><li>Render ฟรีหลับ เลยเคาะ <code>/health</code> ให้ตื่นก่อน และรันบน <b>macOS</b> เพราะ Render มักไม่ยอมให้เครื่อง ubuntu ของ GitHub ปลุก (<code>hibernate-rate-limited</code>) เหมือนเบอร์ที่โดนบล็อก ต้องโทรจากเบอร์อื่น</li><li>อ่านเว็บพัง (<code>continue-on-error</code>) ไม่ทำให้สรุปเช้าไม่ส่ง แต่ขั้นสุดท้ายทำให้ทั้งรอบเป็นสีแดง ไม่งั้นพังเงียบ ๆ โดยไม่มีใครรู้</li><li>retry ส่ง LINE ได้ปลอดภัย เพราะ backend ส่งไม่เกินวันละครั้งต่อคน</li><li>ยังไม่ตั้ง secret = บอก “Not set up yet” แล้วจบ ไม่ fail</li></ul></div>
+<details class="src"><summary>📄 อ่านโค้ดเต็ม + คำอธิบายทีละช่วง</summary><pre class="code"><span class="ln">1</span><span class="c1"># Scout's runs, twice a day (Thai time).</span>
 <span class="ln">2</span><span class="c1">#   07:30  read every watched page, then send LINE morning summaries</span>
-<span class="ln">3</span><span class="c1">#   20:00  read every watched page</span>
-<span class="ln">4</span><span class="c1"># It calls the Scout API on Render, so the database password and API keys stay on Render.</span>
-<span class="ln">5</span><span class="c1"># Needs 2 repository secrets (Settings &gt; Secrets and variables &gt; Actions):</span>
-<span class="ln">6</span><span class="c1">#   SCOUT_API_URL  e.g. https://your-backend.onrender.com</span>
-<span class="ln">7</span><span class="c1">#   JOB_SECRET     the same random text as JOB_SECRET on Render</span>
-<span class="ln">8</span><span class="c1"># Without them the job just says "not set up yet" and stops. See docs/line.md step 5.</span>
-<span class="ln">9</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Scout runs</span>
-<span class="ln">10</span></pre>
-<div class="cnote"><span class="cl">บรรทัด 11–16</span>เมื่อไหร่ที่รัน: 2 cron + ปุ่มกดเอง</div>
-<pre class="code"><span class="ln">11</span><span class="nt">on</span><span class="p">:</span>
-<span class="ln">12</span><span class="w">  </span><span class="nt">schedule</span><span class="p">:</span>
-<span class="ln">13</span><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">cron</span><span class="p">:</span><span class="w"> </span><span class="s">"30</span><span class="nv"> </span><span class="s">0</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*"</span><span class="w">   </span><span class="c1"># 00:30 UTC = 07:30 Thai time (GitHub may start a few minutes late)</span>
-<span class="ln">14</span><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">cron</span><span class="p">:</span><span class="w"> </span><span class="s">"0</span><span class="nv"> </span><span class="s">13</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*"</span><span class="w">   </span><span class="c1"># 13:00 UTC = 20:00 Thai time</span>
-<span class="ln">15</span><span class="w">  </span><span class="nt">workflow_dispatch</span><span class="p">:</span><span class="w">        </span><span class="c1"># "Run workflow" button, for testing</span>
-<span class="ln">16</span></pre>
-<div class="cnote"><span class="cl">บรรทัด 17–23</span>ดึง secret มาเป็น env</div>
-<pre class="code"><span class="ln">17</span><span class="nt">jobs</span><span class="p">:</span>
-<span class="ln">18</span><span class="w">  </span><span class="nt">run</span><span class="p">:</span>
-<span class="ln">19</span><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
-<span class="ln">20</span><span class="w">    </span><span class="nt">env</span><span class="p">:</span>
-<span class="ln">21</span><span class="w">      </span><span class="nt">API_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.SCOUT_API_URL }}</span>
-<span class="ln">22</span><span class="w">      </span><span class="nt">JOB_SECRET</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.JOB_SECRET }}</span>
-<span class="ln">23</span><span class="w">    </span><span class="nt">steps</span><span class="p">:</span></pre>
-<div class="cnote"><span class="cl">บรรทัด 24–34</span>เช็กว่าตั้ง secret ครบไหม เขียนผลลง <code>GITHUB_OUTPUT</code> ให้ขั้นต่อไปใช้</div>
-<pre class="code"><span class="ln">24</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Check setup</span>
-<span class="ln">25</span><span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">setup</span>
-<span class="ln">26</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<span class="ln">27</span><span class="w">          </span><span class="no">if [ -z "$API_URL" ] || [ -z "$JOB_SECRET" ]; then</span>
-<span class="ln">28</span><span class="w">            </span><span class="no">echo "Not set up yet (add SCOUT_API_URL and JOB_SECRET secrets)"; echo "ready=no" &gt;&gt; "$GITHUB_OUTPUT"</span>
-<span class="ln">29</span><span class="w">          </span><span class="no">else</span>
-<span class="ln">30</span><span class="w">            </span><span class="no">echo "ready=yes" &gt;&gt; "$GITHUB_OUTPUT"</span>
-<span class="ln">31</span><span class="w">          </span><span class="no">fi</span>
-<span class="ln">32</span>
-<span class="ln">33</span><span class="w">      </span><span class="c1"># Render's free server sleeps, and while it sleeps it answers 429 or 502. In December 7 of 40 runs</span>
-<span class="ln">34</span><span class="w">      </span><span class="c1"># gave up too early because of that. So first knock on /health until it is really awake.</span></pre>
-<div class="cnote"><span class="cl">บรรทัด 35–46</span>ถาม <code>/health</code> ซ้ำสูงสุด 12 ครั้ง ห่างกัน 45 วิ</div>
-<pre class="code"><span class="ln">35</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Wake the server</span>
-<span class="ln">36</span><span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">steps.setup.outputs.ready == 'yes'</span>
-<span class="ln">37</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<span class="ln">38</span><span class="w">          </span><span class="no">for try in $(seq 1 12); do</span>
-<span class="ln">39</span><span class="w">            </span><span class="no">code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 90 "$API_URL/health" || true)</span>
-<span class="ln">40</span><span class="w">            </span><span class="no">echo "try $try: $code"</span>
-<span class="ln">41</span><span class="w">            </span><span class="no">if [ "$code" = "200" ]; then exit 0; fi</span>
-<span class="ln">42</span><span class="w">            </span><span class="no">sleep 45</span>
-<span class="ln">43</span><span class="w">          </span><span class="no">done</span>
-<span class="ln">44</span><span class="w">          </span><span class="no">echo "::error::The server did not wake up in 9 minutes. Look at the logs on Render."</span>
-<span class="ln">45</span><span class="w">          </span><span class="no">exit 1</span>
-<span class="ln">46</span></pre>
-<div class="cnote"><span class="cl">บรรทัด 47–54</span><code>curl -X POST $API_URL/jobs/pipeline -H "X-Job-Secret: ..."</code> รอได้ถึง 10 นาที</div>
-<pre class="code"><span class="ln">47</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Read watched pages</span>
-<span class="ln">48</span><span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pages</span>
-<span class="ln">49</span><span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">steps.setup.outputs.ready == 'yes'</span>
-<span class="ln">50</span><span class="w">        </span><span class="nt">continue-on-error</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">   </span><span class="c1"># a broken site shouldn't stop the morning summary (the last step still reports it)</span>
-<span class="ln">51</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<span class="ln">52</span><span class="w">          </span><span class="no">curl --fail-with-body --silent --show-error --max-time 600 --retry 2 --retry-delay 30 \</span>
-<span class="ln">53</span><span class="w">               </span><span class="no">-X POST "$API_URL/jobs/pipeline" -H "X-Job-Secret: $JOB_SECRET"</span>
-<span class="ln">54</span></pre>
-<div class="cnote"><span class="cl">บรรทัด 55–62</span>เฉพาะรอบ 07:30 หรือกดเอง</div>
-<pre class="code"><span class="ln">55</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Send LINE morning summaries</span>
-<span class="ln">56</span><span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">steps.setup.outputs.ready == 'yes' &amp;&amp; (github.event.schedule == '30 0 * * *' || github.event_name == 'workflow_dispatch')</span>
-<span class="ln">57</span><span class="w">        </span><span class="c1"># Retrying is safe: Scout sends at most one summary per student per day.</span>
+<span class="ln">3</span><span class="c1">#   20:30  read every watched page</span>
+<span class="ln">4</span><span class="c1"># cron-job.org is the clock: it presses "Run workflow" here through the GitHub API (docs/line.md step 5).</span>
+<span class="ln">5</span><span class="c1"># GitHub's own schedule below is the backup, because GitHub starts it 5 to 8 hours late. Running twice is safe:</span>
+<span class="ln">6</span><span class="c1"># unchanged pages are skipped, and a student gets at most one LINE summary a day.</span>
+<span class="ln">7</span><span class="c1"># It calls the Scout API on Render, so the database password and API keys stay on Render.</span>
+<span class="ln">8</span><span class="c1"># Needs 2 repository secrets (Settings &gt; Secrets and variables &gt; Actions):</span>
+<span class="ln">9</span><span class="c1">#   SCOUT_API_URL  e.g. https://your-backend.onrender.com</span>
+<span class="ln">10</span><span class="c1">#   JOB_SECRET     the same random text as JOB_SECRET on Render</span>
+<span class="ln">11</span><span class="c1"># Without them the job just says "not set up yet" and stops. See docs/line.md step 5.</span>
+<span class="ln">12</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Scout runs</span>
+<span class="ln">13</span></pre>
+<div class="cnote"><span class="cl">บรรทัด 14–32</span>เมื่อไหร่ที่รัน: cron-job.org สั่ง, ปุ่มกดเอง หรือ 2 cron สำรอง เลือก <code>only wake</code> = ลองปลุกอย่างเดียว ไม่อ่านเว็บ ไม่ส่ง LINE</div>
+<pre class="code"><span class="ln">14</span><span class="nt">on</span><span class="p">:</span>
+<span class="ln">15</span><span class="w">  </span><span class="nt">schedule</span><span class="p">:</span>
+<span class="ln">16</span><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">cron</span><span class="p">:</span><span class="w"> </span><span class="s">"30</span><span class="nv"> </span><span class="s">0</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*"</span><span class="w">   </span><span class="c1"># 00:30 UTC = 07:30 Thai time (but GitHub starts it hours late)</span>
+<span class="ln">17</span><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">cron</span><span class="p">:</span><span class="w"> </span><span class="s">"30</span><span class="nv"> </span><span class="s">13</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*"</span><span class="w">  </span><span class="c1"># 13:30 UTC = 20:30 Thai time</span>
+<span class="ln">18</span><span class="w">  </span><span class="nt">workflow_dispatch</span><span class="p">:</span><span class="w">        </span><span class="c1"># started by cron-job.org, or by hand with the "Run workflow" button</span>
+<span class="ln">19</span><span class="w">    </span><span class="nt">inputs</span><span class="p">:</span>
+<span class="ln">20</span><span class="w">      </span><span class="nt">what</span><span class="p">:</span>
+<span class="ln">21</span><span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">"What</span><span class="nv"> </span><span class="s">to</span><span class="nv"> </span><span class="s">do"</span>
+<span class="ln">22</span><span class="w">        </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">choice</span>
+<span class="ln">23</span><span class="w">        </span><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">by time</span>
+<span class="ln">24</span><span class="w">        </span><span class="nt">options</span><span class="p">:</span>
+<span class="ln">25</span><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">by time</span><span class="w">       </span><span class="c1"># read pages, and send LINE summaries only before noon (cron-job.org uses this)</span>
+<span class="ln">26</span><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">everything</span><span class="w">    </span><span class="c1"># read pages and send LINE summaries now</span>
+<span class="ln">27</span><span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">only wake</span><span class="w">     </span><span class="c1"># test: reads no pages, sends no LINE messages</span>
+<span class="ln">28</span>
+<span class="ln">29</span><span class="c1"># Two runs never work at the same time: the second one waits.</span>
+<span class="ln">30</span><span class="nt">concurrency</span><span class="p">:</span>
+<span class="ln">31</span><span class="w">  </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scout-runs</span>
+<span class="ln">32</span></pre>
+<div class="cnote"><span class="cl">บรรทัด 33–42</span>ดึง secret มาเป็น env</div>
+<pre class="code"><span class="ln">33</span><span class="nt">jobs</span><span class="p">:</span>
+<span class="ln">34</span><span class="w">  </span><span class="nt">run</span><span class="p">:</span>
+<span class="ln">35</span><span class="w">    </span><span class="c1"># Not ubuntu-latest: Render limits who may wake a sleeping free server ("hibernate-rate-limited"), and</span>
+<span class="ln">36</span><span class="w">    </span><span class="c1"># GitHub's ubuntu computers are refused most of the time. A macOS one woke it in both tests on 29 Dec.</span>
+<span class="ln">37</span><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">macos-15-intel</span>
+<span class="ln">38</span><span class="w">    </span><span class="nt">timeout-minutes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
+<span class="ln">39</span><span class="w">    </span><span class="nt">env</span><span class="p">:</span>
+<span class="ln">40</span><span class="w">      </span><span class="nt">API_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.SCOUT_API_URL }}</span>
+<span class="ln">41</span><span class="w">      </span><span class="nt">JOB_SECRET</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.JOB_SECRET }}</span>
+<span class="ln">42</span><span class="w">    </span><span class="nt">steps</span><span class="p">:</span></pre>
+<div class="cnote"><span class="cl">บรรทัด 43–52</span>เช็กว่าตั้ง secret ครบไหม เขียนผลลง <code>GITHUB_OUTPUT</code> ให้ขั้นต่อไปใช้</div>
+<pre class="code"><span class="ln">43</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Check setup</span>
+<span class="ln">44</span><span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">setup</span>
+<span class="ln">45</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="ln">46</span><span class="w">          </span><span class="no">if [ -z "$API_URL" ] || [ -z "$JOB_SECRET" ]; then</span>
+<span class="ln">47</span><span class="w">            </span><span class="no">echo "Not set up yet (add SCOUT_API_URL and JOB_SECRET secrets)"; echo "ready=no" &gt;&gt; "$GITHUB_OUTPUT"</span>
+<span class="ln">48</span><span class="w">          </span><span class="no">else</span>
+<span class="ln">49</span><span class="w">            </span><span class="no">echo "ready=yes" &gt;&gt; "$GITHUB_OUTPUT"</span>
+<span class="ln">50</span><span class="w">          </span><span class="no">fi</span>
+<span class="ln">51</span>
+<span class="ln">52</span><span class="w">      </span><span class="c1"># Decided once, here, so the steps below only ask "pages?" and "line?".</span></pre>
+<div class="cnote"><span class="cl">บรรทัด 53–70</span>ดูว่าใครสั่งและกี่โมง แล้วสรุปเป็น 2 คำตอบ: อ่านเว็บไหม ส่ง LINE ไหม ขั้นต่อไปแค่ถาม 2 คำตอบนี้</div>
+<pre class="code"><span class="ln">53</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Decide what to do</span>
+<span class="ln">54</span><span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">plan</span>
+<span class="ln">55</span><span class="w">        </span><span class="nt">env</span><span class="p">:</span>
+<span class="ln">56</span><span class="w">          </span><span class="nt">WHAT</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ inputs.what }}</span><span class="w">                    </span><span class="c1"># empty when GitHub's own schedule starts the run</span>
+<span class="ln">57</span><span class="w">          </span><span class="nt">SCHEDULE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ github.event.schedule }}</span><span class="w">      </span><span class="c1"># empty when cron-job.org or a person starts it</span>
 <span class="ln">58</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<span class="ln">59</span><span class="w">          </span><span class="no">curl --fail-with-body --silent --show-error --max-time 120 --retry 3 --retry-delay 30 --retry-all-errors \</span>
-<span class="ln">60</span><span class="w">               </span><span class="no">-X POST "$API_URL/jobs/morning" -H "X-Job-Secret: $JOB_SECRET"</span>
-<span class="ln">61</span>
-<span class="ln">62</span><span class="w">      </span><span class="c1"># continue-on-error alone makes the whole run look green even when no page was read.</span></pre>
-<div class="cnote"><span class="cl">บรรทัด 63–67</span>อ่านเว็บพลาด = รอบนี้ขึ้นสีแดง</div>
-<pre class="code"><span class="ln">63</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Report a failed page run</span>
-<span class="ln">64</span><span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">always() &amp;&amp; steps.pages.outcome == 'failure'</span>
-<span class="ln">65</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<span class="ln">66</span><span class="w">          </span><span class="no">echo "::error::Scout could not read the watched pages. Open the step 'Read watched pages' to see why."</span>
-<span class="ln">67</span><span class="w">          </span><span class="no">exit 1</span></pre></details>
+<span class="ln">59</span><span class="w">          </span><span class="no">hour=$(TZ=Asia/Bangkok date +%H)</span>
+<span class="ln">60</span><span class="w">          </span><span class="no">pages=yes; line=no</span>
+<span class="ln">61</span><span class="w">          </span><span class="no">if [ "$WHAT" = "only wake" ]; then pages=no</span>
+<span class="ln">62</span><span class="w">          </span><span class="no">elif [ "$WHAT" = "everything" ]; then line=yes</span>
+<span class="ln">63</span><span class="w">          </span><span class="no">elif [ "$SCHEDULE" = "30 0 * * *" ]; then line=yes                # the morning backup, even when it is late</span>
+<span class="ln">64</span><span class="w">          </span><span class="no">elif [ -z "$SCHEDULE" ] &amp;&amp; [ "$hour" -lt 12 ]; then line=yes      # started on time in the morning</span>
+<span class="ln">65</span><span class="w">          </span><span class="no">fi</span>
+<span class="ln">66</span><span class="w">          </span><span class="no">echo "Thai hour $hour: pages=$pages line=$line"</span>
+<span class="ln">67</span><span class="w">          </span><span class="no">echo "pages=$pages" &gt;&gt; "$GITHUB_OUTPUT"; echo "line=$line" &gt;&gt; "$GITHUB_OUTPUT"</span>
+<span class="ln">68</span>
+<span class="ln">69</span><span class="w">      </span><span class="c1"># Render's free server sleeps. Waking it takes about a minute, and Render holds the request until then.</span>
+<span class="ln">70</span><span class="w">      </span><span class="c1"># A 429 or 502 that comes back at once means Render refused to wake it: x-render-routing says why.</span></pre>
+<div class="cnote"><span class="cl">บรรทัด 71–83</span>ถาม <code>/health</code> ซ้ำสูงสุด 12 ครั้ง ห่างกัน 45 วิ และจดเหตุผลของ Render (<code>x-render-routing</code>) ลง log</div>
+<pre class="code"><span class="ln">71</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Wake the server</span>
+<span class="ln">72</span><span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">steps.setup.outputs.ready == 'yes'</span>
+<span class="ln">73</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="ln">74</span><span class="w">          </span><span class="no">for try in $(seq 1 12); do</span>
+<span class="ln">75</span><span class="w">            </span><span class="no">code=$(curl --silent --output /dev/null --dump-header headers.txt --write-out '%{http_code}' --max-time 90 "$API_URL/health" || true)</span>
+<span class="ln">76</span><span class="w">            </span><span class="no">why=$(grep -i '^x-render-routing:' headers.txt | tr -d '\r' || true)</span>
+<span class="ln">77</span><span class="w">            </span><span class="no">echo "try $try: $code $why"</span>
+<span class="ln">78</span><span class="w">            </span><span class="no">if [ "$code" = "200" ]; then exit 0; fi</span>
+<span class="ln">79</span><span class="w">            </span><span class="no">sleep 45</span>
+<span class="ln">80</span><span class="w">          </span><span class="no">done</span>
+<span class="ln">81</span><span class="w">          </span><span class="no">echo "::error::The server did not wake up in 9 minutes. The tries above show Render's reason."</span>
+<span class="ln">82</span><span class="w">          </span><span class="no">exit 1</span>
+<span class="ln">83</span></pre>
+<div class="cnote"><span class="cl">บรรทัด 84–91</span><code>curl -X POST $API_URL/jobs/pipeline -H "X-Job-Secret: ..."</code> รอได้ถึง 10 นาที</div>
+<pre class="code"><span class="ln">84</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Read watched pages</span>
+<span class="ln">85</span><span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pages</span>
+<span class="ln">86</span><span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">steps.setup.outputs.ready == 'yes' &amp;&amp; steps.plan.outputs.pages == 'yes'</span>
+<span class="ln">87</span><span class="w">        </span><span class="nt">continue-on-error</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">   </span><span class="c1"># a broken site shouldn't stop the morning summary (the last step still reports it)</span>
+<span class="ln">88</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="ln">89</span><span class="w">          </span><span class="no">curl --fail-with-body --silent --show-error --max-time 600 --retry 2 --retry-delay 30 \</span>
+<span class="ln">90</span><span class="w">               </span><span class="no">-X POST "$API_URL/jobs/pipeline" -H "X-Job-Secret: $JOB_SECRET"</span>
+<span class="ln">91</span></pre>
+<div class="cnote"><span class="cl">บรรทัด 92–99</span>เฉพาะรอบเช้า หรือกดเองแล้วเลือก everything</div>
+<pre class="code"><span class="ln">92</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Send LINE morning summaries</span>
+<span class="ln">93</span><span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">steps.setup.outputs.ready == 'yes' &amp;&amp; steps.plan.outputs.line == 'yes'</span>
+<span class="ln">94</span><span class="w">        </span><span class="c1"># Retrying is safe: Scout sends at most one summary per student per day.</span>
+<span class="ln">95</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="ln">96</span><span class="w">          </span><span class="no">curl --fail-with-body --silent --show-error --max-time 120 --retry 3 --retry-delay 30 --retry-all-errors \</span>
+<span class="ln">97</span><span class="w">               </span><span class="no">-X POST "$API_URL/jobs/morning" -H "X-Job-Secret: $JOB_SECRET"</span>
+<span class="ln">98</span>
+<span class="ln">99</span><span class="w">      </span><span class="c1"># continue-on-error alone makes the whole run look green even when no page was read.</span></pre>
+<div class="cnote"><span class="cl">บรรทัด 100–104</span>อ่านเว็บพลาด = รอบนี้ขึ้นสีแดง</div>
+<pre class="code"><span class="ln">100</span><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Report a failed page run</span>
+<span class="ln">101</span><span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">always() &amp;&amp; steps.pages.outcome == 'failure'</span>
+<span class="ln">102</span><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="ln">103</span><span class="w">          </span><span class="no">echo "::error::Scout could not read the watched pages. Open the step 'Read watched pages' to see why."</span>
+<span class="ln">104</span><span class="w">          </span><span class="no">exit 1</span></pre></details>
 </div>
 <div class="box exercise"><b>🛠️ ลองทำเอง</b><p>เข้า GitHub repo → แท็บ <b>Actions</b> → <b>Scout runs</b> → เปิดรอบล่าสุด ดู log ขั้น “Read watched pages” ว่า <code>pages_skipped</code> กับ <code>llm_calls</code> เท่าไหร่ ถ้า llm_calls = 0 แปลว่าอะไร? (ไม่มีหน้าไหนเปลี่ยน รอบนั้นค่า Claude = 0 บาท)</p></div>
 </section>

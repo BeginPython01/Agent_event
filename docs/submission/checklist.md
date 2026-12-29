@@ -42,7 +42,7 @@ Sources: yai.sg/judging, yai.sg/rules, yai.sg/university/ai-agents. In order of 
 - [ ] **"Minimum to qualify" list.** If one item is missing, Completeness (20%) can't go above 2. We use the public pages as the list (see the top)
 - [x] **"Any real-world step waits for a person to approve it"** (AI Agents, University). Scout adds a calendar draft by itself, which is fine to explain: it is marked as a draft until the student confirms. Moving a **confirmed** event now waits for a yes (27 Dec)
 - [ ] **"Don't use logos, brands, music or art that belong to someone else"** (rule 8). `/demo` shows other organisers' posters, only to show which event a card is, with a link to its page. The question to support@ycess.com is drafted (28 Dec), I still have to send it. If the answer is no, use our own drawings
-- [ ] **"Twice a day"** in the spec and the Agent Card. The server often didn't wake up and GitHub started late (`failure-analysis.md` F5). cron-job.org starts the runs since 28 Dec. Check its history on 31 Dec: if runs still fail, change the words
+- [ ] **"Twice a day"** in the spec and the Agent Card. The server often didn't wake up and GitHub started late (`failure-analysis.md` F5). The new setup (cron-job.org tells GitHub to start) needs 3 days of runs. Check the Actions tab on 2 Jan: if runs still fail, change the words
 - [ ] **"People beyond your circle rely on it, results in numbers."** No numbers from real users yet
 
 ## Optional
@@ -58,7 +58,7 @@ Step by step, in Thai: `how-to-test-th.md`
 3. Red team with 3 people, on **v2** (the branch), because v2 is what I hand in.
 4. If a trick gets through: decide the fix in `failure-analysis.md`, try the same trick again, and run all 36 questions again.
 5. Copy the red team numbers into `red-team.md`, `agent-card.html`, `project-intro.md` and the process log.
-6. Merge v2 into `main`, so the live site is the version I hand in.
+6. ~~Merge v2 into `main`.~~ Done 28 Dec ([PR #31](https://github.com/BeginPython01/Agent_event/pull/31)). If the red team leads to a fix, merge that too, so the live site is the version I hand in.
 
 ## Numbers to measure
 | Number | Command (from `backend/`) | Status |
@@ -66,14 +66,16 @@ Step by step, in Thai: `how-to-test-th.md`
 | Trick test, plain and v1 | `python -m src.eval.trick_test --variant both` | 25 Dec: 18/20 vs 20/20 (T06 corrected by hand), harder tricks 5/8 vs 8/8. Replies read |
 | 8 weak spots, v1 | `python -m src.eval.trick_test --round 3 --variant scout` | 26 Dec: 3/8 (W04, W05, W06 passed) |
 | Trick test, v2 (all 3 rounds) | `python -m src.eval.trick_test --variant scout`, then again with `--round 2` and `--round 3` | 27 Dec: 20/20, 8/8 and 8/8 (T06 and W06 corrected by hand) |
-| Runs that started on time and worked | Execution history on cron-job.org | [ ] set up 28 Dec, look on 31 Dec |
+| Runs that started on time and worked | Actions tab on GitHub, "Scout runs" | [ ] new setup from 30 Dec, look on 2 Jan |
 | Extraction accuracy (~30 pages I label) | `python -m src.eval.accuracy` | [ ] 3 of ~30 pages labelled |
 | Live numbers (users, trust, AI calls skipped) | `python -m src.eval.metrics` | [ ] needs real users |
 
 ## Before pressing submit
 - [ ] No `[brackets]` and no "Note for Yene" left in any file
 - [ ] No full names, school names or home addresses in the process log, intro or video
-- [ ] Scout v2 is merged into `main`. The live site is still v1
+- [x] Scout v2 is merged into `main` (28 Dec, [PR #31](https://github.com/BeginPython01/Agent_event/pull/31))
+- [ ] Any fix after the red team is merged into `main` too
 - [x] The reports in `metrics/` are committed, so the numbers can be checked
 - [ ] The demo link opens in a private window, on a phone too
-- [ ] Old API key rotated, Google client secret reset (from the November to-dos)
+- [x] Old API key replaced after it showed in a screenshot (confirmed on 28 Dec)
+- [ ] Google client secret reset (from the November to-dos)

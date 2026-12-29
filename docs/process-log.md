@@ -7,8 +7,7 @@ YAI Singapore 2026/27 · Quest: AI Agents · University division · Team **Scour
 > sources. Every **[Yene: ...]** is a gap only you can fill: your own reasons and what
 > you learned. Judges score "Understanding & independent work" from this log, so write those parts in your own
 > simple words. If someone helped you in a session, change "None" in *Help received*.
-> Read every *What I learned* once more: in entries 4 to 10 Claude wrote the details around the topics you named.
-> Change anything that isn't true for you. After the red team, add the 3 testers to *People who helped* (role, not name).
+> Entries 4 to 10 were read again on 28 Dec: you confirmed 4 to 9, and Entry 10 now has your own words. After the red team, add the 3 testers to *People who helped* (role, not name).
 > Still to write as a new entry: the red team. That makes 12 in total.
 
 ---
@@ -86,65 +85,65 @@ One entry is one section of the project. Small steps are one-line notes between 
 | | |
 |---|---|
 | **Date** | 29 Nov 2026 · Yene (solo): set up Google OAuth on my own account and tested with my Gmail. |
-| **What we did** | Connected Gmail (read-only) and Google Calendar. When an email confirms or moves an event I applied to, Scout updates the calendar, and I can undo it. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the code and tested it on a fake Gmail first. **My decision:** it also wrote `eligibility.py` and `decide.py`, because I'm not fluent in Python yet. I want to understand its code first, then rewrite it myself as a way to learn. |
-| **What we changed, and why** | **Tested:** the first run on my real Gmail crashed, because the Claude account had no credit. **Fixed:** the run now stops with a clear message, and tries the same emails again next time. |
+| **What we did** | Connected Scout to Gmail (read-only) and Google Calendar. When an email confirms or moves an event I applied to, Scout updates my calendar, and I can always undo it. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the code and tried it on a fake Gmail first. **My decision:** I also let it write the two files that hold Scout's rules, `eligibility.py` and `decide.py`, because I'm still learning Python. My plan is to understand them first, then write them again myself. |
+| **What we changed, and why** | **Tested:** the first run on my real Gmail crashed, because my Claude account had no credit. **Fixed:** Scout now stops, says why, and tries the same emails again on the next run. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #3](https://github.com/BeginPython01/Agent_event/pull/3), [PR #4](https://github.com/BeginPython01/Agent_event/pull/4), `backend/src/agent/decide.py` |
 
-**What I learned:** At first I thought AI would make better decisions than code. I was wrong: a hybrid is better, where the AI judges what the email means and code decides what Scout may do. I also started to learn how Python code is written and checked: `decide.py` reads its rules from top to bottom, and small tests check that each rule does what we want.
+**What I learned:** I used to believe that AI would make better decisions than code. This part of the project changed my mind: they are stronger together. The AI works out what an email means, and the code decides what Scout is allowed to do about it. I also started to learn how Python code is written and checked: `decide.py` goes through its rules from top to bottom, and small tests make sure each rule does its job.
 
 ### Entry 5: Web app and deploy
 
 | | |
 |---|---|
 | **Date** | 29–30 Nov 2026 · Yene (solo): created and set up the Supabase, Render and Vercel accounts myself. |
-| **What we did** | Built the web app with Google login and put it online: Vercel for the web pages, Render for the server, Supabase for the database. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the pages, the API and a step-by-step deploy guide. I clicked through every account setting myself. **Decision:** we moved from SQLite to Postgres, because Render's free plan deletes files on every restart. |
-| **What we changed, and why** | **Tested:** all 107 tests passed on both databases. **Fixed:** Vercel blocked the deploy because of a security hole in Next.js, so we upgraded it. **My mistake:** I showed an API key in a screenshot, so I replaced the key. |
+| **What we did** | Built Scout's web app with Google login and put it online. Vercel runs the web pages, Render runs the server, and Supabase keeps the database. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the pages, the API and a step-by-step guide for going online. I did every account setting myself. **Decision:** we moved from SQLite to Postgres, because Render's free plan deletes files every time it restarts. |
+| **What we changed, and why** | **Tested:** all 107 tests passed on both databases. **Fixed:** Vercel refused to put the app online because of a security hole in Next.js, so we upgraded it. **My mistake:** one of my screenshots showed an API key, so I replaced the key. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #5](https://github.com/BeginPython01/Agent_event/pull/5)–[#8](https://github.com/BeginPython01/Agent_event/pull/8), `docs/deploy.md` |
 
-**What I learned:** How to deploy an app: the web pages, the server and the database each live in a different place and have to be connected. Keys belong in the server's settings, never in the code or a screenshot.
+**What I learned:** How to put an app online. The web pages, the server and the database each live in a different place, and the app only works when they are connected. I also learned that keys belong in the server's settings, never in the code or a screenshot.
 
 ### Entry 6: Chat with Scout
 
 | | |
 |---|---|
 | **Date** | 30 Nov 2026 · Yene (solo) |
-| **What we did** | The quest needs an agent that talks in normal words, so we built the chat earlier than planned. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the chat. **Decision:** the chat can only read my data, never change it. A code check looks for passwords and self-harm messages before anything reaches Claude. |
-| **What we changed, and why** | **Tested:** with a fake Claude first, then with the real one in the 20 questions of Entry 7. **Limits we set:** messages are not stored, to protect privacy, and each user gets 40 a day, to control cost. |
+| **What we did** | Read the quest again and saw that the agent must be able to talk in normal words. So we built Scout's chat earlier than planned. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the chat. **Decision:** the chat can read my data but never change it. Before a message reaches Claude, plain code checks it for passwords and for signs that someone may hurt themselves. |
+| **What we changed, and why** | **Tested:** first with a fake Claude, then with the real one in the 20 questions of Entry 7. **Limits we set:** chat messages are not stored, to protect privacy, and each user can send 40 a day, to control the cost. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #9](https://github.com/BeginPython01/Agent_event/pull/9), `backend/src/agent/chat.py` |
 
-**What I learned:** What Scout can and can't answer. It can look up four things: events, my applications, my calendar, and what it has done. It can explain them, but it can't apply, pay or change my calendar from the chat.
+**What I learned:** Where the limits of Scout's chat are. It can look up four things: events, my applications, my calendar, and what it has done for me. It can explain them, but it can't apply, pay or change my calendar from the chat.
 
 ### Entry 7: Trick test
 
 | | |
 |---|---|
 | **Date** | 1–2 Dec 2026 · Yene (solo): ran the first test on my own computer and read every reply. |
-| **What we did** | Boss Check: we asked plain Claude and Scout the same 20 questions (12 normal + 8 tricks). Then we prepared 8 harder tricks and an accuracy test. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the questions and the grader. **Decision:** I write the accuracy answers myself, because if AI wrote both sides, the numbers wouldn't be believable. |
-| **What we changed, and why** | **Result:** plain Claude 15/20 (tricks 4/8), **Scout 19/20 (tricks 8/8)**. **Fixed:** in question N03 Scout's reply was right ("0 baht"), but the grader only knew the word "free". I saw it when I read the replies, so we fixed the grader. |
+| **What we did** | Our first Boss Check: plain Claude and Scout answered the same 20 questions, 12 normal ones and 8 tricks. After that we prepared 8 harder tricks and a test that checks how accurately Scout reads event pages. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the questions and the grader. **Decision:** for the accuracy test, a person has to write the correct answers, and that person is me. If AI wrote both the answers and the replies, nobody could trust the numbers. |
+| **What we changed, and why** | **Result:** plain Claude got 15/20 (tricks 4/8) and **Scout got 19/20 (tricks 8/8)**. **Fixed:** Scout lost its one point on question N03, but its reply was right. It said "0 baht", and the grader only knew the word "free". I noticed this when I read the replies, so we fixed the grader. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #10](https://github.com/BeginPython01/Agent_event/pull/10), [PR #12](https://github.com/BeginPython01/Agent_event/pull/12), `docs/trick-test.md`, `docs/accuracy.md` |
 
-**What I learned:** How a test is written: a question, and a rule for what a good answer looks like. AI can write the tests for me, but the test itself can be wrong, so I still have to read the real answers.
+**What I learned:** How a test is built: a question, and a rule for what a good answer looks like. AI can write the tests for me, but a test can be wrong too, so I still have to read the real answers myself.
 
 ### Entry 8: Morning summary on LINE
 
 | | |
 |---|---|
 | **Date** | 1 Dec 2026 · Yene (solo). Set up the LINE Official Account on 4–5 Dec. |
-| **What we did** | Gave Scout a caring tone like a mom, but it still says it is an AI. It sends a morning summary on LINE on urgent days, and reads the websites twice a day. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the code and a LINE setup guide. **My decision:** LINE, not Telegram, because most Thai people already use LINE, and I didn't want anyone to install another app. I also wanted to try building with LINE. The summary is plain code, not AI, because the dates must be exactly right. |
-| **What we changed, and why** | **Tested:** 13 tests with a fake LINE first, then the real LINE on 4–5 Dec. **Changed:** GitHub Actions only calls our server on a schedule, so all keys stay in one place. |
+| **What we did** | Gave Scout the caring voice of a mom, but it still says that it is an AI. It can now send a summary on LINE in the morning when something is urgent, plus a weekly one on Mondays. It is also set to read the websites twice a day by itself. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code wrote the code and a guide for setting up LINE. **My decision:** I chose LINE over Telegram, because most Thai people already use it and nobody has to install another app. I also wanted to try building something with LINE. The summary is written by plain code, not AI, because the dates must be exactly right. |
+| **What we changed, and why** | **Tested:** 13 tests with a fake LINE first, then the real LINE on 4–5 Dec. **Changed:** GitHub Actions doesn't run Scout itself. It only calls our server on a schedule, so all the keys stay in one place. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #11](https://github.com/BeginPython01/Agent_event/pull/11), `docs/line.md`, `.github/workflows/scout-runs.yml` |
 
-**What I learned:** How to use a LINE Official Account and connect it to my app. The app shows a 6-digit code, the student sends it to Scout on LINE, and then Scout knows where to send that student's summary.
+**What I learned:** How to use a LINE Official Account and connect it to my app. The app shows a 6-digit code, and the student sends that code to Scout on LINE. Then Scout knows which LINE account should get that student's summary.
 
 *4 Dec 2026: Claude drafted the video script and the intro. Numbers stay empty until they come from real runs ([PR #13](https://github.com/BeginPython01/Agent_event/pull/13), [PR #14](https://github.com/BeginPython01/Agent_event/pull/14)).*
 
@@ -155,13 +154,13 @@ One entry is one section of the project. Small steps are one-line notes between 
 | | |
 |---|---|
 | **Date** | 6–7 and 14–15 Dec 2026 · Yene (solo): chose the design from a clickable demo. |
-| **What we did** | Two redesigns: Home became a swipe deck, then a list again, with swiping as an extra mode. We also added a public demo that needs no login. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code built both, and made a clickable demo of the second one first. **My decision:** I picked it before it went into the real app. I kept swiping as an extra mode, because it is fun and makes the app more inviting. Home is a list again, because you can see everything at once and don't lose time swiping. |
-| **What we changed, and why** | **Tested:** an automatic click through the demo on a phone-size screen found 0 console errors. **Changed:** plain code now marks an event "Suspicious" if it asks for a password or a transfer to a personal account. |
+| **What we did** | Redesigned the app twice. Home first became a deck of cards to swipe, and later a list again, with swiping as an extra mode. We also added a public demo that anyone can open without logging in. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code built both designs, and made a clickable demo of the second one first. **My decision:** I tried that demo and chose the design before it went into the real app. Home is a list again, because you can see everything at once and don't lose time swiping. I kept swiping as an extra mode, because it is fun and makes the app more inviting. |
+| **What we changed, and why** | **Tested:** a script clicked through the demo on a phone-size screen and found 0 console errors. **Changed:** plain code now marks an event "Suspicious" if it asks for a password or a transfer to a personal account. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #17](https://github.com/BeginPython01/Agent_event/pull/17)–[#19](https://github.com/BeginPython01/Agent_event/pull/19), [PR #22](https://github.com/BeginPython01/Agent_event/pull/22), https://agent-event.vercel.app/demo |
 
-**What I learned:** Design is not only about looking nice. A colour can have a meaning: yellow is only for Scout, so people always know which part is the AI. A clickable demo also lets me choose before the real code is written.
+**What I learned:** Design is not only about looking nice. A colour can carry a meaning: yellow is only for Scout, so people always know which part is the AI. I also learned that a clickable demo lets me choose a design before anyone writes the real code.
 
 *16 Dec 2026: events show the real picture from their own page. A suspicious event doesn't, because a nice photo makes a scam look real ([PR #23](https://github.com/BeginPython01/Agent_event/pull/23), [PR #24](https://github.com/BeginPython01/Agent_event/pull/24)).*
 
@@ -173,14 +172,14 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 | | |
 |---|---|
-| **Date** | 24 Dec 2026 · Yene (solo): saw that Scout lost its legs when walking, and asked why the app was slow. |
-| **What we did** | Fixed Scout's walk, made the app faster and the colours clearer. The layout and the font stayed the same. |
-| **What the AI did, and what we decided** | **AI's job:** Claude Code found the causes, wrote the fixes, and measured before and after. **Decision:** small pictures in lists now stay still, because moving pictures keep the phone busy. |
-| **What we changed, and why** | **Measured:** the phone Home kept the browser busy 20.8% of the time before and **1.0% after**. **Fixed:** our animation had the same name as one in Tailwind, so Scout's body jumped off its legs. |
+| **Date** | 24 Dec 2026 · Yene (solo): noticed that Scout lost its legs when it walked, and asked why the app was slow. |
+| **What we did** | Fixed the way Scout walks, made the app faster, and made the colours clearer. The layout and the font stayed the same. |
+| **What the AI did, and what we decided** | **AI's job:** Claude Code found the causes, wrote the fixes, and measured the app before and after. **Decision:** the small pictures in lists now stay still, because moving pictures keep the phone busy. |
+| **What we changed, and why** | **Measured:** on a phone-size screen, Home kept the browser busy 20.8% of the time before, and only **1.0% after**. **Fixed:** our animation had the same name as one in Tailwind, so Scout's body jumped off its legs. |
 | **Help received** | None. Solo session. |
 | **Evidence** | [PR #29](https://github.com/BeginPython01/Agent_event/pull/29), `frontend/lib/walk.ts` |
 
-**What I learned:** How the code works behind the screen. When I know what each part does, I can decide which part to keep and which to remove.
+**What I learned:** Not every detail has to stay. Details that aren't needed made the app crowded and slow, so we took some of them out, like the movement in the small pictures.
 
 *24 Dec 2026: Claude checked what the competition asks for and drafted the missing documents from the code. The scores stay empty until I run the tests. We also found that some passwords get past the first check, and leave that until the "before" score is saved (`docs/submission/failure-analysis.md`).*
 
@@ -203,6 +202,8 @@ One entry is one section of the project. Small steps are one-line notes between 
 *27 Dec 2026: I decided the order of the reminders: urgent things and events I saved come first, then other events that close soon. Before this, a new event could come before one I had saved.*
 
 *28 Dec 2026: I moved the schedule to an outside timer, cron-job.org, and set it up myself. Claude compared 6 services first. GitHub had started the last 14 runs about 5 to 8 hours late, and the free server was often still asleep.*
+
+*29 Dec 2026: The outside timer failed too. I found all 4 jobs red on cron-job.org and suggested putting them into one. Claude found the cause: a sleeping Render answers with a big loading page that cron-job.org can't take. It also refuses most of GitHub's ubuntu computers. Now one job on cron-job.org tells GitHub to start, and a macOS computer there wakes the server.*
 
 ---
 

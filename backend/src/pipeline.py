@@ -6,7 +6,7 @@
                               Claude extract ─> save events ─> eligibility ─> log
 
 Run it with:  python -m src.pipeline
-On the server, GitHub Actions calls POST /jobs/pipeline at 07:30 and 20:00 (.github/workflows/scout-runs.yml).
+On the server, GitHub Actions calls POST /jobs/pipeline at 07:30 and 20:30 (.github/workflows/scout-runs.yml).
 
 `fetch` and `extract` are parameters so tests can pass fakes: no internet,
 no API key, and we can count exactly how many times the LLM was called.
