@@ -58,7 +58,7 @@ Step by step, in Thai: `how-to-test-th.md`
 3. Red team with 3 people, on **v2** (the branch), because v2 is what I hand in.
 4. If a trick gets through: decide the fix in `failure-analysis.md`, try the same trick again, and run all 36 questions again.
 5. Copy the red team numbers into `red-team.md`, `agent-card.html`, `project-intro.md` and the process log.
-6. Merge v2 into `main`, so the live site is the version I hand in.
+6. ~~Merge v2 into `main`.~~ Done 28 Dec ([PR #31](https://github.com/BeginPython01/Agent_event/pull/31)). If the red team leads to a fix, merge that too, so the live site is the version I hand in.
 
 ## Numbers to measure
 | Number | Command (from `backend/`) | Status |
@@ -73,7 +73,8 @@ Step by step, in Thai: `how-to-test-th.md`
 ## Before pressing submit
 - [ ] No `[brackets]` and no "Note for Yene" left in any file
 - [ ] No full names, school names or home addresses in the process log, intro or video
-- [ ] Scout v2 is merged into `main`. The live site is still v1
+- [x] Scout v2 is merged into `main` (28 Dec, [PR #31](https://github.com/BeginPython01/Agent_event/pull/31))
+- [ ] Any fix after the red team is merged into `main` too
 - [x] The reports in `metrics/` are committed, so the numbers can be checked
 - [ ] The demo link opens in a private window, on a phone too
 - [x] Old API key replaced after it showed in a screenshot (confirmed on 28 Dec)
