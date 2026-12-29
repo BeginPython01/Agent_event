@@ -32,9 +32,9 @@ jobs:
       matrix:
         include:
           - { runner: ubuntu-latest, number: 1 }
-          - { runner: ubuntu-latest, number: 2 }
-          - { runner: ubuntu-latest, number: 3 }
-          - { runner: macos-latest, number: 4 }   # macOS computers are in another network than the ubuntu ones
+          - { runner: macos-14, number: 2 }   # macOS computers are in another network than the ubuntu ones
+          - { runner: macos-15, number: 3 }
+          - { runner: macos-15-intel, number: 4 }
     runs-on: ${{ matrix.runner }}
     continue-on-error: true   # one computer that can't get through is fine, the next job checks the result
     env:
