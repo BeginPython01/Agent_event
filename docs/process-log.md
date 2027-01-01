@@ -203,7 +203,9 @@ One entry is one section of the project. Small steps are one-line notes between 
 
 *28 Dec 2026: I moved the schedule to an outside timer, cron-job.org, and set it up myself. Claude compared 6 services first. GitHub had started the last 14 runs about 5 to 8 hours late, and the free server was often still asleep.*
 
-*29 Dec 2026: The outside timer failed too. I found all 4 jobs red on cron-job.org and suggested putting them into one. Claude found the cause: a sleeping Render answers with a big loading page that cron-job.org can't take. It also refuses most of GitHub's ubuntu computers. Now one job on cron-job.org tells GitHub to start, and a macOS computer there wakes the server.*
+*29 Dec 2026: The outside timer failed too. I found all 4 jobs red on cron-job.org and suggested putting them into one. Claude found the cause: a sleeping Render answers with a big loading page that cron-job.org can't take. It also refuses most of GitHub's ubuntu computers. The GitHub runs moved to a macOS computer, which can wake the server, but they still start about 7 hours late.*
+
+*1 Jan 2027: I merged a change that makes the server ping itself every 10 minutes, so it doesn't fall asleep. That lets cron-job.org call it directly again: my test run on 2 Jan answered 200.*
 
 ---
 

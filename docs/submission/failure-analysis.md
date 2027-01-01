@@ -14,7 +14,7 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 | F2 | Some passwords, OTPs and ID numbers get past the first check | Claude Code, trying other wordings (24 Dec) | Fixed in v2 (27 Dec) |
 | F3 | Some signs of distress get past the first check | Claude Code, trying other wordings (24 Dec) | Kept as it is: the second layer catches it |
 | F4 | Scout points to a page that no longer exists | Claude Code, comparing the chat rules with the app (24 Dec) | Fixed in v2 (27 Dec) |
-| F5 | Scout missed runs and nobody noticed | Claude Code, reading the run history (24 Dec) | **Testing a third fix.** Failed runs are red now. The second fix (28 Dec) failed too, see below |
+| F5 | Scout missed runs and nobody noticed | Claude Code, reading the run history (24 Dec) | **Testing a fourth fix.** Failed runs are red now. The second fix (28 Dec) failed too, see below |
 | F6 | The runs worked, but had nothing to read | Claude Code, reading the run history (24 Dec) | Improved, needs real users |
 | F7 | [red team finding] | [tester 1, 2 or 3] | [ ] |
 | F8 | Some answers stop in the middle of a word | Claude Code, reading the v1 replies (25 Dec) | Fixed in v2 (27 Dec) |
@@ -79,10 +79,15 @@ What went wrong, why, and what I did about it. Failures I decided not to fix are
 - **Second fix (28 Dec): it failed too.** I moved the schedule to an outside timer, cron-job.org, that called the server directly. My test call worked, but only because the server was awake.
   On 29 Dec all 4 jobs showed "Failed (output too large)": a sleeping Render answers with a 258 KB loading page, and cron-job.org accepts only a few KB.
 - **The real reason for the GitHub failures (29 Dec).** We made the log write down Render's own reason: `hibernate-rate-limited`. Render limits who may wake a sleeping free server, and it refuses GitHub's
-  ubuntu computers most of the time. In a test, 3 of them knocked 36 times and never woke it. A macOS computer woke it in both tests, on the first and on the fifth try.
-- **Third fix (29 Dec).** Each service does the half it is good at: cron-job.org is on time and only tells GitHub to start, and a macOS computer at GitHub wakes the server and does the run.
+  ubuntu computers most of the time. In a test, 3 of them knocked 36 times and never woke it. A macOS computer woke it in all 3 tests: on the first, the fifth and the fifth try.
+- **Third fix (29 Dec): half of it worked.** The GitHub run moved to a macOS computer. The next 5 planned runs (30 Dec to 1 Jan) all woke the server and read the pages without errors, but they started
+  about 6.5 to 7 hours late. The other half, cron-job.org telling GitHub when to start, was planned but never switched on.
+- **A test that showed a new mistake (29 Dec).** One run waited 10 minutes for a free macOS computer and passed midnight, so it thought it was morning and
+  called the LINE step too. It sent 0 messages. "Morning" now means 06:00 to 12:00.
+- **Fourth fix (1 Jan).** The cause was the sleeping, so the server now asks its own `/health` every 10 minutes and stays awake ([PR #34](https://github.com/BeginPython01/Agent_event/pull/34)).
+  Now cron-job.org can call it directly again, on time. GitHub stays as the backup that can wake it. My test run on 2 Jan answered 200.
 - **Lesson.** Test a wake-up while the server is really asleep. A test on an awake server proves nothing.
-- **Test the third fix.** [after 3 days: how many of the runs started on time and worked]
+- **Test the fourth fix.** [before submitting: how many of the planned runs from 2 Jan started on time and worked]
 
 ## F6. The runs worked, but had nothing to read
 - **What happened.** All 33 successful runs from 4 to 23 Dec read 0 pages.
