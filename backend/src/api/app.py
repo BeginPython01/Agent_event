@@ -40,6 +40,7 @@ from src.db import (
     make_session_factory, user_profile,
 )
 from src.eligibility import check_eligibility
+from src.keep_awake import start_keep_awake
 from src.models import Event, UserProfile
 from src.morning import send_morning_briefings
 from src.notify.line import line_from_env, verify_signature
@@ -131,6 +132,7 @@ def create_app(database_url: str | None = None, calendar_factory=default_calenda
         telemetry={"tracing": False, "metrics": False, "logs": False},
     )
     app.state.session_factory = make_session_factory(database_url)
+    start_keep_awake()  # only on Render: pings our own /health every 10 min so the free server doesn't sleep
 
     # CORS: the browser only lets the web app (another address, e.g. localhost:3000)
     # call this API if we list that address here.
