@@ -36,6 +36,7 @@ This URL contains your password: paste it only into Render, never into chat or g
 
 ## Notes
 - Render free sleeps after 15 min without visitors; the first request then takes ~30-60 s.
+  The backend keeps itself awake on Render (below).
 - Gmail/Calendar runs (`python -m src.email_run`) still run on your own computer until Phase 5. Set the same
   `DATABASE_URL` in your local `backend/.env` so their results show up on the website.
 - Twice-a-day runs + LINE morning summary: set `JOB_SECRET` on Render (`docs/line.md` step 3), then follow `docs/line.md` step 5.
@@ -44,3 +45,17 @@ This URL contains your password: paste it only into Render, never into chat or g
   skipped, and a student gets at most one summary a day.
 - New `JOB_SECRET`? Change it in both places: Render and GitHub. A run with the old one gets 403.
 - The GitHub key on cron-job.org expires. After that day the runs stop with 401: make a new one (`docs/line.md` step 5b).
+
+## Keep the server awake (built in)
+Render's free server sleeps after 15 minutes with no visitors. On Render the backend asks its own
+`/health` every 10 minutes (`backend/src/keep_awake.py`), so it never reaches 15 quiet minutes.
+`/health` touches no database and calls no AI, so it costs nothing. No cron-job.org job is needed for this.
+
+- It turns on by itself on Render (Render sets `RENDER_EXTERNAL_URL`). Nothing to set up.
+- Check: Render → Logs shows `keep-awake: pinging https://<name>.onrender.com/health every 10 min` after a deploy,
+  then a `GET /health` line every 10 minutes.
+- Turn it off: Render → Environment → `KEEP_AWAKE` = `0` (e.g. after judging).
+- If the server falls asleep anyway (a restart, a failed deploy), it can't wake itself. The 07:30 / 20:30
+  GitHub run, or any visitor, wakes it, and the pings start again.
+- Free plan hours: awake all month is about 744 of Render's 750 free hours. That only fits if this is the
+  only free service in the Render account.
