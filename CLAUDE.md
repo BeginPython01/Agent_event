@@ -55,7 +55,7 @@ npx tsc --noEmit && npm run lint && npm run build    # checks before a PR
 - `src/notify/`: LINE client + linking with a 6-digit code; `src/morning.py`: who gets the morning summary
 - `src/eval/`: trick test (20 cases + grader), reports in `metrics/trick-test/`; `metrics.py` live numbers; `accuracy.py` vs `data/testset/`
 - `src/keep_awake.py`: on Render only, pings our own `/health` every 10 min so the free server doesn't sleep (`KEEP_AWAKE=0` turns it off)
-- `.github/workflows/scout-runs.yml`: wakes Render, then calls `POST /jobs/pipeline` (07:30, 20:30) and `/jobs/morning` (07:30) with `JOB_SECRET`; cron-job.org starts it on time through the GitHub API
+- `.github/workflows/scout-runs.yml`: wakes Render, then calls `POST /jobs/pipeline` (07:30, 20:30) and `/jobs/morning` (07:30) with `JOB_SECRET`. It's the backup (GitHub starts it hours late): cron-job.org calls the same addresses on time
 - `src/auth.py`: checks Supabase login tokens (Google login) with public keys
 - `src/api/`: FastAPI app + request/response schemas
 - `src/main.py`: CLI for trying extraction on one URL

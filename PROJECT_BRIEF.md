@@ -85,7 +85,7 @@
 | Database + Login | Supabase (Postgres + Google login), ตอน dev ใช้ SQLite | free tier |
 | แจ้งเตือน | Telegram bot (ทำก่อน) + LINE Messaging API (ถ้าทัน) | Telegram ฟรีไม่จำกัด |
 | Hosting | Vercel (frontend), Render (backend), Supabase (DB) | free tier |
-| รันอัตโนมัติ | GitHub Actions วันละ 2 รอบ (07:30 และ 20:30) โดย cron-job.org เป็นคนสั่งให้เริ่มตรงเวลา | ฟรี |
+| รันอัตโนมัติ | cron-job.org วันละ 2 รอบ (07:30 และ 20:30) มี GitHub Actions เป็นตัวสำรอง | ฟรี |
 
 **ประมาณค่าใช้จ่าย (20 users):** hosting 0 บาท, Claude API หลักสิบบาท/เดือน
 
@@ -333,3 +333,4 @@ Agent_event/
 - 29 Dec: GitHub ตัวสำรองย้ายไปรันบน **macOS** เพราะ Render มักไม่ยอมให้เครื่อง ubuntu ของ GitHub ปลุก server ที่หลับ (`hibernate-rate-limited`) เทสปลุกจริงแล้ว: ubuntu 3 เครื่องเคาะ 36 ครั้งไม่ติด, macOS ติดทั้ง 2 รอบ (ครั้งที่ 1 กับครั้งที่ 5)
 - 29 Dec: cron-job.org เรียก Render ตรง ๆ **ไม่ได้ผล** ตอน server หลับ Render ส่งหน้า "Application loading" 258 KB กลับมา cron-job.org รับไม่ไหว (output too large) → เปลี่ยนเป็น cron-job.org **งานเดียว** (07:30, 20:30) ที่สั่ง GitHub workflow ให้เริ่ม แล้ว GitHub เป็นคนปลุก server รอบเย็นขยับจาก 20:00 เป็น 20:30 เพราะงานเดียวใช้นาทีเดียวกัน
 - 1 Jan: server ปิง `/health` ของตัวเองทุก 10 นาที (`backend/src/keep_awake.py`) ให้ Render free ไม่หลับ (หลับเมื่อเงียบ 15 นาที) กรรมการเปิดเว็บแล้วไม่ต้องรอ 30–60 วินาที ทำในโค้ดแทน cron-job.org เพราะไม่ต้องตั้งบัญชีไหนเพิ่ม เปิดเองบน Render ปิดได้ด้วย `KEEP_AWAKE=0` ถ้า server หลับไปเอง รอบ GitHub 07:30/20:30 เป็นตัวปลุก ใช้ประมาณ 744 จาก 750 ชม.ฟรี/เดือน
+- 2 Jan: พอ server ไม่หลับแล้ว กลับไปให้ cron-job.org เรียก Render ตรง ๆ 3 งาน (07:30 อ่านเว็บ, 07:40 LINE, 20:30 อ่านเว็บ) Test run ได้ 200 แผน 29 Dec ที่ให้สั่งผ่าน GitHub token ไม่ได้เปิดใช้ เพราะแบบนี้ง่ายกว่าและไม่มี token ให้หมดอายุ GitHub เป็นตัวสำรองที่ปลุก server ได้

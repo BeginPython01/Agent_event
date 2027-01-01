@@ -1,8 +1,8 @@
-# Scout's runs, twice a day (Thai time).
+# The backup for Scout's runs, twice a day (Thai time).
 #   07:30  read every watched page, then send LINE morning summaries
 #   20:30  read every watched page
-# cron-job.org is the clock: it presses "Run workflow" here through the GitHub API (docs/line.md step 5).
-# GitHub's own schedule below is the backup, because GitHub starts it 5 to 8 hours late. Running twice is safe:
+# cron-job.org does the same runs on time (docs/line.md step 5). This is only the backup, because GitHub starts it
+# 5 to 8 hours late. But it can wake a sleeping server, and cron-job.org can't. Running twice is safe:
 # unchanged pages are skipped, and a student gets at most one LINE summary a day.
 # It calls the Scout API on Render, so the database password and API keys stay on Render.
 # Needs 2 repository secrets (Settings > Secrets and variables > Actions):
@@ -15,14 +15,14 @@ on:
   schedule:
     - cron: "30 0 * * *"   # 00:30 UTC = 07:30 Thai time (but GitHub starts it hours late)
     - cron: "30 13 * * *"  # 13:30 UTC = 20:30 Thai time
-  workflow_dispatch:        # started by cron-job.org, or by hand with the "Run workflow" button
+  workflow_dispatch:        # by hand, with the "Run workflow" button
     inputs:
       what:
         description: "What to do"
         type: choice
         default: by time
         options:
-          - by time       # read pages, and send LINE summaries only from 06:00 to 12:00 (cron-job.org uses this)
+          - by time       # read pages, and send LINE summaries only from 06:00 to 12:00
           - everything    # read pages and send LINE summaries now
           - only wake     # test: reads no pages, sends no LINE messages
 
@@ -54,7 +54,7 @@ jobs:
         id: plan
         env:
           WHAT: ${{ inputs.what }}                    # empty when GitHub's own schedule starts the run
-          SCHEDULE: ${{ github.event.schedule }}      # empty when cron-job.org or a person starts it
+          SCHEDULE: ${{ github.event.schedule }}      # empty when a person starts it
         run: |
           hour=$(TZ=Asia/Bangkok date +%H)
           pages=yes; line=no

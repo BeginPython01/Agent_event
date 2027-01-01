@@ -6,7 +6,7 @@ plus a weekly look-ahead on Monday. Free plan: 200 messages/month, replies don't
 
 ```
 student sends code on LINE ──> LINE ──> POST /line/webhook (Render) ──> saves LINE user id
-cron-job.org 07:30 ──> GitHub Actions wakes Render ──> POST /jobs/pipeline, then /jobs/morning ──> LINE push ──> student's phone
+cron-job.org 07:30 / 07:40 (GitHub = backup) ──> POST /jobs/pipeline, then /jobs/morning (Render) ──> LINE push ──> student's phone
 ```
 
 ## 1. Create Scout's LINE Official Account (you, once)
@@ -38,51 +38,44 @@ Save → Render redeploys.
 1. **Webhook URL** = `https://<your-render-name>.onrender.com/line/webhook` → **Update**
 2. Turn on **Use webhook** → **Verify** → should say *Success* (if it times out, open `/health` first to wake Render, then Verify again).
 
-## 5. Schedule: 07:30 (pages + LINE) and 20:30 (pages)
-Two free services share the job, because each one is good at one half:
+## 5. Schedule: 07:30 (pages), 07:40 (LINE) and 20:30 (pages)
+Three parts work together:
 
-| | On time | Can wake Render |
+| Part | Job | Weak spot |
 |---|---|---|
-| cron-job.org | yes | no: a sleeping Render answers with a 258 KB "Application loading" page, and cron-job.org stops with "output too large" |
-| GitHub Actions | no: its own schedule starts 5 to 8 hours late | yes, from a macOS computer. Render mostly refuses GitHub's ubuntu ones (`hibernate-rate-limited`) |
+| The server itself (`backend/src/keep_awake.py`) | stays awake, see `docs/deploy.md` | can't wake itself after a restart or a failed deploy |
+| cron-job.org | starts the runs on time | can't use a sleeping server: Render answers with a 258 KB "Application loading" page, and the job says "output too large" |
+| GitHub Actions | the backup: wakes the server and does the same runs | GitHub starts it 5 to 8 hours late |
 
-So cron-job.org is the clock, and GitHub does the work.
+Running twice is safe: unchanged pages are skipped, and a student gets at most one summary a day.
 
-### 5a. GitHub: 2 secrets
+### 5a. cron-job.org: 3 jobs
+All jobs: time zone `Asia/Bangkok`, method `POST`, header `X-Job-Secret` = the same text as `JOB_SECRET` on Render.
+
+| Job | Address | Crontab expression |
+|---|---|---|
+| Read pages, morning | `https://<your-render-name>.onrender.com/jobs/pipeline` | `30 7 * * *` |
+| LINE summaries | `https://<your-render-name>.onrender.com/jobs/morning` | `40 7 * * *` |
+| Read pages, evening | `https://<your-render-name>.onrender.com/jobs/pipeline` | `30 20 * * *` |
+
+**Test run** on a "Read pages" job should answer 200. 403 = the secret is not the same as on Render.
+A test run of "LINE summaries" sends today's real summaries.
+"Output too large" = the server was asleep: look in Render → Logs for the `keep-awake` line.
+After more than 25 failures cron-job.org turns a job off by itself: fix the cause, then turn **Enable job** on again.
+
+### 5b. GitHub: 2 secrets for the backup
 Repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, twice:
 - `SCOUT_API_URL` = `https://<your-render-name>.onrender.com`
 - `JOB_SECRET` = the same text as on Render
 
 Test: **Actions** tab → **Scout runs** → **Run workflow**, then choose:
-- **by time**: read pages, and send LINE only from 06:00 to 12:00 Thai time (this is what cron-job.org uses)
+- **by time**: read pages, and send LINE only from 06:00 to 12:00 Thai time
 - **everything**: read pages and send LINE now. The log shows e.g. `{"sent":1,"quiet":0,...}`
 - **only wake**: only wake the server, for testing
 
+The run can say *Queued* for 10 minutes or so, until GitHub has a free macOS computer. It uses macOS because Render mostly
+refuses to wake the server for GitHub's ubuntu computers (`hibernate-rate-limited`).
 You can do this step before LINE is ready: without LINE keys the summary step just says LINE isn't set up.
-
-### 5b. GitHub: a key that can only press "Run workflow"
-GitHub → your picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**
-- **Expiration**: after the finals, e.g. 1 March 2027. After that day the runs stop with 401 until you make a new one
-- **Repository access**: **Only select repositories** → `Agent_event`
-- **Permissions** → **Repository permissions** → **Actions** → **Read and write**. Nothing else
-
-Copy it straight into cron-job.org. Never paste it into a chat, a file or a screenshot. If it leaks, delete it on the same page.
-
-### 5c. cron-job.org: 1 job
-| Field | Value |
-|---|---|
-| URL | `https://api.github.com/repos/BeginPython01/Agent_event/actions/workflows/scout-runs.yml/dispatches` |
-| Crontab expression | `30 7,20 * * *`, time zone `Asia/Bangkok` |
-| Request method | `POST` |
-| Header `Authorization` | `Bearer <the key from 5b>` |
-| Header `Accept` | `application/vnd.github+json` |
-| Header `Content-Type` | `application/json` |
-| Request body | `{"ref":"main"}` |
-
-**Test run** should answer 200 or 204, and a new run appears in the **Actions** tab within a minute. It can say *Queued* for 10 minutes or so, until GitHub has a free macOS computer.
-401 = the key is wrong or expired. 403 or 404 = the key has no access to this repo or to Actions.
-
-GitHub's own schedule stays in the workflow as a backup. Running twice is safe: unchanged pages are skipped, and a student gets at most one summary a day.
 
 ## 6. Try it as a student
 1. Web app → **ตั้งค่า** → **เชื่อม LINE** → add Scout as a friend → send the 6-digit code shown (or tap **เปิด LINE พร้อมรหัส**).

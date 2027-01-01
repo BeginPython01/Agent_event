@@ -18,7 +18,7 @@ DIAGRAM = """
 <text x="20" y="28" class="h">แหล่งข้อมูล</text>
 <rect x="20" y="44" width="190" height="62" rx="12" class="bx"/><text x="34" y="70" class="t">เว็บข่าว MFU + เว็บที่ user เพิ่ม</text><text x="34" y="92" class="s">sources/web.py อ่านอย่างสุภาพ</text>
 <rect x="20" y="180" width="190" height="62" rx="12" class="bx"/><text x="34" y="206" class="t">Gmail ของนักศึกษา</text><text x="34" y="228" class="s">sources/gmail.py (readonly)</text>
-<rect x="20" y="330" width="190" height="62" rx="12" class="bx"/><text x="34" y="356" class="t">GitHub Actions (นาฬิกาปลุก)</text><text x="34" y="378" class="s">07:30 และ 20:30 ทุกวัน</text>
+<rect x="20" y="330" width="190" height="62" rx="12" class="bx"/><text x="34" y="356" class="t">cron-job.org (นาฬิกาปลุก)</text><text x="34" y="378" class="s">07:30 และ 20:30 ทุกวัน</text>
 <!-- backend -->
 <rect x="250" y="16" width="460" height="430" rx="20" class="big"/>
 <text x="268" y="42" class="h">Backend: FastAPI บน Render (backend/src)</text>
@@ -86,7 +86,7 @@ def chapters():
 <div class="box analogy"><b>เปรียบเทียบ</b>นึกถึง Scout เป็น <b>ร้านอาหาร</b>: แหล่งข้อมูล (เว็บ, อีเมล) คือตลาดสด
 <code>pipeline.py</code> คือครัวที่เอาวัตถุดิบมาทำ, Claude คือเชฟที่หั่นของเก่ง แต่บางทีก็มั่ว,
 <code>eligibility.py</code> คือผู้จัดการที่เช็กใบสั่งตามกฎเป๊ะ ๆ, ฐานข้อมูล Supabase คือตู้เย็น,
-<code>api/app.py</code> คือพนักงานหน้าร้านที่รับออร์เดอร์, frontend คือหน้าร้านที่ลูกค้าเห็น, cron-job.org คือนาฬิกาปลุกตอน 07:30 และ 20:30 ส่วน GitHub Actions คือคนที่เดินไปเปิดครัว
+<code>api/app.py</code> คือพนักงานหน้าร้านที่รับออร์เดอร์, frontend คือหน้าร้านที่ลูกค้าเห็น, cron-job.org คือนาฬิกาปลุกให้ครัวเริ่มงานตอน 07:30 และ 20:30 ส่วน GitHub Actions คือนาฬิกาสำรอง
 ส่วน LINE คือ delivery ที่ส่งสรุปไปถึงบ้าน</div>
 <h3>4 ที่ที่โค้ดรันอยู่</h3>
 <table>
@@ -105,8 +105,8 @@ def chapters():
         "intro": """
 <p>สมมติคณะลงข่าว <b>“Workshop Git &amp; GitHub เบื้องต้น ปิดรับ 12 ธ.ค. 2569”</b> ในเว็บข่าว MFU มาดูว่ามันเดินทางผ่านไฟล์ไหนบ้าง</p>
 <ol class="steps">
-<li><b>07:30 นาฬิกาปลุกดัง</b><br>cron-job.org สั่ง GitHub Actions ให้เริ่ม แล้ว GitHub ปลุก server และยิง <code>POST /jobs/pipeline</code> ไปที่ Render พร้อม header <code>X-Job-Secret</code> (รหัสลับที่รู้กันแค่ GitHub กับ Render)
-<div class="where">.github/workflows/scout-runs.yml → api/app.py <code>pipeline_job()</code> + <code>check_job_secret()</code></div></li>
+<li><b>07:30 นาฬิกาปลุกดัง</b><br>cron-job.org ยิง <code>POST /jobs/pipeline</code> ไปที่ Render พร้อม header <code>X-Job-Secret</code> (รหัสลับที่รู้กันแค่ cron-job.org, GitHub กับ Render)
+<div class="where">api/app.py <code>pipeline_job()</code> + <code>check_job_secret()</code></div></li>
 <li><b>อ่านหน้ารวมข่าว</b><br>รวม URL ที่หลายคนติดตามซ้ำกันให้เหลืออันเดียว เช็ก robots.txt ส่ง User-Agent บอกว่าเราเป็นใคร แปลง HTML เป็นข้อความ (อ่านแค่ <code>&lt;main&gt;</code>)
 <div class="where">pipeline.py <code>run_pipeline()</code> → sources/web.py <code>fetch_url()</code>, <code>html_to_text()</code></div></li>
 <li><b>หน้าเปลี่ยนไหม?</b><br>เอาข้อความไปทำ hash (ลายนิ้วมือ) เทียบกับครั้งก่อน ถ้าเหมือนเดิม = ข้าม ไม่เรียก Claude ไม่เสียเงิน ถ้าต่าง = ตามลิงก์ที่มีคำว่า <code>news-detail</code> เข้าไปอ่านหน้าข่าว (รอ 1 วิ ระหว่างหน้า)

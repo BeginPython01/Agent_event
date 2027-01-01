@@ -30,6 +30,7 @@ python -m pytest -q -x                           # หยุดที่ test �
 <tr><td><code>test_email_*.py</code>, <code>test_gmail.py</code>, <code>test_calendar.py</code></td><td>อีเมล → ปฏิทิน → undo, ไม่เก็บเนื้ออีเมล, error บัญชีหยุดทันที</td></tr>
 <tr><td><code>test_chat.py</code></td><td>guard ความลับ/วิกฤต (Claude ไม่ถูกเรียกเลย), tool loop, ลิมิตรอบ</td></tr>
 <tr><td><code>test_line.py</code></td><td>ลายเซ็น webhook, รหัส 6 หลัก (หมดอายุ/ผิด/เดา), สรุปเช้าส่งวันละครั้ง</td></tr>
+<tr><td><code>test_keep_awake.py</code></td><td>ping เฉพาะบน Render, ปิดได้, ping พังแล้ว server ไม่ล่ม, เริ่มครั้งเดียว</td></tr>
 <tr><td><code>test_api*.py</code>, <code>test_auth.py</code></td><td>endpoint ทั้งหมด, คนหนึ่งแตะข้อมูลอีกคนไม่ได้, token ปลอม/หมดอายุถูกปฏิเสธ</td></tr>
 <tr><td><code>test_trick_test.py</code>, <code>test_accuracy.py</code>, <code>test_metrics.py</code></td><td>ตัวให้คะแนนของ eval ให้คะแนนถูก (คำตอบดี/แย่ที่เขียนเองทุกข้อ)</td></tr>
 </table>""",
@@ -145,8 +146,8 @@ python -m pytest -q -x                           # หยุดที่ test �
 def run_chapters():
     gh = {
         "id": "github", "toc": ".github: รันอัตโนมัติ",
-        "title": "13 · .github/workflows: คนปลุก Scout",
-        "intro": "<p>GitHub Actions รันฟรีตามเวลาที่ตั้ง (cron) เราใช้มัน <b>แค่ยิง HTTP request</b> ไปที่ Render ไม่ได้รัน Python บน GitHub <b>cron-job.org</b> เป็นนาฬิกาที่สั่งให้ workflow นี้เริ่มตรงเวลา เพราะ GitHub เริ่มเองช้า 5–8 ชั่วโมง (ดู <code>docs/line.md</code> ข้อ 5)</p>",
+        "title": "13 · .github/workflows: ตัวสำรองที่ปลุก Scout ได้",
+        "intro": "<p>GitHub Actions รันฟรีตามเวลาที่ตั้ง (cron) เราใช้มัน <b>แค่ยิง HTTP request</b> ไปที่ Render ไม่ได้รัน Python บน GitHub ตัวหลักคือ <b>cron-job.org</b> ที่เรียก Render ตรงเวลา อันนี้เป็น<b>ตัวสำรอง</b> เพราะ GitHub เริ่มช้า 5–8 ชั่วโมง แต่ปลุก server ที่หลับได้ (ดู <code>docs/line.md</code> ข้อ 5)</p>",
         "items": [
             {
                 "path": ".github/workflows/scout-runs.yml",
@@ -161,7 +162,7 @@ def run_chapters():
                     "ยังไม่ตั้ง secret = บอก “Not set up yet” แล้วจบ ไม่ fail",
                 ],
                 "notes": [
-                    ("on:", "เมื่อไหร่ที่รัน: cron-job.org สั่ง, ปุ่มกดเอง หรือ 2 cron สำรอง เลือก <code>only wake</code> = ลองปลุกอย่างเดียว ไม่อ่านเว็บ ไม่ส่ง LINE"),
+                    ("on:", "เมื่อไหร่ที่รัน: 2 cron หรือปุ่มกดเอง เลือก <code>only wake</code> = ลองปลุกอย่างเดียว ไม่อ่านเว็บ ไม่ส่ง LINE"),
                     ("jobs:", "ดึง secret มาเป็น env"),
                     ("- name: Check setup", "เช็กว่าตั้ง secret ครบไหม เขียนผลลง <code>GITHUB_OUTPUT</code> ให้ขั้นต่อไปใช้"),
                     ("- name: Decide what to do", "ดูว่าใครสั่งและกี่โมง แล้วสรุปเป็น 2 คำตอบ: อ่านเว็บไหม ส่ง LINE ไหม ขั้นต่อไปแค่ถาม 2 คำตอบนี้"),
@@ -186,7 +187,8 @@ def run_chapters():
 <tr><td><b>Vercel</b></td><td>frontend</td><td>Root <code>frontend</code> · env <code>NEXT_PUBLIC_API_URL</code>, <code>NEXT_PUBLIC_SUPABASE_URL</code>, <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code></td></tr>
 <tr><td><b>LINE</b></td><td>สรุปเช้า + เชื่อมบัญชี</td><td>Webhook URL = <code>https://&lt;render&gt;/line/webhook</code> · Webhook ON, Auto-response OFF</td></tr>
 <tr><td><b>Google Cloud</b></td><td>OAuth (login, Gmail, Calendar)</td><td>consent screen: Branding (หน้าแรก, /privacy, domain) แล้ว Publish ถึงจะให้คนนอกใช้ได้</td></tr>
-<tr><td><b>GitHub</b></td><td>cron</td><td>secrets <code>SCOUT_API_URL</code>, <code>JOB_SECRET</code></td></tr>
+<tr><td><b>cron-job.org</b></td><td>นาฬิกาหลัก</td><td>3 งาน: 07:30, 07:40, 20:30 · header <code>X-Job-Secret</code></td></tr>
+<tr><td><b>GitHub</b></td><td>cron สำรอง</td><td>secrets <code>SCOUT_API_URL</code>, <code>JOB_SECRET</code></td></tr>
 </table>
 <h3>ค่าลับ (env vars) บน Render</h3>
 <table>

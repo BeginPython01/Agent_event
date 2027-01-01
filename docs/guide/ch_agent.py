@@ -262,6 +262,22 @@ GitHub Actions 07:30 → POST /jobs/morning → build_briefing() → ด่ว�
                     ("def send_morning_briefings", "วนทุกช่อง LINE: ส่งแล้ว → ข้าม, เงียบ → ข้าม, push → log + commit ทีละคน"),
                 ],
             },
+            {
+                "path": "backend/src/keep_awake.py",
+                "what": "กันไม่ให้ server ฟรีของ Render หลับ: server เรียก <code>/health</code> ของตัวเองทุก 10 นาที",
+                "analogy": "ยามที่ลุกเดินทุก 10 นาที จะได้ไม่เผลอหลับ เพราะ Render ให้หลับเมื่อเงียบครบ 15 นาที",
+                "why": [
+                    "ทำงานเฉพาะบน Render (มี <code>RENDER_EXTERNAL_URL</code>) บนเครื่องเราและในเทสจะไม่ทำงาน",
+                    "ใช้ thread แบบ <code>daemon</code> = ทำอยู่เบื้องหลัง ไม่ขวางตอน server ปิดหรือ deploy ใหม่",
+                    "ping พังก็แค่ log ไว้ ไม่ทำให้ server ล่ม",
+                    "ใช้ราว 744 จาก 750 ชั่วโมงฟรีต่อเดือน เลยมี service ฟรีตัวอื่นที่ตื่นตลอดในบัญชีเดียวกันไม่ได้ ปิดได้ด้วย <code>KEEP_AWAKE=0</code>",
+                ],
+                "notes": [
+                    ("def keep_awake_url", "ที่อยู่ที่จะ ping หรือ None ถ้าไม่ต้องทำ"),
+                    ("def ping_once", "ถาม /health 1 ครั้ง ไม่เคย raise error"),
+                    ("def start_keep_awake", "เริ่ม thread ครั้งเดียว แม้ app จะถูกสร้างซ้ำ"),
+                ],
+            },
         ],
         "exercise": """<p>เปิด <code>backend/tests/test_line.py</code> หา test ที่ส่งรหัสผิดเกิน 5 ครั้ง แล้วรัน <code>python -m pytest tests/test_line.py -q</code> จากนั้นตอบตัวเอง: ถ้าเปลี่ยน <code>secrets.randbelow</code> เป็น <code>random.randint</code> test จะยังผ่านไหม? (ผ่าน! แต่ไม่ปลอดภัย เพราะ random เดาได้ นี่คือตัวอย่างว่า test ผ่าน ≠ ปลอดภัย)</p>""",
     }
