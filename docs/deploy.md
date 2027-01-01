@@ -36,6 +36,7 @@ This URL contains your password: paste it only into Render, never into chat or g
 
 ## Notes
 - Render free sleeps after 15 min without visitors; the first request then takes ~30-60 s.
+  To keep it awake, add the **keep-awake** job on cron-job.org (below).
 - Gmail/Calendar runs (`python -m src.email_run`) still run on your own computer until Phase 5. Set the same
   `DATABASE_URL` in your local `backend/.env` so their results show up on the website.
 - Twice-a-day runs + LINE morning summary: set `JOB_SECRET` on Render (`docs/line.md` step 3), then follow `docs/line.md` step 5.
@@ -44,3 +45,26 @@ This URL contains your password: paste it only into Render, never into chat or g
   skipped, and a student gets at most one summary a day.
 - New `JOB_SECRET`? Change it in both places: Render and GitHub. A run with the old one gets 403.
 - The GitHub key on cron-job.org expires. After that day the runs stop with 401: make a new one (`docs/line.md` step 5b).
+
+## Keep the server awake (cron-job.org)
+One more cron-job.org job, next to the one that starts the GitHub workflow (`docs/line.md` step 5c).
+It only asks `/health` every 10 minutes, so Render never reaches its 15 quiet minutes.
+`/health` touches no database and calls no AI, so it costs nothing.
+
+| Field | Value |
+|---|---|
+| Title | `Scout keep awake` |
+| URL | `https://<your-render-name>.onrender.com/health` |
+| Crontab expression | `*/10 * * * *`, time zone `Asia/Bangkok` |
+| Request method | `GET`, no headers, no body |
+| Notifications | on failure |
+
+- Look first for a job whose URL ends in `/health`. If there is one, edit it, don't add a second one.
+- **Test run** answers `200` and `{"ok":true}` when the server is awake.
+  If it is asleep, the test fails with *output too large* (Render's 258 KB loading page). Open `/health` in a
+  browser to wake it, then test again.
+- If the server falls asleep anyway (a restart, a failed deploy), this job can't wake it. The 07:30 / 20:30
+  GitHub run wakes it, and from then on this job keeps it awake.
+- Free plan hours: awake all month is about 744 of Render's 750 free hours. That only fits if this is the
+  only free service in the Render account.
+- After judging, pause the job if you want the server to sleep again.
